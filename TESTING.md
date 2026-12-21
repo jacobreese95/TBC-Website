@@ -81,11 +81,21 @@ runs on every pull request and every push to any branch:
 
 The status check name GitHub shows is **`test`** (workflow "Tests").
 
-## Known failures on `main` when this suite was added
+## Known failures on "+BT+"main"+BT+" when this suite was added
 
-- `index.html:53` and `index.html:102`: raw "&" must be encoded as "&amp;" (no-raw-characters).
-- `visit.html:118` and `visit.html:162`: raw "&" must be encoded as "&amp;" (no-raw-characters).
-- `index.html:66` and `content.json:18`: `people-of-tbc.jpg` is referenced but not in the repo.
-- Smoke: `/index.html` and `/admin.html` (which redirects to `/index.html`) get HTTP 404 for `/people-of-tbc.jpg`.
+Results on "+BT+"qa/test-suite"+BT+" rebased onto "+BT+"origin/main"+BT+" 4738b36 (Dec 21, 2026, 12:20 PM CT),
+which restored "+BT+"people-of-tbc.jpg"+BT+":
 
-Note: `welcome.mp4` **is** present in this repo (the earlier survey listed it as missing by mistake).
+- "+BT+"index.html:53"+BT+" and "+BT+"index.html:102"+BT+": raw "&" must be encoded as "&amp;" (no-raw-characters).
+- "+BT+"visit.html:118"+BT+" and "+BT+"visit.html:162"+BT+": raw "&" must be encoded as "&amp;" (no-raw-characters).
+- JS syntax, local links/assets and Playwright smoke tests pass (15/15 smoke tests).
+
+Before that rebase, on 0b71a55, "+BT+"index.html:66"+BT+" and "+BT+"content.json:18"+BT+" referenced
+"+BT+"people-of-tbc.jpg"+BT+", which was missing, and the smoke tests for "+BT+"/index.html"+BT+" and
+"+BT+"/admin.html"+BT+" failed with HTTP 404 for "+BT+"/people-of-tbc.jpg"+BT+".
+
+Note: "+BT+"welcome.mp4"+BT+" **is** present in this repo (the earlier survey listed it as missing by mistake).
+
+"+BT+"npm run test:links:external"+BT+" reports HTTP 404 for the bare preconnect origins
+"+BT+"https://fonts.googleapis.com"+BT+" and "+BT+"https://fonts.gstatic.com"+BT+". Those are preconnect hints,
+not pages, so this is not a broken link.
