@@ -1,14 +1,26 @@
 (function () {
   if (document.querySelector('.ministry-bar')) return;
+  // Shared ministry bar standard (TBC Design Consistency Bot, Dec 21, 2026):
+  // 240x80 logo boxes on desktop, 180x60 on mobile, object-fit: contain, on #7a8fac, label below.
+  // Church wordmark and TBA eagle artwork about 64px tall (48px mobile); Generation One at 94% of its
+  // fitted size so its artwork also lands at about 64px. All three rendered as white silhouettes.
   var style = document.createElement('style');
-  style.textContent = '.ministry-bar{display:flex;justify-content:center;align-items:center;gap:2.5rem;flex-wrap:wrap;background:#7a8fac;padding:2rem 1rem 2.4rem}.ministry-bar a{display:flex;flex-direction:column;align-items:center;gap:.75rem;color:#fff;text-decoration:none;font-weight:700;font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase}.ministry-bar img{width:220px!important;height:220px!important;max-width:none!important;object-fit:contain;background:transparent;filter:brightness(0) invert(1)}';
+  style.textContent =
+    '.ministry-bar{display:flex;justify-content:center;align-items:flex-start;gap:2.5rem;flex-wrap:wrap;background:#7a8fac;padding:2rem 1rem 2.4rem}' +
+    '.ministry-bar a{display:flex;flex-direction:column;align-items:center;gap:.75rem;color:#fff;text-decoration:none;font-weight:700;font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase}' +
+    '.ministry-bar a:hover,.ministry-bar a:focus-visible{color:#fff}' +
+    '.ministry-bar .ministry-logo{display:flex;align-items:center;justify-content:center;width:240px;height:80px;background:#7a8fac}' +
+    '.ministry-bar .ministry-logo img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;background:transparent;border-radius:0;filter:brightness(0) invert(1)}' +
+    '.ministry-bar .ministry-logo-genone img{width:94%;height:94%}' +
+    '.ministry-bar .ministry-logo-academy img{width:90%;height:90%}' +
+    '@media (max-width:760px){.ministry-bar{gap:1.5rem;padding:1.5rem 1rem 1.8rem}.ministry-bar .ministry-logo{width:180px;height:60px}.ministry-bar a{font-size:1rem}}';
   document.head.appendChild(style);
   var bar = document.createElement('nav');
   bar.className = 'ministry-bar';
   bar.setAttribute('aria-label', 'Church ministries');
   bar.innerHTML =
-    '<a href="index.html"><img src="tbc-logo.png" alt="Temple Baptist Church"><span>Church</span></a>' +
-    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/generation-one/blob/main/index.html"><img src="https://raw.githubusercontent.com/jacobreese95/generation-one/main/img/generation_one_logo_modified.png" alt="Generation One"><span>Generation One</span></a>' +
-    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/TBC-Academy/blob/main/index.html"><img src="img/logo/tba-eagle-256.png" alt="Temple Baptist Academy" width="256" height="256"><span>Academy</span></a>';
+    '<a href="index.html"><span class="ministry-logo ministry-logo-church"><img src="img/logo/tbc-wordmark-160.png" srcset="img/logo/tbc-wordmark-160.png 1x, img/logo/tbc-wordmark-320.png 2x" alt="Temple Baptist Church" width="274" height="80"></span><span>Church</span></a>' +
+    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/generation-one/blob/main/index.html"><span class="ministry-logo ministry-logo-genone"><img src="img/logo/gen-one-logo-160.png" srcset="img/logo/gen-one-logo-160.png 1x, img/logo/gen-one-logo-320.png 2x" alt="Generation One" width="252" height="80"></span><span>Generation One</span></a>' +
+    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/TBC-Academy/blob/main/index.html"><span class="ministry-logo ministry-logo-academy"><img src="img/logo/tba-eagle-256.png" alt="Temple Baptist Academy" width="80" height="80"></span><span>Academy</span></a>';
   document.body.appendChild(bar);
 })();
