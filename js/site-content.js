@@ -30,7 +30,26 @@
       grid.innerHTML = data[group].map(function (block, i) {
         return '<article class="feature-card"><span>' + String(i + 1).padStart(2, "0") + '</span><h3>' + (block.title || "") + '</h3><p>' + (block.text || "") + '</p></article>';
       }).join("");
+      if (group === "features") addSchoolSeal(grid);
     });
+  }
+  // Keep the Temple Baptist Academy seal on the "Christian School" card when saved blocks replace the feature cards.
+  function addSchoolSeal(grid) {
+    if (!grid || grid.querySelector(".school-seal")) return;
+    var cards = grid.querySelectorAll(".feature-card");
+    for (var i = 0; i < cards.length; i++) {
+      var h = cards[i].querySelector("h3");
+      if (!h || h.textContent.trim().toLowerCase() !== "christian school") continue;
+      var img = document.createElement("img");
+      img.className = "school-seal";
+      img.src = "img/logo/tba-seal-256.png";
+      img.alt = "Temple Baptist Academy seal";
+      img.width = 128;
+      img.height = 128;
+      img.loading = "lazy";
+      h.insertAdjacentElement("beforebegin", img);
+      return;
+    }
   }
   window.applyFeatureCrop = function (img, crop) {
     if (!img || !crop) return;

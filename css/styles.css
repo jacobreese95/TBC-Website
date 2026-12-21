@@ -125,7 +125,6 @@ section { padding: 3.25rem 0; width: 100%; }
 .ministry-link { display: flex; flex-direction: column; align-items: center; gap: .7rem; min-width: 200px; color: #fff; text-decoration: none; font-weight: 650; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; }
 .ministry-link:hover { text-decoration: none; color: #fff; }
 .ministry-link img { width: 234px; height: 234px; max-width: none; object-fit: contain; background: transparent; border-radius: 0; filter: brightness(0) invert(1); }
-.school-mark { width: 234px; height: 234px; border-radius: 24px; display: grid; place-items: center; background: transparent; color: #fff; border: 3px solid #fff; font-weight: 800; font-size: 3rem; letter-spacing: .06em; }
 .site-footer { background: var(--charcoal); color: var(--silver); padding: 2.6rem 0 1.5rem; }
 .footer-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .site-footer h3 { margin: 0 0 0.65rem; color: #fff; font-size: 1rem; }
@@ -138,7 +137,7 @@ section { padding: 3.25rem 0; width: 100%; }
   .nav { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.75rem; }
   .nav.open { display: flex; }
   body[data-page="home"] .nav.open { background: rgba(64,64,64,.92); margin-top: .5rem; padding: .75rem; border-radius: 14px; }
-  .ministry-link img, .school-mark { width: 180px; height: 180px; }
+  .ministry-link img { width: 180px; height: 180px; }
 }
 
 /* Common device heights so the hero stays tall and crops the sides */
@@ -173,6 +172,7 @@ section { padding: 3.25rem 0; width: 100%; }
 .feature-card span { display: block; font-family: var(--serif); color: var(--blue); font-size: 1.7rem; line-height: 1; margin-bottom: .7rem; }
 .feature-card h3 { margin: 0 0 .55rem; font-family: var(--serif); font-size: 1.7rem; line-height: 1.05; color: var(--charcoal); }
 .feature-card p { margin: 0; color: var(--slate); font-size: 1rem; }
+.feature-card .school-seal { display: block; width: 128px; height: 128px; object-fit: contain; margin: 0 0 .75rem; }
 
 .tiny-login{margin-left:.55rem;font-size:.68rem;font-weight:650;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:2px}
 

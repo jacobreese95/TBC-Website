@@ -9,6 +9,6 @@
   bar.innerHTML =
     '<a href="index.html"><img src="tbc-logo.png" alt="Temple Baptist Church"><span>Church</span></a>' +
     '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/generation-one/blob/main/index.html"><img src="https://raw.githubusercontent.com/jacobreese95/generation-one/main/img/generation_one_logo_modified.png" alt="Generation One"><span>Generation One</span></a>' +
-    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/TBC-Academy/blob/main/index.html"><img src="TBA.png" alt="Temple Baptist Academy"><span>Academy</span></a>';
+    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/TBC-Academy/blob/main/index.html"><img src="img/logo/tba-eagle-256.png" alt="Temple Baptist Academy" width="256" height="256"><span>Academy</span></a>';
   document.body.appendChild(bar);
 })();
