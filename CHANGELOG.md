@@ -7,6 +7,10 @@
 - The 7 existing doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) are unchanged.
 - The about page beliefs are static HTML; they are not editor-driven (about.html has no `data-cms` keys and does not load `site-content.js`).
 
+## 2026-12-22 - fix/hero-video-start
+
+- `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) by setting `video.currentTime = 3.6` on init (when metadata is already loaded), `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
+- No white flash on initial load: `video#heroVideo` starts with `.hero-video-seeking` (`opacity: 0`) over `img/hero-poster.webp` (1280x720 dark indoor frame) until the seek to `3.6s` lands (`seeked`/`timeupdate`/`playing` with `readyState >= 2` and `currentTime >= 3.55`, plus a 2.5s fallback so it never stays hidden). Merged `origin/main` (`ce6d96b`).
 
 ## 2026-12-22 - ux/bar-navy
 
