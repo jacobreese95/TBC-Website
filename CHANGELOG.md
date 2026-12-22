@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - Academy link and ministry bar (`fix/academy-link`)
+- `js/ministry-bar.js`: the Academy link now goes to https://tbc-academy.jacobreese95.workers.dev (checked: returns HTTP 200) instead of the htmlpreview.github.io preview.
+- `js/ministry-bar.js`: the three bar logo images now have `alt=""`. Each link already shows a visible label (Church, Generation One, Academy), so the images are decorative and screen readers no longer read the name twice.
+- `js/ministry-bar.js`: the TBA eagle in the bar is now 100% of the box height (80px desktop, 60px mobile, `object-fit: contain`) instead of 90%.
+- Label colour and bar style are unchanged, pending Jacob's choice of label contrast treatment.
+- New `docs/ministry-bar.md`: the canonical ministry bar markup and CSS for the other TBC sites to copy.
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 
