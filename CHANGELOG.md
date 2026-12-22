@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/hero-loop-end
+
+- `index.html`: the homepage hero video now loops back to `START_OFFSET` (3.6s) at `LOOP_END = 20.5s`, before the white outro card (last content frame 21.000s, first pure-white frame 21.033s), so the white card never shows. Checked per presented frame with `requestVideoFrameCallback` where supported, with `timeupdate` as the fallback; `ended` also seeks back to 3.6s and replays. If the video is shorter than expected, the loop point is capped at `duration - 0.05s`.
+
 ## 2026-12-22 - ux/hero-fullbleed
 
 - `css/styles.css`, `index.html`: rebuilt the homepage hero (`.hero-full`) to match Victory Baptist Church's full-bleed pattern across all viewports (1280, 860, 800, 390): `min-height: 100svh; height: 100dvh` (with `100vh` fallback), `object-fit: cover` full-bleed background video over an always-present `fetchpriority="high"` poster (`img/hero-poster.webp`) with `START_OFFSET = 3.6s` and `.hero-video-seeking` no-white-flash reveal.
