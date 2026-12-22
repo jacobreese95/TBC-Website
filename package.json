@@ -1,0 +1,24 @@
+{
+  "name": "tbc-website",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "test:syntax": "node scripts/check-syntax.mjs",
+    "test:html": "html-validate \"**/*.html\"",
+    "test:links": "node scripts/check-links.mjs",
+    "test:links:external": "node scripts/check-links.mjs --external",
+    "test:smoke": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "html-validate": "11.30.0"
+  }
+}
