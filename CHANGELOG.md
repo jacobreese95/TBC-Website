@@ -2,7 +2,7 @@
 
 ## 2026-12-22 - fix/hero-video-start
 
-- `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) via `welcome.mp4#t=3.6` on `<source>` plus `currentTime = 3.6` on `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
+- `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) by setting `video.currentTime = 3.6` on init (when metadata is already loaded), `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
 
 ## 2026-12-22 - content/home-numbering
 
