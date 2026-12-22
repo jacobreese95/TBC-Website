@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
+
+- `js/site-content.js` `applyFeatureCrop` and the editor's `applyCrop` now share `cropPosition()`: Number() + isFinite, values clamped to 0..1 (same rule as `js/blocks/render.js`, which now also clamps).
+
 ## 2026-12-22 - Renderer security review fixes (branch `feature/visual-editor`)
 
 - R-1 `js/site-content.js`: the crop tool no longer saves a `data:` URL from `canvas.toDataURL()`. Cropping a hosted photo saves the photo's original URL plus the normalized crop `{x, y, w, h}` (0-1). Uploading a new local file is disabled; the picker shows a disabled "Add a new photo" button and the note "Photo uploads are turned off until image hosting is set up." Save drops any `data:`/`blob:`/unsafe `featurePhoto` (and its crop). TODO left to upload to Firebase Storage or Cloudflare R2 once Jacob decides.

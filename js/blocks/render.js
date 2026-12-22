@@ -57,8 +57,10 @@
     if (!img || !crop) return;
     var x = Number(crop.x), y = Number(crop.y), w = Number(crop.w), h = Number(crop.h);
     if (![x, y, w, h].every(isFinite)) return;
+    var c = function (n) { return Math.min(1, Math.max(0, n)); };
+    x = c(x); y = c(y); w = c(w); h = c(h);
     img.style.objectFit = "cover";
-    img.style.objectPosition = ((x + w / 2) * 100) + "% " + ((y + h / 2) * 100) + "%";
+    img.style.objectPosition = (c(x + w / 2) * 100) + "% " + (c(y + h / 2) * 100) + "%";
   }
 
   function setImageSrc(img, src) {

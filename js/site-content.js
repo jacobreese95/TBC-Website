@@ -128,10 +128,21 @@
       return;
     }
   }
+  // Same check as js/blocks/render.js applyCrop: Number() + isFinite, clamped to 0..1.
+  function cropPosition(crop) {
+    if (!crop || typeof crop !== "object") return null;
+    var v = [crop.x, crop.y, crop.w, crop.h].map(Number);
+    if (!v.every(isFinite)) return null;
+    v = v.map(function (n) { return Math.min(1, Math.max(0, n)); });
+    var cx = Math.min(1, v[0] + v[2] / 2), cy = Math.min(1, v[1] + v[3] / 2);
+    return (cx * 100) + "% " + (cy * 100) + "%";
+  }
   window.applyFeatureCrop = function (img, crop) {
-    if (!img || !crop) return;
+    if (!img) return;
+    var pos = cropPosition(crop);
+    if (!pos) return;
     img.style.objectFit = "cover";
-    img.style.objectPosition = ((crop.x + crop.w / 2) * 100) + "% " + ((crop.y + crop.h / 2) * 100) + "%";
+    img.style.objectPosition = pos;
   };
   function loadScripts(done) {
     var s = document.createElement("script");
@@ -199,9 +210,11 @@
       return true;
     }
     function applyCrop(img, crop) {
-      if (!img || !crop) { if (img) img.style.objectPosition = "center center"; return; }
+      if (!img) return;
+      var pos = cropPosition(crop);
+      if (!pos) { img.style.objectPosition = "center center"; return; }
       img.style.objectFit = "cover";
-      img.style.objectPosition = ((crop.x + crop.w / 2) * 100) + "% " + ((crop.y + crop.h / 2) * 100) + "%";
+      img.style.objectPosition = pos;
     }
     function openCropper(src) {
       var picker = document.getElementById("photoPicker");
