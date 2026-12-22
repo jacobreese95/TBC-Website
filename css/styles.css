@@ -459,3 +459,12 @@ main p a:not(.btn):not(.text-link), main li a:not(.btn), .content-block a:not(.b
 body.editing .editable-block:focus-visible,
 .add-photo-btn:focus-visible{outline:3px solid #8845a5;outline-offset:2px}
 .edit-bar :focus-visible,body.editing .edit-bar :focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Narrow mobile header (fix/mobile-header): keep logo unclipped with visible spacing at <=380px */
+@media (max-width: 380px) {
+  .header-inner { padding-left: 12px; padding-right: 12px; gap: 0.5rem; }
+  .brand-logo, body[data-page="home"] .site-header.overlay .brand-logo { max-width: min(132px, 38vw); height: 36px; }
+  .header-actions { gap: 0.4rem; }
+  .header-actions .header-visit { padding: 0.5rem 0.75rem; font-size: 0.85rem; min-height: 44px; }
+  .menu-toggle { padding: 0.45rem 0.55rem; font-size: 0.85rem; min-width: 44px; min-height: 44px; }
+}
