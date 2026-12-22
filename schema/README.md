@@ -263,16 +263,16 @@ not write anywhere.
 
 `js/blocks/` builds every node with `document.createElement` and
 `textContent`. The homepage feature and steps cards are drawn by
-`TBCBlocks.renderFeatureCards(list, { schoolSeal })`, where `list` is a `lists[slotKey]` value (or any `{ blocks: [...] }`), which produces the same
-markup as before:
+`TBCBlocks.renderFeatureCards(list, options)`, where `list` is a `lists[slotKey]` value (or any `{ blocks: [...] }`), which produces the same
+markup as before, with plain (not zero-padded) numbers:
 
 ```html
-<article class="feature-card"><span>01</span><h3>...</h3><p>...</p></article>
+<article class="feature-card"><span>1</span><h3>...</h3><p>...</p></article>
 ```
 
-With `schoolSeal: true`, the card titled "Christian School" also gets
-`<img class="school-seal" src="img/logo/tba-seal-256.png" alt="Temple Baptist Academy seal" width="128" height="128" loading="lazy">`
-before its h3.
+Since Dec 2026 (branch `content/home-numbering`) the Temple Baptist Academy
+seal is no longer shown on the "Christian School" card. The old
+`options.schoolSeal` option is accepted but ignored.
 
 As before, the cards are only re-drawn when the saved data has a non-empty
 `features` / `steps` array. Otherwise the static cards in `index.html` stay,
