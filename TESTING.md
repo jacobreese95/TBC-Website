@@ -20,6 +20,7 @@ non-zero if any check fails. Later checks still run when an earlier one fails.
 | HTML validation | `npm run test:html` | `html-validate "**/*.html"` with the tuned config in `.htmlvalidate.json` |
 | Local links/assets | `npm run test:links` | Every local `href`, `src`, `poster`, `srcset`, meta-refresh target, CSS `url()`/`@import`, and URL-type field in JSON (`src`, `url`, `featurePhoto`, ...) must resolve to a file, case-sensitively |
 | External links (opt-in) | `npm run test:links:external` | Same, plus requests every external `http(s)` URL and fails on HTTP >= 400 or network errors. Not part of `npm test`, so CI does not depend on third-party sites |
+| Visual regression | `npm run test:visual` | Playwright screenshot diffs (`tests/visual.spec.js`) against baselines in `tests/__screenshots__/visual.spec.js/` (also runs inside `npm test`) |
 | Smoke tests | `npm run test:smoke` | Playwright (Chromium) against a local static server (`scripts/static-server.mjs`) |
 
 ## Smoke tests
@@ -99,3 +100,33 @@ Note: `welcome.mp4` **is** present in this repo (the earlier survey listed it as
 `npm run test:links:external` reports HTTP 404 for the bare preconnect origins
 `https://fonts.googleapis.com` and `https://fonts.gstatic.com`. Those are preconnect hints,
 not pages, so this is not a broken link.
+
+## Visual regression tests
+
+`tests/visual.spec.js` compares full-page Chromium screenshots (`toHaveScreenshot`)
+for `/index.html` at desktop (`1280x800`) and mobile (`390x844`) viewports against
+committed baselines in `tests/__screenshots__/visual.spec.js/`:
+
+- `home-desktop.png`
+- `home-mobile.png`
+
+To keep diffs deterministic across local Linux and CI (`ubuntu-latest`):
+
+- Clock is frozen to `2026-06-15T12:00:00Z` with `locale: "en-US"` and `timezoneId: "America/Chicago"`.
+- `/api/**` is stubbed to `{}` and live Firebase/Firestore network requests are aborted so CMS edits never drift the static homepage baseline.
+- CSS animations are disabled (`animations: "disabled"`, `reducedMotion: "reduce"`) and `<video>` elements are masked.
+- `maxDiffPixelRatio` is set to `0.01`.
+
+Visual tests run automatically inside `npm test` (as part of `npx playwright test`),
+and can also be run on their own:
+
+```bash
+npm run test:visual
+```
+
+When an intentional visual change is made to the homepage, regenerate the baselines
+in Linux Chromium and commit the updated PNGs:
+
+```bash
+npx playwright test tests/visual.spec.js --update-snapshots
+```
