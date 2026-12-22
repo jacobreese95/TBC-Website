@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/mobile-header
+
+- `css/styles.css`: added a `@media (max-width: 380px)` header rule that adds 12px horizontal padding on `.header-inner`, reduces `.brand-logo` to 36px tall (`max-width: min(132px, 38vw)`), and tightens `.header-actions` gap and button horizontal padding while keeping `min-height: 44px` on both "Plan a Visit" and "Menu". Prevents the Temple logo from clipping at the left edge and crowding the header buttons at 320–380px without affecting 390px or desktop baselines.
+
 ## 2026-12-22 - content/home-numbering
 
 - `index.html`: in "We would love to get to know you." the Temple Baptist Academy seal (`img.school-seal` on the "Christian School" card) is removed, and the card numbers in that section and in "Here's what your first Sunday looks like." change from 01, 02, 03, 04 to 1, 2, 3, 4. The `data-cms` keys `feature1-4Title/Text` and `step1-4Title/Text` are unchanged. The seal had no `data-cms` key. The feature photo (`#cms-feature-photo`, `featurePhoto` / `featureCrop`) is a different image and is untouched.
