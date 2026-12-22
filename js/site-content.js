@@ -93,14 +93,13 @@
       var slotKey = "main.home." + group;
       if (isV1 || (data[group] && data[group].length)) {
         if (v1) {
-          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists[slotKey] || { blocks: [] }), { schoolSeal: group === "features" }));
+          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists[slotKey] || { blocks: [] }));
           if (window.TBCBlocks.applySlotLayout && v1.layout && v1.layout[slotKey]) {
             window.TBCBlocks.applySlotLayout(grid, v1.layout[slotKey], { cols: group === "features" ? 2 : 4, align: "left", spacing: "md", bg: "none" });
           }
         } else {
           renderGroupFallback(grid, data[group]);
         }
-        if (group === "features") addSchoolSeal(grid);
       }
     });
   }
@@ -112,7 +111,7 @@
       var card = document.createElement("article");
       card.className = "feature-card";
       var n = document.createElement("span");
-      n.textContent = String(i + 1).padStart(2, "0");
+      n.textContent = String(i + 1);
       var h = document.createElement("h3");
       h.textContent = block.title || "";
       var p = document.createElement("p");
@@ -120,24 +119,6 @@
       card.appendChild(n); card.appendChild(h); card.appendChild(p);
       grid.appendChild(card);
     });
-  }
-  // Keep the Temple Baptist Academy seal on the "Christian School" card when saved blocks replace the feature cards.
-  function addSchoolSeal(grid) {
-    if (!grid || grid.querySelector(".school-seal")) return;
-    var cards = grid.querySelectorAll(".feature-card");
-    for (var i = 0; i < cards.length; i++) {
-      var h = cards[i].querySelector("h3");
-      if (!h || h.textContent.trim().toLowerCase() !== "christian school") continue;
-      var img = document.createElement("img");
-      img.className = "school-seal";
-      img.src = "img/logo/tba-seal-256.png";
-      img.alt = "Temple Baptist Academy";
-      img.width = 128;
-      img.height = 128;
-      img.loading = "lazy";
-      h.insertAdjacentElement("beforebegin", img);
-      return;
-    }
   }
   // Same check as js/blocks/render.js applyCrop: Number() + isFinite, clamped to 0..1.
   function cropPosition(crop) {
@@ -487,7 +468,7 @@
       var cards = document.querySelectorAll('[data-block-group="' + group + '"] .feature-card');
       Array.prototype.forEach.call(cards, function (card, i) {
         var n = card.querySelector("span");
-        if (n) n.textContent = String(i + 1).padStart(2, "0");
+        if (n) n.textContent = String(i + 1);
       });
     }
     function openBlockEditor(card) {

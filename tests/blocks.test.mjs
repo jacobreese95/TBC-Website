@@ -184,7 +184,7 @@ test("renderer: <script>/onerror payloads are escaped in every text position", (
   assert.equal(allElements(frag).filter((e) => e.tagName === "SCRIPT").length, 0);
 });
 
-test("renderer: feature/step cards escape payloads and keep the legacy markup + school seal", () => {
+test("renderer: feature/step cards escape payloads and keep the legacy markup with plain numbers and no school seal", () => {
   const v1 = B.migrateLegacyHome({ features: [
     { title: "Bible Preaching", text: "x" },
     { title: XSS, text: "<img src=x onerror=alert(1)>" },
@@ -194,9 +194,9 @@ test("renderer: feature/step cards escape payloads and keep the legacy markup + 
   B.replaceChildren(c, B.renderFeatureCards(v1.lists["main.home.features"], { schoolSeal: true, document: doc }));
   const html = serialize(c).replace(/^<div>|<\/div>$/g, "");
   assert.equal(html,
-    '<article class="feature-card" data-block-id="main.home.features-1"><span>01</span><h3>Bible Preaching</h3><p>x</p></article>' +
-    '<article class="feature-card" data-block-id="main.home.features-2"><span>02</span><h3>' + esc(XSS) + '</h3><p>&lt;img src=x onerror=alert(1)&gt;</p></article>' +
-    '<article class="feature-card" data-block-id="main.home.features-3"><span>03</span><img class="school-seal" src="img/logo/tba-seal-256.png" alt="Temple Baptist Academy" width="128" height="128" loading="lazy"></img><h3>Christian School</h3><p>y</p></article>');
+    '<article class="feature-card" data-block-id="main.home.features-1"><span>1</span><h3>Bible Preaching</h3><p>x</p></article>' +
+    '<article class="feature-card" data-block-id="main.home.features-2"><span>2</span><h3>' + esc(XSS) + '</h3><p>&lt;img src=x onerror=alert(1)&gt;</p></article>' +
+    '<article class="feature-card" data-block-id="main.home.features-3"><span>3</span><h3>Christian School</h3><p>y</p></article>');
 });
 
 test("renderer: hidden blocks are skipped and order is respected", () => {

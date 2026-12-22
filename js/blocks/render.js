@@ -34,7 +34,6 @@
     var pal = TBCBlocks.PALETTES[site];
     Object.keys(pal).forEach(function (k) { if (!ALL_PALETTE[k]) ALL_PALETTE[k] = pal[k]; });
   });
-  var SCHOOL_SEAL = { src: "img/logo/tba-seal-256.png", alt: "Temple Baptist Academy", size: 128 };
 
   function str(v) { return v == null ? "" : String(v); }
 
@@ -284,9 +283,9 @@
   }
 
   // ---------- homepage numbered feature cards (legacy markup) ----------
-  // Produces exactly: <article class="feature-card"><span>01</span><h3>..</h3><p>..</p></article>
-  // plus the TBA seal on the "Christian School" card of the features group.
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  // Produces exactly: <article class="feature-card"><span>1</span><h3>..</h3><p>..</p></article>
+  // Cards are numbered plainly (1, 2, 3, 4). Since Dec 2026 the TBA seal is no longer
+  // shown on the "Christian School" card; options.schoolSeal is accepted but ignored.
 
   function sortedBlocks(region, includeHidden) {
     var all = region && Array.isArray(region.blocks) ? region.blocks : [];
@@ -300,7 +299,6 @@
       .map(function (x) { return x.b; });
   }
 
-  // options.schoolSeal: true for the default TBA seal, or { src, alt, size }.
   // options.includeHidden: render hidden blocks too (for editor mode).
   // Card blocks keep the legacy .feature-card markup; other schema-allowed
   // block types in the slot render via renderBlock().
@@ -309,8 +307,6 @@
     var doc = options.document || document;
     var frag = doc.createDocumentFragment();
     var blocks = sortedBlocks(region, !!options.includeHidden);
-    var seal = options.schoolSeal === true ? SCHOOL_SEAL : (options.schoolSeal && typeof options.schoolSeal === "object" ? options.schoolSeal : null);
-    var sealDone = false;
     var index = 0;
     blocks.forEach(function (b) {
       if (!b || typeof b !== "object") return;
@@ -326,18 +322,9 @@
       }
       var props = b.props || {};
       var card = el(doc, "article", "feature-card");
-      card.appendChild(el(doc, "span", null, pad2(index + 1)));
+      card.appendChild(el(doc, "span", null, String(index + 1)));
       var h3 = el(doc, "h3", null, props.title);
-      if (seal && !sealDone && str(props.title).trim().toLowerCase() === "christian school") {
-        var img = el(doc, "img", "school-seal");
-        img.setAttribute("src", seal.src);
-        img.setAttribute("alt", seal.alt);
-        img.setAttribute("width", String(seal.size || 128));
-        img.setAttribute("height", String(seal.size || 128));
-        img.setAttribute("loading", "lazy");
-        card.appendChild(img);
-        sealDone = true;
-      } else if (props.image && props.image.src) {
+      if (props.image && props.image.src) {
         var cimg = el(doc, "img", "tb-card-image");
         if (setImageSrc(cimg, props.image.src)) {
           cimg.setAttribute("alt", str(props.image.alt));

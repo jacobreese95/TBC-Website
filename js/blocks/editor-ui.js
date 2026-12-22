@@ -255,10 +255,7 @@
         var grid = document.querySelector('[data-block-group="' + group + '"]');
         if (!grid) return;
         var region = (doc.lists && doc.lists[slotKey]) || { blocks: [] };
-        TBCBlocks.replaceChildren(grid, TBCBlocks.renderFeatureCards(region, {
-          schoolSeal: group === "features",
-          includeHidden: true
-        }));
+        TBCBlocks.replaceChildren(grid, TBCBlocks.renderFeatureCards(region, { includeHidden: true }));
         var layout = (doc.layout && doc.layout[slotKey]) || {};
         if (TBCBlocks.applySlotLayout) {
           TBCBlocks.applySlotLayout(grid, layout, { cols: group === "features" ? 2 : 4, align: "left", spacing: "md", bg: "none" });
