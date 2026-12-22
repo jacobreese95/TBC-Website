@@ -8,6 +8,44 @@
 - Hero buttons: primary "Plan a Visit" (visit.html), then secondary "Watch Sermons" (sermons.html) and "Service Times" (#service-times). The old secondary button was "I'm New" (about.html). The service times band on the homepage now has `id="service-times"`. The lower "Plan Your Visit" button is renamed "Plan a Visit".
 - Note: the header button keeps the existing colours on this branch. Its contrast fix (`.nav a.btn`) is on `a11y/contrast-focus`.
 
+## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
+
+- `js/site-content.js` `applyFeatureCrop` and the editor's `applyCrop` now share `cropPosition()`: Number() + isFinite, values clamped to 0..1 (same rule as `js/blocks/render.js`, which now also clamps).
+
+## 2026-12-22 - Renderer security review fixes (branch `feature/visual-editor`)
+
+- R-1 `js/site-content.js`: the crop tool no longer saves a `data:` URL from `canvas.toDataURL()`. Cropping a hosted photo saves the photo's original URL plus the normalized crop `{x, y, w, h}` (0-1). Uploading a new local file is disabled; the picker shows a disabled "Add a new photo" button and the note "Photo uploads are turned off until image hosting is set up." Save drops any `data:`/`blob:`/unsafe `featurePhoto` (and its crop). TODO left to upload to Firebase Storage or Cloudflare R2 once Jacob decides.
+- R-2 `js/blocks/sanitize.js`, `js/blocks/render.js`: fallback images use `safeFallbackImageSrc()`, which accepts only relative paths on this site or https on `firebasestorage.googleapis.com`.
+- Editor photo assignments go through the safe image URL check (`usePhoto`, picker thumbnails, `prepareAndCrop`) before being set or saved. If `js/blocks/` fails to load, `safeImage()` accepts only relative paths.
+- `js/blocks/render.js`: header comment now describes the current URL policy (no `data:` images, no `http:`).
+- `js/blocks/render.js`: embed iframes get `sandbox="allow-scripts allow-same-origin allow-presentation"` (plus the existing `referrerpolicy` and `loading="lazy"`).
+- `tests/blocks.test.mjs`: tests for R-1, R-2, embed sandbox, and the updated comment.
+
+## 2026-12-22 - Visual editor Phase 1 (branch `feature/visual-editor`)
+
+### Added
+- `schema/blocks.v1.json` and `schema/README.md`: the shared page-document schema for the main site and the church app, using the page-doc shape the TBC-APP content rules accept: `schemaVersion`, `site`, `page`, `version`, `updatedAt`, `updatedBy`, `fields`, `images`, `lists`, `layout` (drafts may add `baseVersion`). No top-level `regions`.
+  - `site` is one of `main`, `app`, `academy`, `gen1`; the homepage document id is `main_home`. Slot keys look like `main.home.features`, `main.home.steps`, `main.home.featurePhoto`.
+  - Block types: heading, text, image, logo, button, card, cardGrid, serviceTime, tile, divider, spacer, embed, templatePart. Blocks carry `order`, `hidden`, `locked` and optional `style`.
+  - Per-site palette tokens (main/app brand palette with teal #4cb8b9; academy `academyTeal` #004c54; gen1 `gen1Navy` #0D1B40 and `gen1Cyan` #1EC4E8). Spacing sm/md/lg = 16/32/64px. Heading levels tied to the type scale. Button variant `ghost`. Logo `size` and `treatment` (white | original), with the TBA seal always original. `templatePart` (ministryBar, footer) must be `locked: true`. `fallbackImage` on image blocks and image slots.
+  - Storage paths documented: `content/{site}_{page}` (published, public read), `contentDrafts/{site}_{page}` (admin only), `contentHistory/{site}_{page}/versions/{v}` (append-only); every published write increments `version` by exactly 1. Published docs carry no `updatedBy`. The publishing plan (draft deleted in the publish batch; later a Worker that verifies the ID token and admin, caps at 64 KB and deep-validates) is documented, not built.
+- `js/blocks/sanitize.js`, `migrate.js`, `render.js`, `load.js`: shared, copy-pasteable modules (plain `window.TBCBlocks` global, CommonJS in Node).
+  - Renderer builds DOM with `createElement`/`textContent` only.
+  - URLs are parsed with `new URL()`. Links: https, relative, mailto, tel. Images: relative, or https on the site's own origin, `firebasestorage.googleapis.com`, or hosts added with `configureImageHosts()` (future R2 host). `data:` and `http:` are rejected.
+  - Layout tokens are checked against `^[a-z0-9_-]{1,40}$`; `cssEscape()` wraps `CSS.escape`.
+  - `migrateLegacyHome()` converts the flat `website/home` / `content.json` keys to v1; `legacyFromV1()` converts back. `loadContent(id)` tries `/api/content/{id}`, then an optional legacy source, then `content.json`.
+- `tests/blocks.test.mjs` (`npm run test:blocks`, also run by `npm test`): schema validation of migrated `content.json`, XSS payloads, `javascript:` links, disallowed image hosts, layout tokens and CSS.escape, edit-key mapping, image fallback, and no-innerHTML checks.
+
+### Changed
+- `js/site-content.js`:
+  - Feature and steps card groups render through `js/blocks/`, keeping the same markup, numbering and TBA seal. Saved `features[]`/`steps[]` arrays are still read from `website/home`, and Save still writes the same legacy shape to `website/home` with the same "Saving..." / "Saved" / "Not saved..." status.
+  - All `innerHTML` removed; editor UI, dialogs and the photo picker are built with DOM methods, and picker photo URLs and captions are no longer inserted as HTML.
+  - The personal copy `users/{uid}.websiteHome` is no longer read or written.
+  - Edit mode is admin-only: custom claim `admin == true`, or `users/{uid}.role == 'admin'` and `approved == true` (same as `isAdmin()` in TBC-APP rules).
+  - `data-edit-key` is accepted as well as `data-cms`; both map to the same key.
+  - The feature photo falls back to the local `people-of-tbc.jpg`, without the saved crop, if the saved photo fails to load. The saved Firebase Storage URL currently returns HTTP 402 (project billing account closed).
+- `index.html`: loads the four `js/blocks/` scripts before `js/site-content.js`.
+
 ## 2026-12-22 — fix/drop-websitehome
 - Homepage editor no longer reads or writes the per-user `users/{uid}.websiteHome` copy. The shared `website/home` doc is the only source, so admin saves no longer show "Not saved" now that the deployed Firestore rules deny per-user copies.
 
