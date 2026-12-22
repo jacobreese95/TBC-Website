@@ -4,33 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home | Temple Baptist Church Wichita</title>
-  <meta name="description" content="Temple Baptist Church in Wichita, Kansas — serving Wichita since 1950.">
+  <meta name="description" content="Temple Baptist Church in Wichita, Kansas. Sunday services at 9:45 and 11:00 AM and 5:00 PM, Wednesday at 7:00 PM, at 11801 E Lincoln St. Serving Wichita since 1950.">
   <meta name="theme-color" content="#0e1a20">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/icons/apple-touch-icon.png">
+  <link rel="canonical" href="https://tbc-website.jacobreese95.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Temple Baptist Church Wichita">
+  <meta property="og:title" content="Home | Temple Baptist Church Wichita">
+  <meta property="og:description" content="Temple Baptist Church in Wichita, Kansas. Sunday services at 9:45 and 11:00 AM and 5:00 PM, Wednesday at 7:00 PM, at 11801 E Lincoln St. Serving Wichita since 1950.">
+  <meta property="og:url" content="https://tbc-website.jacobreese95.workers.dev/">
+  <meta property="og:image" content="https://tbc-website.jacobreese95.workers.dev/img/icons/apple-touch-icon.png">
+  <meta property="og:image:alt" content="Temple Baptist Church logo">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Home | Temple Baptist Church Wichita">
+  <meta name="twitter:description" content="Temple Baptist Church in Wichita, Kansas. Sunday services at 9:45 and 11:00 AM and 5:00 PM, Wednesday at 7:00 PM, at 11801 E Lincoln St. Serving Wichita since 1950.">
+  <meta name="twitter:image" content="https://tbc-website.jacobreese95.workers.dev/img/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="home">
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header overlay">
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <img class="brand-logo" src="tbc-logo-clear.png" alt="Temple Baptist Church" width="1889" height="508">
       
     </a>
-    <button class="menu-toggle" type="button" aria-label="Open menu" onclick="document.getElementById('mainNav').classList.toggle('open')">Menu</button>
-    <nav class="nav" id="mainNav">
+    <div class="header-actions">
+      <a class="btn btn-primary header-visit" href="visit.html">Plan a Visit</a>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav" onclick="var n=document.getElementById('mainNav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false')">Menu</button>
+    </div>
+    <nav class="nav" id="mainNav" aria-label="Main">
       <a href="index.html" data-nav="home">Home</a>
       <a href="visit.html" data-nav="visit">Visit</a>
       <a href="about.html" data-nav="about">About</a>
-      <a href="sermons.html" data-nav="sermons">Watch</a>
+      <a href="sermons.html" data-nav="sermons">Sermons</a>
       <a href="give.html" data-nav="give">Give</a>
       <a href="contact.html" data-nav="contact">Contact</a>
-      <a class="btn btn-primary" href="visit.html">Plan Your Visit</a>
     </nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section class="hero-full" id="heroVideoWrap">
     <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
       <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
@@ -41,13 +60,14 @@
       <p class="eyebrow">Temple Baptist Church · Wichita</p>
       <h1>Welcome<br>Home.</h1>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="visit.html">Plan Your Visit →</a>
-        <a class="btn btn-ghost" href="about.html">I’m New →</a>
+        <a class="btn btn-primary" href="visit.html">Plan a Visit →</a>
+        <a class="btn btn-ghost" href="sermons.html">Watch Sermons →</a>
+        <a class="btn btn-ghost" href="#service-times">Service Times →</a>
       </div>
     </div>
-    <button type="button" id="heroUnmute" class="sound-btn">Tap for sound</button>
+    <button type="button" id="heroUnmute" class="sound-btn" aria-pressed="false">Tap for sound</button>
   </section>
-  <section class="times-band">
+  <section class="times-band" id="service-times">
     <div class="container">
       <p class="eyebrow dark">Service times and location</p>
       <div class="times-grid">
@@ -92,7 +112,7 @@
         <article class="feature-card"><span>03</span><h3 data-cms="step3Title">Grab a coffee</h3><p data-cms="step3Text">Get a cup of coffee and let us get to know you. We are glad you are here.</p></article>
         <article class="feature-card"><span>04</span><h3 data-cms="step4Title">Worship with us</h3><p data-cms="step4Text">Come and worship with us. Christ-honoring music and Bible preaching from the King James Bible.</p></article>
       </div>
-      <p style="margin-top:1.5rem;"><a class="btn btn-primary" href="visit.html">Plan Your Visit</a> <a class="btn btn-secondary" href="contact.html">Contact Us</a></p>
+      <p style="margin-top:1.5rem;"><a class="btn btn-primary" href="visit.html">Plan a Visit</a> <a class="btn btn-secondary" href="contact.html">Contact Us</a></p>
     </div>
   </section>
 </main>
@@ -139,6 +159,7 @@
       e.stopPropagation();
       video.muted = !video.muted;
       unmute.textContent = video.muted ? 'Tap for sound' : 'Sound on';
+      unmute.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
       tryPlay();
     });
   })();

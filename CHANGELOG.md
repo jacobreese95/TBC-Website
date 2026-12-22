@@ -9,6 +9,46 @@
 - `css/styles.css`: added the `.hero-poster` rules and the phone hero layout described below.
 - Mobile hero (design audit item 1): at 767px wide and below the hero was a 2.4:1 strip about 163px tall on a 390px phone, which clipped "Welcome Home." and let the logo in the video cover the buttons. On phones the video now shows at its full 16:9 shape, and the eyebrow, headline, and both buttons sit in a charcoal band directly under the video. The "Tap for sound" button stays at the bottom-right corner of the video. The poster image follows the same layout. Desktop and tablet hero layout is unchanged.
 - Feature photo fallback: main (PR #8) now falls back to the local `people-of-tbc.jpg` when the saved feature photo fails to load, through `attachImageFallback()` in `js/blocks/render.js`, called from `js/site-content.js`. It covers images that already failed, clears the crop styling, and stays attached for photos set later. That covers what this branch's `js/img-fallback.js` and `data-fallback-src` did, so after merging main 08d87d6 both were removed as duplicates. `js/site-content.js` is unchanged by this branch.
+
+## Unreleased - Type scale, spacing, icons and metadata (`polish/type-spacing-meta`)
+- Fonts: Cormorant Garamond (600, 700) and Outfit now load on every page. Before, only index.html and visit.html loaded them, so the other pages fell back to system fonts. Outfit is loaded as a variable range 400..700, so the 650 weight used by buttons and labels renders as designed. The "+"/"-" doctrine marker used font-weight 800, which is heavier than any loaded weight; unchanged visually beyond what the browser picks.
+- `css/styles.css`: added type scale tokens (`--text-xs` ... `--display-size`) and spacing tokens (`--space-3xs` ... `--space-2xl`, including 16/32/64 px for sm/lg/2xl, plus `--section-y`). The heading, body, eyebrow, section padding, page hero and grid gap rules now read from these tokens. Token values equal the sizes already in use, so the look stays the same.
+- Favicon made from the square "T" mark in `tbc-logo.png`, drawn in white on the slate #7a8fac (the source logo is white and would disappear on a light browser tab): `favicon.ico` (16, 32 and 48 px), `img/icons/favicon-32.png`, and `img/icons/apple-touch-icon.png` (180 px). Linked from every page except admin.html.
+- Every page except admin.html now has a meta description (rewritten to mention service times and address where useful), a canonical link, Open Graph tags (type, site name, title, description, url, image, locale) and Twitter card tags. The share image is the 180 px icon.
+- New `sitemap.xml` and `robots.txt` using https://tbc-website.jacobreese95.workers.dev/ as the base URL. This will change when the main domain moves in July 2027. robots.txt disallows admin.html.
+- Ministry bar (`js/ministry-bar.js`) now loads on every page. Before, only index.html and about.html had it.
+- About page: the footer now has the full three-column footer (address and phone, service times, quick links) like the other pages, instead of only the copyright line.
+
+## Unreleased - Navigation and Plan a Visit (`ux/nav-plan-visit`)
+- Header "Plan a Visit" button on every page, linking to visit.html. It sits in a new `.header-actions` group next to the Menu button, outside the collapsible nav, so it stays visible on phones even when the menu is closed. Before, the header button was inside the nav (hidden behind Menu on phones) and said "Plan Your Visit" on index, visit and about, or "Church App" on sermons, give, contact and privacy.
+- The "Church App" header link on sermons, give, contact and privacy is kept as a normal nav link (`.nav-app`), so no existing nav link is lost. All other nav links are unchanged.
+- Mobile menu (760px and below): opens as a full-width panel with one row per link, each row at least 48px tall with dividers, on a solid background (near-black on the home page, white elsewhere). The Menu button and the Plan a Visit button are at least 44x44. On a 390px phone the header logo is capped at 170px wide so the logo, Plan a Visit and Menu fit on one line.
+- Menu button now has `aria-controls="mainNav"` and updates `aria-expanded`; the nav has `aria-label="Main"`.
+- Hero buttons: primary "Plan a Visit" (visit.html), then secondary "Watch Sermons" (sermons.html) and "Service Times" (#service-times). The old secondary button was "I'm New" (about.html). The service times band on the homepage now has `id="service-times"`. The lower "Plan Your Visit" button is renamed "Plan a Visit".
+- Note: the header button keeps the existing colours on this branch. Its contrast fix (`.nav a.btn`) is on `a11y/contrast-focus`.
+
+## Unreleased - Accessibility: contrast, focus, skip link (`a11y/contrast-focus`)
+- Contrast (WCAG AA). axe-core found 20 rule violations and 242 failing elements across the 7 pages at 1280px and 390px before; after this branch it finds 0.
+  - Muted text: `--muted` changed from #7a8fac to #516077. #55657d was suggested, but it is only 4.32:1 on the #dcdcdc page background, so a slightly darker slate of the same hue is used (4.66:1 on #dcdcdc, 6.4:1 on white). #7a8fac is kept for the ministry bar background and decorative borders.
+  - Text links: `--link` #45627c (the brand blue darkened; 4.65:1 on #dcdcdc, 6.4:1 on white). Links in the charcoal footer use `--link-on-dark` #8cc0ec. Links inside paragraphs are underlined so they are not told apart by colour alone.
+  - Primary buttons: fill changed from #7bafdd to `--blue-strong` #4f7394 so white text reaches 5.0:1 (white on #7bafdd is 2.33:1). This includes the visit form stepper buttons, which are also enlarged to 44x44.
+  - Teal small text (verses, step numbers) uses `--teal-text` #2b6768.
+  - The small footer "Login" link no longer uses 70% opacity.
+  - Ministry bar labels: white on #7a8fac is 3.3:1, which passes only for large text. The labels are now bold 1.2rem (19.2px) on desktop and mobile, which counts as large text (3:1). The bar background is unchanged.
+- Header button: new `.nav a.btn` rule restores the button padding and weight and sets white text on #4f7394. Before, `.nav a` overrode the button, giving 2.33:1 on the home page and small padding.
+- Same navigation on every page: the link to sermons.html says "Sermons" everywhere (it said "Watch" on index and visit), and the header button is "Plan a Visit" linking to visit.html on every page (sermons, give, contact and privacy had a "Church App" button there). The church app links in the homepage band and on the Sermons page are unchanged.
+- Keyboard: visible `:focus-visible` outline (3px plum, white on dark backgrounds), and a "Skip to content" link on every page that jumps to `<main id="main">`.
+- Labels and landmarks: the Menu button has `aria-controls="mainNav"` and updates `aria-expanded`; the main nav has `aria-label="Main"`; the hero sound button has `aria-pressed`; the visit form +/- buttons have labels ("More adults", etc.); the hidden honeypot field is removed from the tab order and hidden from screen readers.
+- Ministry bar logo images have `alt=""` because the visible label under each logo already names it (fixes axe image-redundant-alt).
+- Contact page: the Address, Phone and Email card headings changed from h3 to h2 (styled the same) to fix heading order.
+
+- Follow-up after Design review: the `.nav a.btn` rule uses font-weight 600 (a loaded Outfit weight) instead of 650. The ministry bar Academy link in `js/ministry-bar.js` now goes to https://tbc-academy.jacobreese95.workers.dev (HTTP 200) instead of htmlpreview.github.io, the same change as `fix/academy-link`, so either branch can merge first.
+## Unreleased - Academy link and ministry bar (`fix/academy-link`)
+- `js/ministry-bar.js`: the Academy link now goes to https://tbc-academy.jacobreese95.workers.dev (checked: returns HTTP 200) instead of the htmlpreview.github.io preview.
+- `js/ministry-bar.js`: the three bar logo images now have `alt=""`. Each link already shows a visible label (Church, Generation One, Academy), so the images are decorative and screen readers no longer read the name twice.
+- `js/ministry-bar.js`: the TBA eagle in the bar is now 100% of the box height (80px desktop, 60px mobile, `object-fit: contain`) instead of 90%.
+- Label colour and bar style are unchanged, pending Jacob's choice of label contrast treatment.
+- New `docs/ministry-bar.md`: the canonical ministry bar markup and CSS for the other TBC sites to copy.
 ## 2026-12-22 - fix/save-timeout
 
 - Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.

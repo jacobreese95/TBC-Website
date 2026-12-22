@@ -4,30 +4,53 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact | Temple Baptist Church Wichita</title>
-  <meta name="description" content="Contact Temple Baptist Church in Wichita, Kansas.">
+  <meta name="description" content="Contact Temple Baptist Church, 11801 E Lincoln St, Wichita, KS 67207. Call (316) 348-0260 or email tbcwichita@gmail.com.">
   <meta name="theme-color" content="#4cb8b9">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/icons/apple-touch-icon.png">
+  <link rel="canonical" href="https://tbc-website.jacobreese95.workers.dev/contact.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Temple Baptist Church Wichita">
+  <meta property="og:title" content="Contact | Temple Baptist Church Wichita">
+  <meta property="og:description" content="Contact Temple Baptist Church, 11801 E Lincoln St, Wichita, KS 67207. Call (316) 348-0260 or email tbcwichita@gmail.com.">
+  <meta property="og:url" content="https://tbc-website.jacobreese95.workers.dev/contact.html">
+  <meta property="og:image" content="https://tbc-website.jacobreese95.workers.dev/img/icons/apple-touch-icon.png">
+  <meta property="og:image:alt" content="Temple Baptist Church logo">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Contact | Temple Baptist Church Wichita">
+  <meta name="twitter:description" content="Contact Temple Baptist Church, 11801 E Lincoln St, Wichita, KS 67207. Call (316) 348-0260 or email tbcwichita@gmail.com.">
+  <meta name="twitter:image" content="https://tbc-website.jacobreese95.workers.dev/img/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="contact">
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <img class="brand-logo" src="tbc-logo-clear.png" alt="Temple Baptist Church" width="1889" height="508">
       
     </a>
-    <button class="menu-toggle" type="button" aria-label="Open menu" onclick="document.getElementById('mainNav').classList.toggle('open')">Menu</button>
-    <nav class="nav" id="mainNav">
+    <div class="header-actions">
+      <a class="btn btn-primary header-visit" href="visit.html">Plan a Visit</a>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav" onclick="var n=document.getElementById('mainNav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false')">Menu</button>
+    </div>
+    <nav class="nav" id="mainNav" aria-label="Main">
       <a href="index.html" data-nav="home">Home</a>
       <a href="visit.html" data-nav="visit">Visit</a>
       <a href="about.html" data-nav="about">About</a>
       <a href="sermons.html" data-nav="sermons">Sermons</a>
       <a href="give.html" data-nav="give">Give</a>
       <a href="contact.html" data-nav="contact">Contact</a>
-      <a class="btn btn-primary" href="https://tbc-app.jacobreese95.workers.dev" rel="noopener">Church App</a>
+      <a class="nav-app" href="https://tbc-app.jacobreese95.workers.dev" rel="noopener">Church App</a>
     </nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <div class="page-hero">
     <div class="container">
       <h1>Contact</h1>
@@ -38,16 +61,16 @@
     <div class="container">
       <div class="cards">
         <article class="card">
-          <h3>Address</h3>
+          <h2 class="card-title">Address</h2>
           <p>11801 E Lincoln St<br>Wichita, KS 67207</p>
           <p><a href="https://maps.google.com/?q=11801+E+Lincoln+St+Wichita+KS+67207" target="_blank" rel="noopener">Get directions</a></p>
         </article>
         <article class="card">
-          <h3>Phone</h3>
+          <h2 class="card-title">Phone</h2>
           <p><a href="tel:+13163480260">(316) 348-0260</a></p>
         </article>
         <article class="card">
-          <h3>Email</h3>
+          <h2 class="card-title">Email</h2>
           <p><a href="mailto:tbcwichita@gmail.com">tbcwichita@gmail.com</a></p>
         </article>
       </div>
@@ -102,5 +125,6 @@
     });
   })();
 </script>
+<script src="js/ministry-bar.js"></script>
 </body>
 </html>
