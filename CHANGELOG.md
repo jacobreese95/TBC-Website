@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 - Renderer security review fixes (branch `feature/visual-editor`)
+
+- R-1 `js/site-content.js`: the crop tool no longer saves a `data:` URL from `canvas.toDataURL()`. Cropping a hosted photo saves the photo's original URL plus the normalized crop `{x, y, w, h}` (0-1). Uploading a new local file is disabled; the picker shows a disabled "Add a new photo" button and the note "Photo uploads are turned off until image hosting is set up." Save drops any `data:`/`blob:`/unsafe `featurePhoto` (and its crop). TODO left to upload to Firebase Storage or Cloudflare R2 once Jacob decides.
+- R-2 `js/blocks/sanitize.js`, `js/blocks/render.js`: fallback images use `safeFallbackImageSrc()`, which accepts only relative paths on this site or https on `firebasestorage.googleapis.com`.
+- Editor photo assignments go through the safe image URL check (`usePhoto`, picker thumbnails, `prepareAndCrop`) before being set or saved. If `js/blocks/` fails to load, `safeImage()` accepts only relative paths.
+- `js/blocks/render.js`: header comment now describes the current URL policy (no `data:` images, no `http:`).
+- `js/blocks/render.js`: embed iframes get `sandbox="allow-scripts allow-same-origin allow-presentation"` (plus the existing `referrerpolicy` and `loading="lazy"`).
+- `tests/blocks.test.mjs`: tests for R-1, R-2, embed sandbox, and the updated comment.
+
 ## 2026-12-22 - Visual editor Phase 1 (branch `feature/visual-editor`)
 
 ### Added

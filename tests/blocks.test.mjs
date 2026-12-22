@@ -363,3 +363,44 @@ test("no innerHTML anywhere in site-content.js or js/blocks/", () => {
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(src), f);
   }
 });
+
+// ------------------------------------------ security review of the renderer
+test("R-1: editor never creates or saves data: photo URLs; uploads disabled with a message", () => {
+  const src = fs.readFileSync(path.join(root, "js/site-content.js"), "utf8");
+  assert.ok(!/toDataURL/.test(src), "no canvas.toDataURL");
+  assert.ok(!/createObjectURL\(file\)/.test(src), "no local file upload path");
+  assert.match(src, /usePhoto\(cropSourceUrl, crop\)/, "crop saves the hosted URL plus crop");
+  assert.match(src, /Photo uploads are turned off until image hosting is set up\./);
+  assert.match(src, /TODO: once Jacob decides between Firebase Storage and Cloudflare R2/);
+  assert.match(src, /Never save a data: or blob: photo/);
+});
+
+test("R-2: fallback images accept only relative paths or firebasestorage.googleapis.com", () => {
+  assert.equal(B.safeFallbackImageSrc("people-of-tbc.jpg"), "people-of-tbc.jpg");
+  assert.equal(B.safeFallbackImageSrc("/img/a.png"), "/img/a.png");
+  assert.equal(B.safeFallbackImageSrc("https://firebasestorage.googleapis.com/v0/b/x/o/y.jpg"), "https://firebasestorage.googleapis.com/v0/b/x/o/y.jpg");
+  for (const bad of ["https://pub-example.r2.dev/a.webp", "https://evil.example/a.jpg", "http://firebasestorage.googleapis.com/a.jpg", "data:image/png;base64,AAAA", "//firebasestorage.googleapis.com/a.jpg", "javascript:alert(1)"]) {
+    assert.equal(B.safeFallbackImageSrc(bad), null, bad);
+  }
+  // renderer uses the stricter check for fallbackImage
+  const listeners = {};
+  const attrs = { src: "https://firebasestorage.googleapis.com/broken.jpg" };
+  const img = { style: {}, complete: false, addEventListener: (t, f) => { listeners[t] = f; }, setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: (k) => (k in attrs ? attrs[k] : null) };
+  assert.equal(B.attachImageFallback(img, "https://pub-example.r2.dev/a.webp"), false);
+  assert.equal(B.attachImageFallback(img, "people-of-tbc.jpg"), true);
+});
+
+test("info: embed iframes are sandboxed, lazy and send a referrer policy", () => {
+  const frag = B.renderRegion({ blocks: [{ id: "e", type: "embed", props: { provider: "youtube", url: "https://www.youtube.com/embed/abc" } }] }, doc);
+  const f = allElements(frag).find((e) => e.tagName === "IFRAME");
+  assert.ok(f);
+  assert.equal(f.getAttribute("sandbox"), "allow-scripts allow-same-origin allow-presentation");
+  assert.equal(f.getAttribute("loading"), "lazy");
+  assert.equal(f.getAttribute("referrerpolicy"), "strict-origin-when-cross-origin");
+});
+
+test("info: render.js header comment matches the URL policy", () => {
+  const src = fs.readFileSync(path.join(root, "js/blocks/render.js"), "utf8");
+  assert.ok(!/Image sources may\s*\n\s*\*\s*also be data:/.test(src));
+  assert.ok(!/URLs must be http:/.test(src));
+});

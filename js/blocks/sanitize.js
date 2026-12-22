@@ -81,6 +81,30 @@
     return hosts;
   }
 
+  // A relative path on this site: not absolute, not protocol-relative, no scheme.
+  function isRelativePath(src) {
+    if (typeof src !== "string") return false;
+    var u = src.trim();
+    if (!u || u.slice(0, 2) === "//" || u.indexOf("\\") > -1) return false;
+    if (/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(u)) return false;
+    var p = parseUrl(u);
+    return !!p && !p.absolute;
+  }
+
+  // Fallback images (Security review R-2): only a relative path on this site,
+  // or an https URL on firebasestorage.googleapis.com. No other absolute hosts,
+  // not even the site's own origin written as an absolute URL.
+  function safeFallbackImageSrc(src) {
+    if (isRelativePath(src)) return src.trim();
+    var p = parseUrl(src);
+    if (!p || !p.absolute || p.url.protocol !== "https:") return null;
+    if (p.url.username || p.url.password) return null;
+    return p.url.hostname.toLowerCase() === "firebasestorage.googleapis.com" ? src.trim() : null;
+  }
+
+  // Hosted photos the editor may save: relative paths or https on an allowed host.
+  function isDataUrl(src) { return typeof src === "string" && /^\s*data:/i.test(src); }
+
   function safeImageSrc(src) {
     var p = parseUrl(src);
     if (!p) return null;
@@ -133,6 +157,9 @@
     safeImageSrc: safeImageSrc,
     safeEmbedUrl: safeEmbedUrl,
     configureImageHosts: configureImageHosts,
+    safeFallbackImageSrc: safeFallbackImageSrc,
+    isRelativePath: isRelativePath,
+    isDataUrl: isDataUrl,
     isLayoutToken: isLayoutToken,
     cssEscape: cssEscape,
     escapeHtml: escapeHtml

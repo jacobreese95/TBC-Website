@@ -46,7 +46,11 @@
   }
   function safeImage(src) {
     if (B && B.safeImageSrc) return B.safeImageSrc(src);
-    return typeof src === "string" && !/^[\s]*javascript:/i.test(src) ? src : null;
+    // js/blocks/ failed to load: accept only relative paths (no scheme, not //host).
+    if (typeof src !== "string") return null;
+    var u = src.trim();
+    if (!u || u.slice(0, 2) === "//" || /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(u)) return null;
+    return u;
   }
   // Accepts the legacy flat homepage shape, or a v1 document (schemaVersion 1),
   // which is converted back to the flat shape first.
@@ -179,13 +183,20 @@
     });
     var addBtn = document.getElementById("addPhotoBtn");
     if (addBtn) addBtn.classList.add("show");
+    // Only hosted photos are saved: relative paths or https on an allowed host.
+    // data: URLs are never saved (visitors' browsers would have to download them
+    // inside the document, and the schema rejects them).
     function usePhoto(url, crop) {
-      data.featurePhoto = url;
+      var safe = safeImage(url);
+      if (!safe || /^\s*(data|blob):/i.test(safe)) return false;
+      data.featurePhoto = safe;
       data.featureCrop = crop || null;
       if (photo) {
-        photo.src = url;
+        photo.removeAttribute("data-fallback-applied");
+        photo.src = safe;
         applyCrop(photo, crop);
       }
+      return true;
     }
     function applyCrop(img, crop) {
       if (!img || !crop) { if (img) img.style.objectPosition = "center center"; return; }
@@ -252,6 +263,10 @@
       box.addEventListener("pointerup", function () { drag = null; });
       document.getElementById("cropCancel").onclick = function () { modal.remove(); };
       document.getElementById("cropApply").onclick = function () {
+        // R-1: crop an already hosted photo by saving its original URL plus the
+        // normalized crop {x, y, w, h} (0-1). Never save a data: URL.
+        // TODO: once Jacob decides between Firebase Storage and Cloudflare R2,
+        // upload the cropped image there and save the hosted URL instead.
         var stageRect = stage.getBoundingClientRect();
         var imgRect = image.getBoundingClientRect();
         var boxRect = box.getBoundingClientRect();
@@ -261,41 +276,40 @@
         var sy = Math.max(0, (boxRect.top - imgRect.top) * scaleY);
         var sw = Math.min(image.naturalWidth - sx, boxRect.width * scaleX);
         var sh = Math.min(image.naturalHeight - sy, boxRect.height * scaleY);
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(sw));
-        canvas.height = Math.max(1, Math.round(sh));
+        // Normalized to 0-1 of the original image, rounded to 4 decimals.
+        var norm = function (v) { v = isFinite(v) ? v : 0; return Math.round(Math.max(0, Math.min(1, v)) * 10000) / 10000; };
         var crop = {
-          x: sx / image.naturalWidth,
-          y: sy / image.naturalHeight,
-          w: sw / image.naturalWidth,
-          h: sh / image.naturalHeight
+          x: norm(sx / image.naturalWidth),
+          y: norm(sy / image.naturalHeight),
+          w: norm(sw / image.naturalWidth),
+          h: norm(sh / image.naturalHeight)
         };
-        try {
-          canvas.getContext("2d").drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-          usePhoto(canvas.toDataURL("image/jpeg", 0.85), null);
-        } catch (err) {
-          usePhoto(image.currentSrc || image.src, crop);
+        var ok = cropSourceUrl ? usePhoto(cropSourceUrl, crop) : false;
+        if (!ok) {
+          document.getElementById("cropError").textContent = "This photo cannot be saved because it is not hosted. Photo uploads are turned off until image hosting is set up.";
+          return;
         }
         modal.remove();
       };
     }
+    // The hosted URL of the photo being cropped (the cropper itself may show a blob: copy).
+    var cropSourceUrl = null;
     function prepareAndCrop(url) {
-      fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+      var safe = safeImage(url);
+      if (!safe) return;
+      cropSourceUrl = safe;
+      fetch(safe).then(function (r) { return r.blob(); }).then(function (blob) {
         openCropper(URL.createObjectURL(blob));
       }).catch(function () {
-        openCropper(url);
+        openCropper(safe);
       });
     }
+    // Uploading new local files is disabled until image hosting is decided.
+    // TODO: enable uploads to Firebase Storage or Cloudflare R2 once Jacob decides.
+    var UPLOADS_DISABLED_MSG = "Photo uploads are turned off until image hosting is set up.";
     function uploadNewPhoto() {
-      var input = document.createElement("input");
-      input.type = "file";
-      input.accept = "image/*";
-      input.onchange = function () {
-        var file = input.files[0];
-        if (!file) return;
-        openCropper(URL.createObjectURL(file));
-      };
-      input.click();
+      var note = document.getElementById("pickerUploadNote");
+      if (note) note.textContent = UPLOADS_DISABLED_MSG;
     }
     function pickPhoto() {
       var old = document.getElementById("photoPicker");
@@ -305,7 +319,8 @@
       modal.appendChild(h("div", { class: "photo-picker" }, [
         h("div", { class: "picker-top" }, [h("h2", {}, ["Choose a photo"]), h("button", { type: "button", id: "pickerClose" }, ["Close"])]),
         h("p", {}, ["Photos from the church app. Pick one, or add a new photo."]),
-        h("button", { type: "button", id: "pickerUpload" }, ["Add a new photo"]),
+        h("button", { type: "button", id: "pickerUpload", "aria-disabled": "true" }, ["Add a new photo"]),
+        h("p", { id: "pickerUploadNote", role: "status" }, [UPLOADS_DISABLED_MSG]),
         h("div", { id: "pickerGrid", class: "picker-grid" }, ["Loading app photos..."])
       ]));
       document.body.appendChild(modal);
@@ -430,6 +445,12 @@
       });
       data.features = readBlocks("features");
       data.steps = readBlocks("steps");
+      // Never save a data: or blob: photo, or a photo URL that fails the image check.
+      if (data.featurePhoto != null) {
+        var safePhoto = /^\s*(data|blob):/i.test(String(data.featurePhoto)) ? null : safeImage(data.featurePhoto);
+        if (safePhoto) data.featurePhoto = safePhoto;
+        else { delete data.featurePhoto; delete data.featureCrop; }
+      }
       var msg = document.getElementById("cmsMsg");
       // Saves only the shared homepage. The personal copy users/{uid}.websiteHome
       // is no longer written (it used to override the shared homepage for that user).

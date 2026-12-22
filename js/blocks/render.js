@@ -10,8 +10,11 @@
  * Safety rules:
  *  - Every DOM node is built with createElement / textContent. Content is never
  *    parsed as HTML, so "<script>" or "<img onerror=...>" shows up as text.
- *  - URLs must be http:, https:, mailto:, tel:, or relative. Image sources may
- *    also be data:image/(png|jpeg|webp|gif). Everything else is dropped.
+ *  - Absolute URLs are parsed with new URL() (js/blocks/sanitize.js). Links may
+ *    be https:, mailto:, tel:, or relative. Image sources may be relative, or
+ *    https: on the site's own origin, firebasestorage.googleapis.com, or a host
+ *    added with configureImageHosts(). Fallback images: relative paths or
+ *    firebasestorage.googleapis.com only. data: and http: are dropped.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { require("./sanitize.js"); module.exports = factory(require("./migrate.js")); }
@@ -21,6 +24,7 @@
   var PALETTE = TBCBlocks.PALETTE;
   var safeUrl = TBCBlocks.safeUrl;
   var safeImageSrc = TBCBlocks.safeImageSrc;
+  var safeFallbackImageSrc = TBCBlocks.safeFallbackImageSrc || TBCBlocks.safeImageSrc;
   var safeEmbedUrl = TBCBlocks.safeEmbedUrl;
   var orderedVisible = TBCBlocks.orderedVisible;
   var SPACING = TBCBlocks.SPACING || { none: "0", sm: "16px", md: "32px", lg: "64px" };
@@ -234,6 +238,10 @@
       f.setAttribute("title", str(b.props.provider) + " embed");
       f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
       f.setAttribute("allowfullscreen", "");
+      // allow-scripts + allow-same-origin are needed by the YouTube/Vimeo/Maps
+      // players; allow-presentation allows fullscreen casting. No forms, popups,
+      // top navigation, downloads, or pointer lock.
+      f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
       wrap.appendChild(f);
       return wrap;
     }
@@ -321,7 +329,7 @@
   // If img fails to load, swap in fallback (a safe image URL) once, and drop any
   // crop styling so the fallback is shown uncropped. Works in the browser only.
   function attachImageFallback(img, fallback) {
-    var safe = safeImageSrc(fallback);
+    var safe = safeFallbackImageSrc(fallback);
     if (!img || !safe || typeof img.addEventListener !== "function") return false;
     img.setAttribute("data-fallback-src", safe);
     var swap = function () {
