@@ -1,4 +1,4 @@
-// Playwright smoke-test configuration (Chromium only).
+// Playwright smoke & visual-regression test configuration (Chromium only).
 const { defineConfig } = require("@playwright/test");
 const qa = require("./qa.config.json");
 
@@ -7,11 +7,18 @@ const siteRoot = qa.siteRoot || ".";
 
 module.exports = defineConfig({
   testDir: "./tests",
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFileName}/{arg}{ext}",
   timeout: 60_000,
   fullyParallel: true,
   workers: process.env.CI ? 2 : undefined,
   retries: 0,
   reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
+  expect: {
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.01,
+      animations: "disabled",
+    },
+  },
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     browserName: "chromium",
