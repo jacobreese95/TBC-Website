@@ -8,6 +8,15 @@
     appId: "1:813699285807:web:50216bcc58355a49ca97da"
   };
   var data = {};
+  // Build an element without innerHTML: h("div", { class: "x", id: "y" }, [child, "text"]).
+  function h(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    (children || []).forEach(function (c) {
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
   // Text of the cards as written in index.html, captured before any saved data
   // is applied. Used as defaults when migrating the flat keys to block schema v1.
   var staticCards = {};
@@ -49,7 +58,10 @@
       if (key === "featurePhoto") {
         var img = document.getElementById("cms-feature-photo");
         var safe = data[key] ? safeImage(data[key]) : null;
-        if (img && safe) img.src = safe;
+        if (img && safe) {
+          if (img.getAttribute("src") !== safe) img.removeAttribute("data-fallback-applied");
+          img.src = safe;
+        }
         return;
       }
       if (key === "featureCrop") return;
@@ -59,7 +71,7 @@
       });
     });
     var img = document.getElementById("cms-feature-photo");
-    if (img && data.featureCrop && window.applyFeatureCrop) window.applyFeatureCrop(img, data.featureCrop);
+    if (img && data.featureCrop && window.applyFeatureCrop && img.getAttribute("data-fallback-applied") !== "true") window.applyFeatureCrop(img, data.featureCrop);
     // Card groups are rendered through the block schema v1 renderer
     // (js/blocks/), which builds nodes with createElement/textContent only.
     var v1 = window.TBCBlocks ? window.TBCBlocks.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto }) : null;
@@ -69,7 +81,7 @@
       if (!grid) return;
       if (data[group] && data[group].length) {
         if (v1) {
-          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists["site.home." + group] || { blocks: [] }), { schoolSeal: group === "features" }));
+          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists["main.home." + group] || { blocks: [] }), { schoolSeal: group === "features" }));
         } else {
           renderGroupFallback(grid, data[group]);
         }
@@ -148,7 +160,8 @@
     document.body.classList.add("editing");
     var bar = document.createElement("div");
     bar.className = "edit-bar";
-    bar.innerHTML = '<span>Editing</span><button type="button" id="cmsSave">Save</button><button type="button" id="cmsLogout">Log out</button><span id="cmsMsg"></span>';
+    [h("span", {}, ["Editing"]), h("button", { type: "button", id: "cmsSave" }, ["Save"]),
+     h("button", { type: "button", id: "cmsLogout" }, ["Log out"]), h("span", { id: "cmsMsg" })].forEach(function (n) { bar.appendChild(n); });
     document.body.appendChild(bar);
     editElements().forEach(function (el) {
       el.classList.add("editable");
@@ -186,7 +199,13 @@
       if (old) old.remove();
       var modal = document.createElement("div");
       modal.id = "cropModal";
-      modal.innerHTML = '<div class="crop-card"><div class="picker-top"><h2>Crop photo</h2><button type="button" id="cropCancel">Cancel</button></div><p>Drag the box to move it. Drag a corner to resize.</p><div class="crop-stage" id="cropStage"><img id="cropImage" alt=""></div><div class="login-actions"><button type="button" id="cropApply">Use this crop</button></div><p id="cropError"></p></div>';
+      modal.appendChild(h("div", { class: "crop-card" }, [
+        h("div", { class: "picker-top" }, [h("h2", {}, ["Crop photo"]), h("button", { type: "button", id: "cropCancel" }, ["Cancel"])]),
+        h("p", {}, ["Drag the box to move it. Drag a corner to resize."]),
+        h("div", { class: "crop-stage", id: "cropStage" }, [h("img", { id: "cropImage", alt: "" })]),
+        h("div", { class: "login-actions" }, [h("button", { type: "button", id: "cropApply" }, ["Use this crop"])]),
+        h("p", { id: "cropError" })
+      ]));
       document.body.appendChild(modal);
       var stage = document.getElementById("cropStage");
       var image = document.getElementById("cropImage");
@@ -283,7 +302,12 @@
       if (old) old.remove();
       var modal = document.createElement("div");
       modal.id = "photoPicker";
-      modal.innerHTML = '<div class="photo-picker"><div class="picker-top"><h2>Choose a photo</h2><button type="button" id="pickerClose">Close</button></div><p>Photos from the church app. Pick one, or add a new photo.</p><button type="button" id="pickerUpload">Add a new photo</button><div id="pickerGrid" class="picker-grid">Loading app photos...</div></div>';
+      modal.appendChild(h("div", { class: "photo-picker" }, [
+        h("div", { class: "picker-top" }, [h("h2", {}, ["Choose a photo"]), h("button", { type: "button", id: "pickerClose" }, ["Close"])]),
+        h("p", {}, ["Photos from the church app. Pick one, or add a new photo."]),
+        h("button", { type: "button", id: "pickerUpload" }, ["Add a new photo"]),
+        h("div", { id: "pickerGrid", class: "picker-grid" }, ["Loading app photos..."])
+      ]));
       document.body.appendChild(modal);
       document.getElementById("pickerClose").onclick = function () { modal.remove(); };
       document.getElementById("pickerUpload").onclick = uploadNewPhoto;
@@ -341,7 +365,15 @@
       if (old) old.remove();
       var modal = document.createElement("div");
       modal.id = "blockEditor";
-      modal.innerHTML = '<div class="login-card"><h2>Edit block</h2><label>Title</label><input id="blockTitle"><label>Words</label><textarea id="blockText"></textarea><div class="login-actions"><button type="button" id="blockSave">Done</button><button type="button" id="blockDelete">Remove block</button><button type="button" id="blockCancel">Cancel</button></div></div>';
+      modal.appendChild(h("div", { class: "login-card" }, [
+        h("h2", {}, ["Edit block"]), h("label", {}, ["Title"]), h("input", { id: "blockTitle" }),
+        h("label", {}, ["Words"]), h("textarea", { id: "blockText" }),
+        h("div", { class: "login-actions" }, [
+          h("button", { type: "button", id: "blockSave" }, ["Done"]),
+          h("button", { type: "button", id: "blockDelete" }, ["Remove block"]),
+          h("button", { type: "button", id: "blockCancel" }, ["Cancel"])
+        ])
+      ]));
       document.body.appendChild(modal);
       document.getElementById("blockTitle").value = titleEl ? titleEl.textContent.trim() : "";
       document.getElementById("blockText").value = textEl ? textEl.textContent.trim() : "";
@@ -421,12 +453,28 @@
       firebase.auth().signOut().then(function () { location.reload(); });
     };
   }
+  // Feature photo: if the saved photo URL fails to load (e.g. the Firebase
+  // Storage URL in website/home returns HTTP 402), show the local
+  // people-of-tbc.jpg instead, without the saved crop.
+  var FEATURE_PHOTO_FALLBACK = "people-of-tbc.jpg";
+  (function () {
+    var img = document.getElementById("cms-feature-photo");
+    if (!img) return;
+    if (B && B.attachImageFallback) B.attachImageFallback(img, FEATURE_PHOTO_FALLBACK);
+    else img.addEventListener("error", function () {
+      if (img.getAttribute("data-fallback-applied") === "true") return;
+      img.setAttribute("data-fallback-applied", "true");
+      img.style.objectFit = "";
+      img.style.objectPosition = "";
+      img.setAttribute("src", FEATURE_PHOTO_FALLBACK);
+    });
+  })();
   snapshotStatic();
-  // Defaults: content.json for now. loadContent can also try GET /api/content/site_home
+  // Defaults: content.json for now. loadContent can also try GET /api/content/main_home
   // (the cached Worker route) first, but that route is not built yet, so
   // the homepage loads the repo's content.json only (useApi: false). Swappable via TBCBlocks.loadContent.
   if (B && B.loadContent) {
-    B.loadContent("site_home", { useApi: false, migrate: { staticCards: staticCards, staticPhoto: staticPhoto } }).then(function (res) {
+    B.loadContent("main_home", { useApi: false, migrate: { staticCards: staticCards, staticPhoto: staticPhoto } }).then(function (res) {
       if (!res) return;
       apply(res.format === "v1" ? res.doc : res.legacy);
     }).catch(function () {});
@@ -465,7 +513,13 @@
     if (old) old.remove();
     var modal = document.createElement("div");
     modal.id = "loginModal";
-    modal.innerHTML = '<div class="login-card"><h2>Login</h2><p>Same email and password as the church app.</p><label>Email</label><input id="loginEmail" type="email"><label>Password</label><input id="loginPassword" type="password"><div class="login-actions"><button type="button" id="loginGo">Login</button><button type="button" id="loginClose">Cancel</button></div><p id="loginError"></p></div>';
+    modal.appendChild(h("div", { class: "login-card" }, [
+      h("h2", {}, ["Login"]), h("p", {}, ["Same email and password as the church app."]),
+      h("label", {}, ["Email"]), h("input", { id: "loginEmail", type: "email" }),
+      h("label", {}, ["Password"]), h("input", { id: "loginPassword", type: "password" }),
+      h("div", { class: "login-actions" }, [h("button", { type: "button", id: "loginGo" }, ["Login"]), h("button", { type: "button", id: "loginClose" }, ["Cancel"])]),
+      h("p", { id: "loginError" })
+    ]));
     document.body.appendChild(modal);
     document.getElementById("loginClose").onclick = function () { modal.remove(); };
     document.getElementById("loginGo").onclick = function () {

@@ -23,7 +23,13 @@
   var safeImageSrc = TBCBlocks.safeImageSrc;
   var safeEmbedUrl = TBCBlocks.safeEmbedUrl;
   var orderedVisible = TBCBlocks.orderedVisible;
-  var SPACING = { none: "0", sm: "0.5rem", md: "1rem", lg: "2rem" };
+  var SPACING = TBCBlocks.SPACING || { none: "0", sm: "16px", md: "32px", lg: "64px" };
+  var isLayoutToken = TBCBlocks.isLayoutToken;
+  var ALL_PALETTE = {};
+  Object.keys(TBCBlocks.PALETTES || { main: PALETTE }).forEach(function (site) {
+    var pal = TBCBlocks.PALETTES[site];
+    Object.keys(pal).forEach(function (k) { if (!ALL_PALETTE[k]) ALL_PALETTE[k] = pal[k]; });
+  });
   var SCHOOL_SEAL = { src: "img/logo/tba-seal-256.png", alt: "Temple Baptist Academy seal", size: 128 };
 
   function str(v) { return v == null ? "" : String(v); }
@@ -39,7 +45,7 @@
   function applyStyle(node, style) {
     if (!style || typeof style !== "object") return;
     if (style.align === "left" || style.align === "center" || style.align === "right") node.style.textAlign = style.align;
-    if (style.bg && style.bg !== "none" && PALETTE[style.bg]) node.style.backgroundColor = PALETTE[style.bg];
+    if (isLayoutToken(style.bg) && style.bg !== "none" && ALL_PALETTE[style.bg]) node.style.backgroundColor = ALL_PALETTE[style.bg];
     if (style.hideMobile === true) node.classList.add("tb-hide-mobile");
   }
 
@@ -128,7 +134,7 @@
     heading: function (doc, b) {
       var level = parseInt(b.props.level, 10);
       if (!(level >= 1 && level <= 6)) level = 2;
-      return el(doc, "h" + level, "tb-heading", b.props.text);
+      return el(doc, "h" + level, "tb-heading tb-heading-" + level, b.props.text);
     },
     text: function (doc, b) {
       var p = el(doc, "p", "tb-text");
@@ -143,6 +149,7 @@
       img.setAttribute("loading", "lazy");
       if (b.props.width > 0) img.style.width = Math.round(b.props.width) + "px";
       applyCrop(img, b.props.crop);
+      attachImageFallback(img, b.props.fallbackImage);
       fig.appendChild(img);
       return fig;
     },
@@ -150,11 +157,17 @@
       var img = el(doc, "img", "tb-logo");
       if (!setImageSrc(img, b.props.src)) return el(doc, "span", "tb-logo");
       img.setAttribute("alt", str(b.props.alt));
+      if (b.props.size > 0) img.style.height = Math.round(b.props.size) + "px";
+      var treatment = b.props.treatment === "white" ? "white" : "original";
+      if (isSeal(b.props.src)) treatment = "original"; // the TBA seal is never recoloured
+      img.setAttribute("data-treatment", treatment);
+      img.className = "tb-logo tb-logo-" + treatment;
+      if (treatment === "white") img.style.filter = "brightness(0) invert(1)";
       return linked(doc, b.props.href, img);
     },
     button: function (doc, b) {
-      var variant = ["primary", "secondary", "text"].indexOf(b.props.variant) > -1 ? b.props.variant : "primary";
-      var cls = "tb-button" + (variant === "primary" ? " btn btn-primary" : variant === "secondary" ? " btn btn-secondary" : " text-link");
+      var variant = ["primary", "secondary", "ghost", "text"].indexOf(b.props.variant) > -1 ? b.props.variant : "primary";
+      var cls = "tb-button" + (variant === "primary" ? " btn btn-primary" : variant === "secondary" ? " btn btn-secondary" : variant === "ghost" ? " btn btn-ghost" : " text-link");
       var href = safeUrl(b.props.href);
       var a = el(doc, href ? "a" : "span", cls, b.props.label);
       if (href) {
@@ -195,6 +208,14 @@
       var hr = el(doc, "hr", "tb-divider");
       if (b.props.style === "space") hr.className = "tb-divider tb-divider-space";
       return hr;
+    },
+    templatePart: function (doc, b) {
+      // Ministry bar and footer are locked template parts rendered by the page
+      // template itself. The block only marks their place; nothing is drawn here.
+      var part = el(doc, "div", "tb-template-part");
+      if (b.props.part) part.setAttribute("data-template-part", str(b.props.part));
+      part.setAttribute("hidden", "");
+      return part;
     },
     spacer: function (doc, b) {
       var s = el(doc, "div", "tb-spacer");
@@ -292,6 +313,29 @@
     return frag;
   }
 
+  function isSeal(src) {
+    return typeof src === "string" && /tba-seal/i.test(src);
+  }
+
+  // If img fails to load, swap in fallback (a safe image URL) once, and drop any
+  // crop styling so the fallback is shown uncropped. Works in the browser only.
+  function attachImageFallback(img, fallback) {
+    var safe = safeImageSrc(fallback);
+    if (!img || !safe || typeof img.addEventListener !== "function") return false;
+    img.setAttribute("data-fallback-src", safe);
+    var swap = function () {
+      if (img.getAttribute("data-fallback-applied") === "true") return;
+      img.setAttribute("data-fallback-applied", "true");
+      img.style.objectFit = "";
+      img.style.objectPosition = "";
+      img.setAttribute("src", safe);
+    };
+    img.addEventListener("error", swap);
+    // The image may already have failed before this listener was attached.
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute("src") && img.getAttribute("src") !== safe) swap();
+    return true;
+  }
+
   function replaceChildren(container, frag) {
     while (container.firstChild) container.removeChild(container.firstChild);
     container.appendChild(frag);
@@ -329,7 +373,8 @@
     editKey: editKey,
     findEditElements: findEditElements,
     setEditText: setEditText,
-    KEY_SELECTOR: KEY_SELECTOR
+    KEY_SELECTOR: KEY_SELECTOR,
+    attachImageFallback: attachImageFallback
   };
   Object.keys(exported).forEach(function (k) { TBCBlocks[k] = exported[k]; });
   return TBCBlocks;
