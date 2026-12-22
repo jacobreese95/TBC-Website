@@ -455,3 +455,60 @@ body.editing .editable-block:focus-visible,
   .header-actions .header-visit { padding: 0.5rem 0.75rem; font-size: 0.85rem; min-height: 44px; }
   .menu-toggle { padding: 0.45rem 0.55rem; font-size: 0.85rem; min-width: 44px; min-height: 44px; }
 }
+
+/* Plan Your Visit prompt (ux/plan-visit) */
+.header-actions .header-visit { box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0, 0, 0, 0.22); }
+body[data-page="visit"] .header-actions .header-visit { box-shadow: 0 0 0 2px #4f7394; background: #fff; color: #3d5a75; }
+body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f8; color: #3d5a75; }
+
+.pv-bar { display: none; }
+@media (max-width: 760px) {
+  .pv-bar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -6px 18px rgba(64, 64, 64, 0.14);
+    transition: transform 0.22s ease, visibility 0s linear 0s;
+  }
+  .pv-bar .pv-bar-link { width: 100%; min-height: 46px; font-size: 1rem; }
+  .pv-bar.pv-bar-hidden { transform: translateY(110%); visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+  /* Extra space goes inside the ministry bar (the last element, same #7a8fac) so the bar never covers it and no gap shows. */
+  body:has(.pv-bar) .ministry-bar { padding-bottom: calc(1.8rem + 68px + env(safe-area-inset-bottom, 0px)); }
+}
+
+.pv-card {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60;
+  width: min(360px, calc(100vw - 2.5rem));
+  background: #fff; color: var(--charcoal);
+  border: 1px solid var(--border); border-top: 4px solid var(--slate); border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  padding: 1.1rem 1.2rem 1.2rem;
+  font-family: var(--font);
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.pv-card[hidden] { display: none; }
+.pv-card.pv-card-open { opacity: 1; transform: translateY(0); }
+.pv-card-title { font-family: var(--serif); font-weight: 700; font-size: 1.55rem; line-height: 1.15; margin: 0 2rem 0.35rem 0; color: var(--charcoal); }
+.pv-card-text { margin: 0 0 0.9rem; font-size: 0.98rem; color: var(--charcoal); }
+.pv-card-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pv-card-actions .btn { min-height: 44px; padding: 0.6rem 1.1rem; font-size: 0.95rem; }
+.pv-card-close {
+  position: absolute; top: 0.45rem; right: 0.45rem; width: 44px; height: 44px;
+  border: 0; background: transparent; color: var(--charcoal); font-size: 1.6rem; line-height: 1; cursor: pointer; border-radius: 50%;
+}
+.pv-card-close:hover { background: rgba(122, 143, 172, 0.18); }
+.pv-card :focus-visible, .pv-bar :focus-visible { outline: 3px solid #8845a5; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .pv-card {
+    left: 0.6rem; right: 0.6rem; width: auto;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px;
+  }
+  /* Sit above the sticky bar while it is showing. */
+  body.pv-bar-shown .pv-card { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  body[data-page="visit"] .pv-card { bottom: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-card, .pv-bar { transition: none !important; }
+  .pv-card { transform: none; }
+}
