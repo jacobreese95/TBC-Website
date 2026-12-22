@@ -9,6 +9,9 @@
 - `css/styles.css`: added the `.hero-poster` rules and the phone hero layout described below.
 - Mobile hero (design audit item 1): at 767px wide and below the hero was a 2.4:1 strip about 163px tall on a 390px phone, which clipped "Welcome Home." and let the logo in the video cover the buttons. On phones the video now shows at its full 16:9 shape, and the eyebrow, headline, and both buttons sit in a charcoal band directly under the video. The "Tap for sound" button stays at the bottom-right corner of the video. The poster image follows the same layout. Desktop and tablet hero layout is unchanged.
 - Feature photo fallback: main (PR #8) now falls back to the local `people-of-tbc.jpg` when the saved feature photo fails to load, through `attachImageFallback()` in `js/blocks/render.js`, called from `js/site-content.js`. It covers images that already failed, clears the crop styling, and stays attached for photos set later. That covers what this branch's `js/img-fallback.js` and `data-fallback-src` did, so after merging main 08d87d6 both were removed as duplicates. `js/site-content.js` is unchanged by this branch.
+## 2026-12-22 - fix/save-timeout
+
+- Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
 
 ## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
 
