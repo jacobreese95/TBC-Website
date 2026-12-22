@@ -12,6 +12,13 @@
   - No layout shift: the bar and card are position: fixed and injected by script after load; the header button is in the static HTML.
 - Tests: tests/plan-visit.spec.js (Playwright: trigger by time and scroll, dismiss, 14-day suppression and expiry, Esc, close button, once per session, not on visit.html, blocked storage, ?pv=off, sticky bar hiding over the ministry bar and footer, header fit at 320/360/390, consistent labels) and tests/plan-visit.test.mjs (unit checks), added to npm test. tests/visual.spec.js suppresses the card through localStorage so the baselines cannot pick it up.
 - Home visual baselines (home-desktop.png, home-mobile.png) updated for the intended changes: the renamed header button with its white ring, the renamed hero and lower buttons, the renamed footer link, and the mobile sticky bar.
+## 2026-12-22 - ux/hero-fullbleed
+
+- `css/styles.css`, `index.html`: rebuilt the homepage hero (`.hero-full`) to match Victory Baptist Church's full-bleed pattern across all viewports (1280, 860, 800, 390): `min-height: 100svh; height: 100dvh` (with `100vh` fallback), `object-fit: cover` full-bleed background video over an always-present `fetchpriority="high"` poster (`img/hero-poster.webp`) with `START_OFFSET = 3.6s` and `.hero-video-seeking` no-white-flash reveal.
+- iOS/Android autoplay reliability: explicitly sets `video.muted = true`, `video.defaultMuted = true`, `video.playsInline = true`, and `playsinline`/`webkit-playsinline` attributes in JS.
+- Contrast & scrim: two-layer scrim (`.hero-shade` vertical gradient + `.hero-copy::before` radial scrim, plus darkened `.site-header.overlay` top gradient and `.hero-actions .btn-ghost` tint) keeps white overlay copy, eyebrow (`#f0f2f5`), ghost buttons, and header nav >= 4.5:1 even against the brightest frames of `welcome.mp4`.
+- `prefers-reduced-motion: reduce` hides the video and sound button and shows the static poster only; `preload="metadata"` on the hero video and `loading="lazy"` on below-the-fold images preserved.
+- Updated `tests/__screenshots__/visual.spec.js/home-mobile.png` for the intentional mobile full-bleed hero change (`home-desktop.png` passed unchanged).
 
 ## 2026-12-22 - fix/hero-video-start
 
