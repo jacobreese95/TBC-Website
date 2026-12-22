@@ -244,7 +244,7 @@ body.editing .editable-block:hover{outline:2px solid #7bafdd;outline-offset:3px}
 #blockDelete{background:#f3d6d6;color:#8a2b2b}
 
 /* Accessibility: contrast, focus, skip link (a11y/contrast-focus) */
-.nav a.btn, .nav a.btn-primary { padding: 0.7rem 1.15rem; font-weight: 650; font-size: 0.92rem; background: var(--blue-strong); color: #fff; border-radius: 999px; }
+.nav a.btn, .nav a.btn-primary { padding: 0.7rem 1.15rem; font-weight: 600; font-size: 0.92rem; background: var(--blue-strong); color: #fff; border-radius: 999px; }
 .nav a.btn:hover, .nav a.btn-primary:hover { color: #fff; background: #45627c; }
 body[data-page="home"] .site-header.overlay .nav a.btn { color: #fff; }
 :focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; border-radius: 4px; }
