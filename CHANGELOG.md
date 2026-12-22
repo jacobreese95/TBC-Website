@@ -10,7 +10,7 @@
 - Design 5: editor controls get a 3px #8845a5 `:focus-visible` outline with a 2px offset; toolbar controls get a white outline.
 - Design 6: Save is labelled "Save & Publish"; the panel ends with "Ministry bar & footer are locked site-wide template parts."; the "Add a new photo" button is removed while uploads are off (the note stays).
 - Security L-1: `text` block marks keep only bold, italic and link; start/end must be integers with 0 <= start < end <= text length; link marks whose href fails `safeUrl` are dropped; extra keys are dropped.
-- Security L-2: blocks whose type is not allowed in the slot are dropped, except locked `templatePart` blocks; block ids must match `^[A-Za-z0-9._-]{1,64}, otherwise a fresh id is generated (duplicates too). `sanitize.js` exports `isValidBlockId` and `isKnownBlockType`.
+- Security L-2: blocks whose type is not allowed in the slot are dropped, except locked `templatePart` blocks; block ids must match `^[A-Za-z0-9._-]{1,64}$`, otherwise a fresh id is generated (duplicates too). `sanitize.js` exports `isValidBlockId` and `isKnownBlockType`.
 - Security L-3: read-only export of the live `website/home` doc saved at `backups/website-home_2026-12-22.json` (Firestore REST format). No Firestore writes.
 - Tests: unit tests for L-1 and L-2; Playwright checks for contrast, 44px targets, toolbar overlap, focus ring, hidden upload button and the new labels.
 
@@ -26,6 +26,15 @@
 - `js/blocks/render.js`: `renderFeatureCards()` now supports mixed schema-allowed block types inside homepage slots, `includeHidden` for editor mode, and `applySlotLayout()` for validated `cols`/`align`/`spacing`/`bg` tokens while keeping default public slots identical to the visual baselines.
 - `js/site-content.js`: preserves full v1 documents in `apply()`, wires the admin-only P2 editor UI inside `enableEditing()`, keeps the 15s save timeout from `fix/save-timeout`, and saves normalized v1 documents to `website/home` without `updatedBy`.
 - `index.html` and `css/styles.css`: load `editor-state.js` and `editor-ui.js` before `site-content.js`; add styles for v1 block types and the admin-only editor panel/toolbar without altering public page styles.
+## Unreleased - Type scale, spacing, icons and metadata (`polish/type-spacing-meta`)
+- Fonts: Cormorant Garamond (600, 700) and Outfit now load on every page. Before, only index.html and visit.html loaded them, so the other pages fell back to system fonts. Outfit is loaded as a variable range 400..700, so the 650 weight used by buttons and labels renders as designed. The "+"/"-" doctrine marker used font-weight 800, which is heavier than any loaded weight; unchanged visually beyond what the browser picks.
+- `css/styles.css`: added type scale tokens (`--text-xs` ... `--display-size`) and spacing tokens (`--space-3xs` ... `--space-2xl`, including 16/32/64 px for sm/lg/2xl, plus `--section-y`). The heading, body, eyebrow, section padding, page hero and grid gap rules now read from these tokens. Token values equal the sizes already in use, so the look stays the same.
+- Favicon made from the square "T" mark in `tbc-logo.png`, drawn in white on the slate #7a8fac (the source logo is white and would disappear on a light browser tab): `favicon.ico` (16, 32 and 48 px), `img/icons/favicon-32.png`, and `img/icons/apple-touch-icon.png` (180 px). Linked from every page except admin.html.
+- Every page except admin.html now has a meta description (rewritten to mention service times and address where useful), a canonical link, Open Graph tags (type, site name, title, description, url, image, locale) and Twitter card tags. The share image is the 180 px icon.
+- New `sitemap.xml` and `robots.txt` using https://tbc-website.jacobreese95.workers.dev/ as the base URL. This will change when the main domain moves in July 2027. robots.txt disallows admin.html.
+- Ministry bar (`js/ministry-bar.js`) now loads on every page. Before, only index.html and about.html had it.
+- About page: the footer now has the full three-column footer (address and phone, service times, quick links) like the other pages, instead of only the copyright line.
+
 ## Unreleased - Navigation and Plan a Visit (`ux/nav-plan-visit`)
 - Header "Plan a Visit" button on every page, linking to visit.html. It sits in a new `.header-actions` group next to the Menu button, outside the collapsible nav, so it stays visible on phones even when the menu is closed. Before, the header button was inside the nav (hidden behind Menu on phones) and said "Plan Your Visit" on index, visit and about, or "Church App" on sermons, give, contact and privacy.
 - The "Church App" header link on sermons, give, contact and privacy is kept as a normal nav link (`.nav-app`), so no existing nav link is lost. All other nav links are unchanged.
