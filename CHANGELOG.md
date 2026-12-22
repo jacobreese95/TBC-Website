@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - Hero media performance (`perf/hero-media`)
+- `welcome.mp4`: re-encoded with ffmpeg to H.264 1280x720, CRF 28, preset slow, `+faststart`. Same 25.6 s length, and the AAC audio track is kept because the hero has a "Tap for sound" button. Size went from about 5.25 MB to about 1.08 MB (SSIM about 0.983 against the original).
+- New poster frame `img/hero-poster.webp` (1280x720, about 42 KB), taken at 6 s into the video. It replaces `tbc-logo-clear.png` as the video `poster`. The video now has `preload="metadata"`, `muted`, `playsinline`, and width/height.
+- Reduced motion: when `prefers-reduced-motion: reduce` is set, the video source is skipped (`media="(prefers-reduced-motion: no-preference)"` on `<source>`), the video is hidden, the "Tap for sound" button is hidden, and a still poster image (`.hero-poster`) is shown instead. The inline hero script in `index.html` does the same as a fallback. The video itself is kept.
+- `people-of-tbc.jpg`: resized from 1600x900 (about 282 KB) to 1200x676 (about 202 KB). The filename is unchanged because `content.json` and the homepage editor refer to it. It now has `loading="lazy"`, `decoding="async"`, and width/height.
+- Brand logo images on every page now have width/height (1889x508). The ministry bar logos in `js/ministry-bar.js` now have `loading="lazy"` and `decoding="async"` (they already had width/height).
+- `css/styles.css`: added the `.hero-poster` rules and the phone hero layout described below.
+- Mobile hero (design audit item 1): at 767px wide and below the hero was a 2.4:1 strip about 163px tall on a 390px phone, which clipped "Welcome Home." and let the logo in the video cover the buttons. On phones the video now shows at its full 16:9 shape, and the eyebrow, headline, and both buttons sit in a charcoal band directly under the video. The "Tap for sound" button stays at the bottom-right corner of the video. The poster image follows the same layout. Desktop and tablet hero layout is unchanged.
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 

@@ -15,7 +15,7 @@
 <header class="site-header overlay">
   <div class="container header-inner">
     <a class="brand" href="index.html">
-      <img class="brand-logo" src="tbc-logo-clear.png" alt="Temple Baptist Church">
+      <img class="brand-logo" src="tbc-logo-clear.png" alt="Temple Baptist Church" width="1889" height="508">
       
     </a>
     <button class="menu-toggle" type="button" aria-label="Open menu" onclick="document.getElementById('mainNav').classList.toggle('open')">Menu</button>
@@ -32,9 +32,10 @@
 </header>
 <main>
   <section class="hero-full" id="heroVideoWrap">
-    <video id="heroVideo" autoplay muted loop playsinline poster="tbc-logo-clear.png">
-      <source src="welcome.mp4" type="video/mp4">
+    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
+      <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
     </video>
+    <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" decoding="async">
     <div class="hero-shade"></div>
     <div class="hero-copy">
       <p class="eyebrow">Temple Baptist Church · Wichita</p>
@@ -63,7 +64,7 @@
       <p class="section-sub">Temple Baptist has been serving Wichita since 1950. We are an amazing church family with folks from all over and all kinds of stories.</p>
       <div class="feature-split">
         <div class="feature-photo-wrap">
-          <img id="cms-feature-photo" class="feature-photo" src="people-of-tbc.jpg" alt="People of Temple Baptist Church">
+          <img id="cms-feature-photo" class="feature-photo" src="people-of-tbc.jpg" alt="People of Temple Baptist Church" width="1200" height="676" loading="lazy" decoding="async">
           <button type="button" id="addPhotoBtn" class="add-photo-btn">Add photo</button>
         </div>
         <div class="feature-grid" data-block-group="features">
@@ -116,7 +117,18 @@
   (function () {
     var video = document.getElementById('heroVideo');
     if (!video) return;
-    function tryPlay(){ var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    function showPosterOnly(){
+      video.removeAttribute('autoplay');
+      video.pause();
+      video.preload = 'none';
+      video.classList.add('hero-video-off');
+      var u = document.getElementById('heroUnmute');
+      if (u) u.hidden = true;
+    }
+    if (reduceMotion && reduceMotion.matches) { showPosterOnly(); return; }
+    if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', function (e) { if (e.matches) showPosterOnly(); });
+    function tryPlay(){ if (video.classList.contains('hero-video-off')) return; var p = video.play(); if (p && p.catch) p.catch(function(){}); }
     video.muted = true;
     if (video.readyState >= 2) tryPlay();
     video.addEventListener('canplay', tryPlay);
