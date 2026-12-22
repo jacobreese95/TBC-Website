@@ -9,6 +9,9 @@
 - Ministry bar (`js/ministry-bar.js`) now loads on every page. Before, only index.html and about.html had it.
 - About page: the footer now has the full three-column footer (address and phone, service times, quick links) like the other pages, instead of only the copyright line.
 
+## 2026-12-22 — fix/drop-websitehome
+- Homepage editor no longer reads or writes the per-user `users/{uid}.websiteHome` copy. The shared `website/home` doc is the only source, so admin saves no longer show "Not saved" now that the deployed Firestore rules deny per-user copies.
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 
