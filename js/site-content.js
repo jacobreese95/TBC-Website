@@ -467,10 +467,23 @@
       var msg = document.getElementById("cmsMsg");
       // Saves only the shared homepage. The personal copy users/{uid}.websiteHome
       // is no longer written (it used to override the shared homepage for that user).
-      var writes = [firebase.firestore().collection("website").doc("home").set(data)];
+      // A hung write (offline, blocked network) would leave "Saving..." forever, so give up after 15s.
+      var SAVE_TIMEOUT_MS = 15000;
+      var saveTimer = null;
+      var timeout = new Promise(function (resolve, reject) {
+        saveTimer = setTimeout(function () { reject({ code: "timeout" }); }, SAVE_TIMEOUT_MS);
+      });
+      var writes = [Promise.race([firebase.firestore().collection("website").doc("home").set(data), timeout])];
       var labels = ["shared homepage"];
       msg.textContent = "Saving...";
       Promise.allSettled(writes).then(function (results) {
+        clearTimeout(saveTimer);
+        var timedOut = results.some(function (r) { return r.status !== "fulfilled" && r.reason && r.reason.code === "timeout"; });
+        if (timedOut) {
+          msg.textContent = "Not saved \u2013 connection timed out. Your changes are still on this page; please check your connection and try again.";
+          if (window.console) console.error("Homepage save timed out after " + SAVE_TIMEOUT_MS + "ms");
+          return;
+        }
         var failed = [];
         results.forEach(function (r, i) {
           if (r.status !== "fulfilled") failed.push(labels[i] + " (" + ((r.reason && (r.reason.code || r.reason.message)) || "unknown error") + ")");

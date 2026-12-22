@@ -8,6 +8,9 @@
 - New `sitemap.xml` and `robots.txt` using https://tbc-website.jacobreese95.workers.dev/ as the base URL. This will change when the main domain moves in July 2027. robots.txt disallows admin.html.
 - Ministry bar (`js/ministry-bar.js`) now loads on every page. Before, only index.html and about.html had it.
 - About page: the footer now has the full three-column footer (address and phone, service times, quick links) like the other pages, instead of only the copyright line.
+## 2026-12-22 - fix/save-timeout
+
+- Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
 
 ## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
 
