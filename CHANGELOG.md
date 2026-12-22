@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 - Plan Your Visit copy (branch polish/plan-visit-copy)
+
+- visit.html: the H1 and the page title now say "Plan Your Visit" (title: "Plan Your Visit | Temple Baptist Church Wichita") to match the renamed buttons and links. The nav item stays "Visit".
+- Slide-in card (js/plan-visit.js): copy changed from "Plan your visit: service times, what to expect, where to park." to "Plan your visit: service times, what to expect, and more." until parking and door details are available.
+- Tests: tests/plan-visit.spec.js checks the new card copy; tests/smoke.spec.js expects the new visit.html title.
+
+
 ## 2026-12-22 - Plan Your Visit prompt (branch ux/plan-visit)
 
 - Entry points consolidated. Every Plan Your Visit link already pointed to visit.html, but the labels said "Plan a Visit". They now all say "Plan Your Visit": the header button on every page, the homepage hero primary button (keeps its arrow), the homepage button under "Here's what your first Sunday looks like.", and the footer Quick Links on every page. The main nav item stays "Visit" (short nav label), and the visit page h1 and title stay "Plan a Visit".

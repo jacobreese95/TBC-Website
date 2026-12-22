@@ -115,7 +115,7 @@
 
     var text = document.createElement("p");
     text.className = "pv-card-text";
-    text.textContent = "Plan your visit: service times, what to expect, where to park.";
+    text.textContent = "Plan your visit: service times, what to expect, and more.";
 
     var actions = document.createElement("div");
     actions.className = "pv-card-actions";
