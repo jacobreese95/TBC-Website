@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/img-refallback
+
+- `js/blocks/render.js` `attachImageFallback`: falls back whenever the image fails and its src is not already the fallback, so a later direct `src` change to another broken URL falls back again (before, the one-time `data-fallback-applied` flag blocked it). If the fallback image itself fails, it stops, so there is no loop. New unit test.
+
 ## Unreleased - Hero media performance (`perf/hero-media`)
 - `welcome.mp4`: re-encoded with ffmpeg to H.264 1280x720, CRF 28, preset slow, `+faststart`. Same 25.6 s length, and the AAC audio track is kept because the hero has a "Tap for sound" button. Size went from about 5.25 MB to about 1.08 MB (SSIM about 0.983 against the original).
 - New poster frame `img/hero-poster.webp` (1280x720, about 42 KB), taken at 6 s into the video. It replaces `tbc-logo-clear.png` as the video `poster`. The video now has `preload="metadata"`, `muted`, `playsinline`, and width/height.
