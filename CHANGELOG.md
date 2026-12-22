@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased - Navigation and Plan a Visit (`ux/nav-plan-visit`)
+- Header "Plan a Visit" button on every page, linking to visit.html. It sits in a new `.header-actions` group next to the Menu button, outside the collapsible nav, so it stays visible on phones even when the menu is closed. Before, the header button was inside the nav (hidden behind Menu on phones) and said "Plan Your Visit" on index, visit and about, or "Church App" on sermons, give, contact and privacy.
+- The "Church App" header link on sermons, give, contact and privacy is kept as a normal nav link (`.nav-app`), so no existing nav link is lost. All other nav links are unchanged.
+- Mobile menu (760px and below): opens as a full-width panel with one row per link, each row at least 48px tall with dividers, on a solid background (near-black on the home page, white elsewhere). The Menu button and the Plan a Visit button are at least 44x44. On a 390px phone the header logo is capped at 170px wide so the logo, Plan a Visit and Menu fit on one line.
+- Menu button now has `aria-controls="mainNav"` and updates `aria-expanded`; the nav has `aria-label="Main"`.
+- Hero buttons: primary "Plan a Visit" (visit.html), then secondary "Watch Sermons" (sermons.html) and "Service Times" (#service-times). The old secondary button was "I'm New" (about.html). The service times band on the homepage now has `id="service-times"`. The lower "Plan Your Visit" button is renamed "Plan a Visit".
+- Note: the header button keeps the existing colours on this branch. Its contrast fix (`.nav a.btn`) is on `a11y/contrast-focus`.
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 

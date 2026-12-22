@@ -236,3 +236,40 @@ body.editing .editable-block:hover{outline:2px solid #7bafdd;outline-offset:3px}
 #blockEditor{position:fixed;inset:0;background:rgba(64,64,64,.45);z-index:97;display:grid;place-items:center;padding:1rem}
 #blockEditor textarea{width:100%;min-height:110px;border:0;background:#f3f3f3;border-radius:12px;padding:.75rem;font:500 1rem Outfit,sans-serif}
 #blockDelete{background:#f3d6d6;color:#8a2b2b}
+
+/* Navigation and Plan a Visit (ux/nav-plan-visit) */
+.header-actions { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; order: 3; }
+.nav { order: 2; margin-left: auto; }
+.header-actions .header-visit { padding: 0.65rem 1.15rem; min-height: 44px; font-size: 0.92rem; white-space: nowrap; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.35rem 0.25rem; }
+.nav a.nav-app { font-weight: 650; }
+.menu-toggle { align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-family: var(--font); }
+#service-times { scroll-margin-top: 90px; }
+@media (min-width: 761px) {
+  .header-inner { gap: 1.25rem; }
+}
+@media (max-width: 760px) {
+  .header-inner { flex-wrap: wrap; }
+  .nav { order: 4; margin-left: 0; gap: 0; }
+  .nav a { min-height: 48px; padding: 0.6rem 0.9rem; font-size: 1.05rem; border-radius: 10px; }
+  .nav.open { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-top: 0.25rem; padding: 0.4rem; box-shadow: var(--shadow); }
+  .nav.open a + a { border-top: 1px solid var(--border); border-radius: 0; }
+  .nav a.active { font-weight: 700; }
+  body[data-page="home"] .nav.open { background: rgba(40,40,40,.96); border-color: rgba(255,255,255,.18); }
+  body[data-page="home"] .nav.open a + a { border-top-color: rgba(255,255,255,.14); }
+  .header-actions .header-visit { padding: 0.6rem 0.95rem; font-size: 0.9rem; }
+}
+@media (max-width: 360px) {
+  .brand-logo { max-width: 150px; }
+  .header-actions .header-visit { padding: 0.55rem 0.75rem; font-size: 0.85rem; }
+}
+@media (max-width: 760px) {
+  .header-inner { flex-wrap: nowrap; gap: 0.6rem; }
+  .brand { min-width: 0; flex: 0 1 auto; }
+  .brand-logo, body[data-page="home"] .site-header.overlay .brand-logo { max-width: min(170px, 40vw); height: 46px; }
+  .header-actions { flex: 0 0 auto; }
+}
+@media (max-width: 760px) {
+  .header-inner { flex-wrap: wrap; }
+  .nav { flex: 0 0 100%; width: 100%; }
+}
