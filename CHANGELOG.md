@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/bar-860
+
+- Ministry bar: logo boxes switch to 180x60 at 860px and below (was 760px), keeping the 2.5rem gap down to 761px, so the three logos stay on one row between 761 and 860px (Design measured a wrap at 761-831px). At 760px and below nothing changes. `docs/ministry-bar.md` updated to match the live code (labels 1.2rem bold).
+
 ## 2026-12-22 - fix/img-refallback
 
 - `js/blocks/render.js` `attachImageFallback`: falls back whenever the image fails and its src is not already the fallback, so a later direct `src` change to another broken URL falls back again (before, the one-time `data-fallback-applied` flag blocked it). If the fallback image itself fails, it stops, so there is no loop. New unit test.
