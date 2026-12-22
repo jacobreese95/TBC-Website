@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 - Statement of Faith: the 7 original doctrines now use the live site's exact wording (branch `content/sof-verbatim-7`)
+
+- About page (`about.html`), Statement of Faith: replaced the 7 original doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) with the live site's exact wording and verse lines from https://www.tbcwichita.com/about/our-beliefs--7. "God the Son — Jesus Christ" is now "God the Son Jesus Christ" and "Last Things" is now "The End Times". Verse lines match the live site exactly, quirks included (for example "Psalm 156"); verses the live site doesn't list (Psalm 12:6-7, Isaiah 7:14, Acts 1:9-11) are gone. Same accordion markup, with the lead line and body paragraphs as separate `<p>` elements. All 15 doctrines now match the live site verbatim, in its order.
+
+
 ## 2026-12-22 - Statement of Faith completed from the live church site (branch `content/statement-of-faith`)
 
 - About page (`about.html`), Statement of Faith: added the 8 doctrines from the "Our Beliefs" page of the current live church site (https://www.tbcwichita.com/about/our-beliefs--7, linked from /about) that were missing: Satan; Creation; Fall of Mankind; Atonement for Sin; Of Justification; Resurrection of Jesus; Tithes, Offerings Spiritual Gifts; Marriage and Family. The accordion now has 15 doctrines, in the old site's order.
