@@ -171,13 +171,38 @@ test.describe("Mobile sticky Plan Your Visit bar", () => {
     expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(bar).toBeHidden();
-    // Footer and ministry bar links are not covered: element at their centre is the link itself.
-    const uncovered = await page.evaluate(() => {
-      const els = [document.querySelector("footer.site-footer a[href^='tel:']"), document.querySelector(".ministry-bar a")];
-      return els.map((el) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === t || el.contains(t); });
+    // The ministry bar is the last element; its links are on screen and not covered by the sticky bar.
+    const ministryOk = await page.evaluate(() => {
+      const el = document.querySelector(".ministry-bar a");
+      const r = el.getBoundingClientRect();
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.top >= 0 && r.bottom <= window.innerHeight && (el === t || el.contains(t));
     });
-    expect(uncovered).toEqual([true, true]);
+    expect(ministryOk).toBe(true);
+    // Scroll so the footer is on screen: the bar stays hidden and the footer phone link is not covered.
+    await page.evaluate(() => document.querySelector("footer.site-footer").scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(900); // html has scroll-behavior: smooth
+    await expect(bar).toBeHidden();
+    const footerOk = await page.evaluate(() => {
+      const el = document.querySelector("footer.site-footer a[href^='tel:']");
+      const r = el.getBoundingClientRect();
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.top >= 0 && r.bottom <= window.innerHeight && (el === t || el.contains(t));
+    });
+    expect(footerOk).toBe(true);
     await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(bar).toBeVisible();
+  });
+
+  test("homepage: hidden while the full-viewport hero's own Plan Your Visit button is on screen, shown after it", async ({ page }) => {
+    await page.goto("/index.html");
+    const bar = page.locator(".pv-bar");
+    await expect(page.locator(".hero-actions a[href='visit.html']")).toBeInViewport();
+    await expect(bar).toBeHidden();
+    await page.evaluate(() => {
+      const hero = document.querySelector(".hero-full").getBoundingClientRect();
+      window.scrollTo(0, hero.bottom + 200);
+    });
     await expect(bar).toBeVisible();
   });
 

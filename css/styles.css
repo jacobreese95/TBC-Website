@@ -501,9 +501,11 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
 @media (max-width: 760px) {
   .pv-card {
     left: 0.6rem; right: 0.6rem; width: auto;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
     border-radius: 18px;
   }
+  /* Sit above the sticky bar while it is showing. */
+  body.pv-bar-shown .pv-card { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   body[data-page="visit"] .pv-card { bottom: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {

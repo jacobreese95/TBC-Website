@@ -1,6 +1,7 @@
 /* Plan Your Visit prompt (ux/plan-visit)
    - Mobile (<=760px): sticky bottom "Plan Your Visit" bar on every public page except visit.html.
-     It hides while the ministry bar or footer is on screen, so it never covers them.
+     It hides while the ministry bar or footer is on screen, so it never covers them, and on the
+     homepage while the hero's own "Plan Your Visit" button is on screen.
    - Slide-in card (bottom-right on desktop, bottom sheet on phones): appears after 40% scroll or
      20 seconds, whichever comes first. Shown once per visit; after "No thanks", Esc, the close
      button or "Plan My Visit" it stays hidden for 14 days (localStorage). Never on visit.html.
@@ -48,32 +49,36 @@
     bar.appendChild(barLink);
     body.appendChild(bar);
 
+    // The bar stays out of the way of: the homepage hero's own "Plan Your Visit" button
+    // (on the full-viewport hero it sits near the bottom of the screen), the ministry bar and the footer.
+    var heroCta = document.querySelector(".hero-actions a[href='visit.html']");
     var ministry = document.querySelector(".ministry-bar");
     var footer = document.querySelector("footer.site-footer");
-    var visible = { ministry: false, footer: false };
-    function updateBar() {
-      var hide = visible.ministry || visible.footer;
-      bar.classList.toggle("pv-bar-hidden", hide);
-      if (hide) bar.setAttribute("aria-hidden", "true"); else bar.removeAttribute("aria-hidden");
-      barLink.tabIndex = hide ? -1 : 0;
+    var watched = [heroCta, ministry, footer].filter(Boolean);
+    var visible = new Map();
+    function setBarShown(shownNow) {
+      bar.classList.toggle("pv-bar-hidden", !shownNow);
+      if (shownNow) bar.removeAttribute("aria-hidden"); else bar.setAttribute("aria-hidden", "true");
+      barLink.tabIndex = shownNow ? 0 : -1;
+      body.classList.toggle("pv-bar-shown", shownNow);
     }
+    function updateBar() {
+      var hide = watched.some(function (el) { return visible.get(el); });
+      setBarShown(!hide);
+    }
+    setBarShown(!heroCta); // homepage: wait for the observer so the bar never flashes over the hero button
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.target === ministry) visible.ministry = en.isIntersecting;
-          if (en.target === footer) visible.footer = en.isIntersecting;
-        });
+        entries.forEach(function (en) { visible.set(en.target, en.isIntersecting); });
         updateBar();
       }, { threshold: 0 });
-      if (ministry) io.observe(ministry);
-      if (footer) io.observe(footer);
+      watched.forEach(function (el) { io.observe(el); });
     } else {
       var check = function () {
         var h = window.innerHeight;
-        [ministry, footer].forEach(function (el) {
-          if (!el) return;
+        watched.forEach(function (el) {
           var r = el.getBoundingClientRect();
-          visible[el === ministry ? "ministry" : "footer"] = r.top < h && r.bottom > 0;
+          visible.set(el, r.top < h && r.bottom > 0);
         });
         updateBar();
       };
