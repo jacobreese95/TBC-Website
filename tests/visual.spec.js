@@ -1,4 +1,4 @@
-// Visual-regression screenshot diffs for the TBC-Website homepage.
+// Visual-regression screenshot diffs for the TBC-Website homepage (hero video hidden, poster shown).
 // Editor P1 must leave the homepage pixel-identical to these baselines.
 // Update baselines intentionally with:
 //   npx playwright test tests/visual.spec.js --update-snapshots
@@ -56,6 +56,32 @@ test.describe("TBC-Website visual regression", () => {
         for (const v of Array.from(document.querySelectorAll("video"))) {
           try { v.pause(); } catch {}
         }
+        // Instead of masking <video> (the mask box covered the mobile hero and header, so a
+        // header/hero overlap could not be caught), hide the hero video and show the hero
+        // poster image in its place. Layout is unchanged because the video keeps its box.
+        // The poster is also painted as the hero background so it shows even on older
+        // versions of the page that have no .hero-poster <img>.
+        const posterUrl = new URL("img/hero-poster.webp", location.href).href;
+        await new Promise((resolve) => {
+          const im = new Image();
+          im.onload = resolve; im.onerror = resolve;
+          im.src = posterUrl;
+        });
+        const st = document.createElement("style");
+        st.textContent =
+          ".hero-full video { visibility: hidden !important; }" +
+          (document.querySelector(".hero-full .hero-poster") ? "" : ".hero-full { background-image: url('" + posterUrl + "') !important; background-size: cover !important; background-position: center center !important; background-repeat: no-repeat !important; }") +
+          ".hero-full .hero-poster { display: block !important; visibility: visible !important; }" +
+          ".hero-full .sound-btn { display: none !important; }";
+        document.head.appendChild(st);
+        await Promise.all(
+          Array.from(document.querySelectorAll(".hero-poster")).map((img) =>
+            img.complete ? Promise.resolve() : new Promise((resolve) => {
+              img.addEventListener("load", resolve, { once: true });
+              img.addEventListener("error", resolve, { once: true });
+            })
+          )
+        );
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
       });
       await page.waitForTimeout(250);
@@ -64,7 +90,6 @@ test.describe("TBC-Website visual regression", () => {
         fullPage: true,
         animations: "disabled",
         maxDiffPixelRatio: 0.01,
-        mask: [page.locator("video")],
       });
 
       await context.close();

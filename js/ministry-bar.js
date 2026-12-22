@@ -7,13 +7,16 @@
   var style = document.createElement('style');
   style.textContent =
     '.ministry-bar{display:flex;justify-content:center;align-items:flex-start;gap:2.5rem;flex-wrap:wrap;background:#7a8fac;padding:2rem 1rem 2.4rem}' +
-    '.ministry-bar a{display:flex;flex-direction:column;align-items:center;gap:.75rem;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;line-height:1.2;letter-spacing:.04em;text-transform:uppercase}' +
-    '.ministry-bar a:hover,.ministry-bar a:focus-visible{color:#fff}' +
+    '.ministry-bar a,.ministry-bar a .label{color:#0D1B40;font-weight:700;font-size:15.2px;text-transform:uppercase;letter-spacing:.04em}' +
+    '.ministry-bar a{display:flex;flex-direction:column;align-items:center;gap:.75rem;text-decoration:none;line-height:1.2}' +
+    '.ministry-bar a:hover,.ministry-bar a:focus-visible{color:#0D1B40}' +
+    '.ministry-bar a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}' +
+    '.ministry-bar a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}' +
     '.ministry-bar .ministry-logo{display:flex;align-items:center;justify-content:center;width:240px;height:80px;background:#7a8fac}' +
     '.ministry-bar .ministry-logo img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;background:transparent;border-radius:0;filter:brightness(0) invert(1)}' +
     '.ministry-bar .ministry-logo-genone img{width:94%;height:94%}' +
     '.ministry-bar .ministry-logo-academy img{width:100%;height:100%}' +
-    '@media (max-width:860px){.ministry-bar{gap:2.5rem}.ministry-bar .ministry-logo{width:180px;height:60px}}' +
+    '@media (max-width:860px){.ministry-bar{gap:2.5rem}.ministry-bar .ministry-logo{width:180px;height:60px}.ministry-bar a,.ministry-bar a .label{font-size:14px}}' +
     '@media (max-width:760px){.ministry-bar{gap:1.5rem;padding:1.5rem 1rem 1.8rem}}';
   document.head.appendChild(style);
   var bar = document.createElement('nav');

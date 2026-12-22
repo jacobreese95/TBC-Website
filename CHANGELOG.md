@@ -3,6 +3,56 @@
 ## 2026-12-22 - fix/hero-video-start
 
 - `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) by setting `video.currentTime = 3.6` on init (when metadata is already loaded), `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
+- No white flash on initial load: `video#heroVideo` starts with `.hero-video-seeking` (`opacity: 0`) over `img/hero-poster.webp` (1280x720 dark indoor frame) until the seek to `3.6s` lands (`seeked`/`timeupdate`/`playing` with `readyState >= 2` and `currentTime >= 3.55`, plus a 2.5s fallback so it never stays hidden). Merged `origin/main` (`ce6d96b`).
+
+## 2026-12-22 - ux/bar-navy
+
+- Ministry bar labels (`js/ministry-bar.js`): changed from white (3.31:1 on #7a8fac) to navy #0D1B40 (5.09:1), bold, uppercase, letter-spacing .04em, 15.2px (14px at 860px wide and below). The bar and logo box background stays #7a8fac; boxes, sizes and white silhouettes are unchanged. Hover underlines the link (3px offset, 2px thickness). Keyboard focus shows a 2px white outline with 2px offset and 4px radius. Scoped to `.ministry-bar a` (and `.ministry-bar a .label`), so other `.label` elements are not affected.
+- Footer links checked: links #8cc0ec 5.36:1, bottom text #a9b6c9 5.05:1, body text #dcdcdc 7.56:1, headings #fff 10.37:1, all on #404040. All pass 4.5:1, so no footer colour changed.
+
+## 2026-12-22 - Visual editor P2: merge main a52ec2c, Design follow-ups, deploy exclusions (branch `feature/editor-p2`)
+
+- Merged `origin/main` `a52ec2c` (includes content/home-numbering, PR #18). Conflicts in `CHANGELOG.md`, `js/blocks/render.js` and `js/site-content.js` resolved by keeping both sides' entries and the editor's mixed-block/layout rendering, with main's plain numbering and no seal.
+- Editor: the editor no longer adds the TBA seal or pads numbers. Removed `SCHOOL_SEAL`, `pad2` and the seal insertion from `render.js` (keeps `includeHidden`, mixed block types and card images); removed `addSchoolSeal()` and the `schoolSeal` option from `site-content.js`; the editor's `renumber()` and fallback renderer write plain 1-4; `editor-ui.js` no longer passes `schoolSeal`.
+- Design: the editor login button `#loginGo` uses #4f7394 with white text (about 5.0:1) instead of #7bafdd (2.33:1). At 900px and below, `.edit-bar` buttons have `min-height: 44px`. Playwright checks added for both.
+- Deploy: added `.assetsignore` at the repo root (the deploy root) excluding `backups/`, `tests/`, `node_modules/`, `.git/`, `.github/`, `scripts/`, `schema/`, `docs/`, `CHANGELOG.md`, `README.md`, `TESTING.md`, package files and test configs. The L-3 backup remains on the box only, at `/workspace/tbc-main-site/backups/website-home_2026-12-22.json`.
+- Home visual baselines are main's regenerated ones from content/home-numbering.
+
+## 2026-12-22 - Visual editor P2: merge main e65a0a2, backup kept on the box only (branch `feature/editor-p2`)
+
+- Merged `origin/main` `e65a0a2` (fix/img-refallback PR #16, fix/bar-860 PR #17). Conflicts in `CHANGELOG.md` and `tests/blocks.test.mjs` resolved by keeping both sides; `render.js` keeps main's re-fallback logic.
+- Removed `backups/website-home_2026-12-22.json` from the repo (`git rm`); the L-3 backup is kept on the box only. `backups/` added to `.gitignore`.
+
+## 2026-12-22 - Visual editor P2 review fixes (branch `feature/editor-p2`)
+
+- Merged `origin/main` `e213f7b` (Academy link, accessibility, QA per-run test port). The merge commit had left conflict markers in `CHANGELOG.md` and `css/styles.css`; both sides are kept and the markers removed.
+- Design 1: picker thumbnails use `object-fit: contain` with 10px padding; logo tiles use a #4a5a72 background with white captions.
+- Design 2: Save & Publish, Add photo and Crop Apply use #4f7394; `.photo-picker p` is #516077; disabled toolbar buttons use #c9d0da on #525252 (5.0:1) instead of opacity .45. Design's example #b8c0cc on #525252 measured 4.26:1, so a slightly lighter text was used.
+- Design 3: at 900px and below, `.tbc-panel-body` has `padding-bottom: 8.5rem`, so the toolbar no longer covers the bottom of the panel.
+- Design 4: at 900px and below, the panel Close button, swatches, Up/Down/Hide/Remove and block list items (plus tabs and panel buttons) are at least 44x44px.
+- Design 5: editor controls get a 3px #8845a5 `:focus-visible` outline with a 2px offset; toolbar controls get a white outline.
+- Design 6: Save is labelled "Save & Publish"; the panel ends with "Ministry bar & footer are locked site-wide template parts."; the "Add a new photo" button is removed while uploads are off (the note stays).
+- Security L-1: `text` block marks keep only bold, italic and link; start/end must be integers with 0 <= start < end <= text length; link marks whose href fails `safeUrl` are dropped; extra keys are dropped.
+- Security L-2: blocks whose type is not allowed in the slot are dropped, except locked `templatePart` blocks; block ids must match `^[A-Za-z0-9._-]{1,64}$`, otherwise a fresh id is generated (duplicates too). `sanitize.js` exports `isValidBlockId` and `isKnownBlockType`.
+- Security L-3: read-only export of the live `website/home` doc saved on the box only at `/workspace/tbc-main-site/backups/website-home_2026-12-22.json` (Firestore REST format), not in this public repo. No Firestore writes.
+- Tests: unit tests for L-1 and L-2; Playwright checks for contrast, 44px targets, toolbar overlap, focus ring, hidden upload button and the new labels.
+
+## 2026-12-22 - Visual editor Phase P2 (branch `feature/editor-p2`)
+
+### Added
+- `js/blocks/editor-state.js`: pure editor session state, slot rules (`main.home.features`, `main.home.steps`), schema-validated block factory, style/layout sanitizers, locked-block & `templatePart` guards, local site image/logo catalog, and in-session undo/redo with dirty tracking.
+- `js/blocks/editor-ui.js`: admin-only editor toolbar (`role="toolbar"`), collapsible block inspector side panel (`role="complementary"`), drag-to-reorder and keyboard reorder (`Alt+ArrowUp/Down`), local/hosted image & logo picker (with uploads disabled and the note "Photo uploads are turned off until image hosting is set up."), and `beforeunload` dirty-state warning. Built with `createElement`/`textContent` only (no `innerHTML`).
+- `tests/editor.spec.js`: Playwright tests with stubbed Firebase verifying non-admins see no editor UI and admins can add, edit, style, reorder, pick local logos, undo/redo, and save a schema-v1 document to `website/home`.
+- `tests/blocks.test.mjs`: unit tests for P2 session state, slot type allowlists, locked blocks & `templatePart` guards, TBA seal lock, style/layout token sanitization, and mixed-block slot rendering.
+
+### Changed
+- `js/blocks/render.js`: `renderFeatureCards()` now supports mixed schema-allowed block types inside homepage slots, `includeHidden` for editor mode, and `applySlotLayout()` for validated `cols`/`align`/`spacing`/`bg` tokens while keeping default public slots identical to the visual baselines.
+- `js/site-content.js`: preserves full v1 documents in `apply()`, wires the admin-only P2 editor UI inside `enableEditing()`, keeps the 15s save timeout from `fix/save-timeout`, and saves normalized v1 documents to `website/home` without `updatedBy`.
+- `index.html` and `css/styles.css`: load `editor-state.js` and `editor-ui.js` before `site-content.js`; add styles for v1 block types and the admin-only editor panel/toolbar without altering public page styles.
+
+## 2026-12-22 - fix/mobile-header
+
+- `css/styles.css`: added a `@media (max-width: 380px)` header rule that adds 12px horizontal padding on `.header-inner`, reduces `.brand-logo` to 36px tall (`max-width: min(132px, 38vw)`), and tightens `.header-actions` gap and button horizontal padding while keeping `min-height: 44px` on both "Plan a Visit" and "Menu". Prevents the Temple logo from clipping at the left edge and crowding the header buttons at 320–380px without affecting 390px or desktop baselines.
 
 ## 2026-12-22 - content/home-numbering
 
