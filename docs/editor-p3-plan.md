@@ -19,7 +19,7 @@ Out of scope until Jacob decides: admin-only vs an editor role (editing stays ad
 
 ## 2. Proposed schema additions (`schema/blocks.v1.json`)
 
-No new block types and no new top-level keys. The existing `fields` map (slot key to plain text, at most 100 entries) already fits single text slots. P3 adds 24 optional homepage keys to `fields`:
+No new block types and no new top-level keys. The existing `fields` map (slot key to plain text, at most 100 entries) already fits single text slots. P3 adds 25 optional homepage keys to `fields`:
 
 ```
 main.home.heroEyebrow, main.home.heroTitleLine1, main.home.heroTitleLine2,
