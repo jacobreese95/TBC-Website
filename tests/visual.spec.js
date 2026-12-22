@@ -23,6 +23,11 @@ test.describe("TBC-Website visual regression", () => {
         serviceWorkers: "block",
       });
       const page = await context.newPage();
+      // Plan Your Visit card (ux/plan-visit): keep it suppressed so the baseline never
+      // depends on the 20 s timer if the machine is slow.
+      await context.addInitScript(() => {
+        try { localStorage.setItem("tbcPlanVisitCard", String(Date.now() + 365 * 864e5)); } catch {}
+      });
       await page.clock.install({ time: FIXED_TIME });
 
       // Keep homepage deterministic: stub Worker content API and block live Firebase/CMS fetches.

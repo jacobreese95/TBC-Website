@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-22 - Plan Your Visit prompt (branch ux/plan-visit)
+
+- Entry points consolidated. Every Plan Your Visit link already pointed to visit.html, but the labels said "Plan a Visit". They now all say "Plan Your Visit": the header button on every page, the homepage hero primary button (keeps its arrow), the homepage button under "Here's what your first Sunday looks like.", and the footer Quick Links on every page. The main nav item stays "Visit" (short nav label), and the visit page h1 and title stay "Plan a Visit".
+- Header button: still the existing #4f7394 pill, now with a 2px white ring so it stands out on every header, including the transparent homepage header. On visit.html it shows as the current page (white fill, #4f7394 ring, #3d5a75 text, aria-current="page"). It fits at 320, 360 and 390px next to the logo and the 44px Menu button.
+- New js/plan-visit.js (loaded with defer after js/ministry-bar.js on all public pages):
+  - Mobile (760px and below): a sticky bottom bar with one "Plan Your Visit" button, on every public page except visit.html. It slides away while the ministry bar or footer is on screen (IntersectionObserver), and body gets bottom padding on those pages so the bar never covers the end of the content. Not shown on desktop, where the header button is always visible.
+  - Slide-in card: bottom-right on desktop, a bottom sheet above the sticky bar on phones. Appears after 40% of the page is scrolled or 20 seconds, whichever comes first. Copy: "First time at Temple Baptist?" / "Plan your visit: service times, what to expect, where to park." Buttons: "Plan My Visit" (visit.html), "No thanks", and a close button.
+  - Shown once per visit (sessionStorage). After "No thanks", the close button, Esc, or "Plan My Visit" it stays hidden for 14 days (localStorage timestamp). Every storage access is in try/catch. Never shown on visit.html. ?pv=off turns it off for tests and previews.
+  - Accessibility: non-modal role="region" with aria-live="polite", no focus trap, focus is not moved when it appears, Esc closes it, and if focus was inside it, focus returns to where it was. 44px targets, visible focus rings. No slide animation with prefers-reduced-motion: reduce.
+  - No layout shift: the bar and card are position: fixed and injected by script after load; the header button is in the static HTML.
+- Tests: tests/plan-visit.spec.js (Playwright: trigger by time and scroll, dismiss, 14-day suppression and expiry, Esc, close button, once per session, not on visit.html, blocked storage, ?pv=off, sticky bar hiding over the ministry bar and footer, header fit at 320/360/390, consistent labels) and tests/plan-visit.test.mjs (unit checks), added to npm test. tests/visual.spec.js suppresses the card through localStorage so the baselines cannot pick it up.
+- Home visual baselines (home-desktop.png, home-mobile.png) updated for the intended changes: the renamed header button with its white ring, the renamed hero and lower buttons, the renamed footer link, and the mobile sticky bar.
+
+
 ## 2026-12-22 - ux/bar-navy
 
 - Ministry bar labels (`js/ministry-bar.js`): changed from white (3.31:1 on #7a8fac) to navy #0D1B40 (5.09:1), bold, uppercase, letter-spacing .04em, 15.2px (14px at 860px wide and below). The bar and logo box background stays #7a8fac; boxes, sizes and white silhouettes are unchanged. Hover underlines the link (3px offset, 2px thickness). Keyboard focus shows a 2px white outline with 2px offset and 4px radius. Scoped to `.ministry-bar a` (and `.ministry-bar a .label`), so other `.label` elements are not affected.
