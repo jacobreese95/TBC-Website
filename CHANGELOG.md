@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 - ux/bar-navy
+
+- Ministry bar labels (`js/ministry-bar.js`): changed from white (3.31:1 on #7a8fac) to navy #0D1B40 (5.09:1), bold, uppercase, letter-spacing .04em, 15.2px (14px at 860px wide and below). The bar and logo box background stays #7a8fac; boxes, sizes and white silhouettes are unchanged. Hover underlines the link (3px offset, 2px thickness). Keyboard focus shows a 2px white outline with 2px offset and 4px radius. Scoped to `.ministry-bar a` (and `.ministry-bar a .label`), so other `.label` elements are not affected.
+- Footer links checked: links #8cc0ec 5.36:1, bottom text #a9b6c9 5.05:1, body text #dcdcdc 7.56:1, headings #fff 10.37:1, all on #404040. All pass 4.5:1, so no footer colour changed.
+
 ## 2026-12-22 - Visual editor P2: merge main a52ec2c, Design follow-ups, deploy exclusions (branch `feature/editor-p2`)
 
 - Merged `origin/main` `a52ec2c` (includes content/home-numbering, PR #18). Conflicts in `CHANGELOG.md`, `js/blocks/render.js` and `js/site-content.js` resolved by keeping both sides' entries and the editor's mixed-block/layout rendering, with main's plain numbering and no seal.
