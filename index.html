@@ -52,7 +52,7 @@
 <main id="main" tabindex="-1">
   <section class="hero-full" id="heroVideoWrap">
     <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
-      <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+      <source src="welcome.mp4#t=3.6" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
     </video>
     <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" decoding="async">
     <div class="hero-shade"></div>
@@ -148,11 +148,36 @@
     }
     if (reduceMotion && reduceMotion.matches) { showPosterOnly(); return; }
     if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', function (e) { if (e.matches) showPosterOnly(); });
-    function tryPlay(){ if (video.classList.contains('hero-video-off')) return; var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+    var START_OFFSET = 3.6;
+    function seekPastIntro(){
+      if (video.classList.contains('hero-video-off')) return;
+      if (video.readyState >= 1 && video.currentTime < START_OFFSET) {
+        try { video.currentTime = START_OFFSET; } catch (e) {}
+      }
+    }
+    function tryPlay(){
+      if (video.classList.contains('hero-video-off')) return;
+      seekPastIntro();
+      var p = video.play();
+      if (p && p.catch) p.catch(function(){});
+    }
     video.muted = true;
+    seekPastIntro();
     if (video.readyState >= 2) tryPlay();
+    video.addEventListener('loadedmetadata', seekPastIntro);
+    video.addEventListener('play', seekPastIntro);
+    video.addEventListener('playing', seekPastIntro);
     video.addEventListener('canplay', tryPlay);
     video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('timeupdate', function () {
+      if (video.classList.contains('hero-video-off')) return;
+      if (video.currentTime < START_OFFSET) {
+        seekPastIntro();
+      } else if (video.duration && video.duration > START_OFFSET + 1 && video.currentTime >= video.duration - 0.15) {
+        try { video.currentTime = START_OFFSET; } catch (e) {}
+      }
+    });
+    video.addEventListener('ended', function () { seekPastIntro(); tryPlay(); });
     document.addEventListener('click', tryPlay, { once: true });
     var unmute = document.getElementById('heroUnmute');
     if (unmute) unmute.addEventListener('click', function (e) {

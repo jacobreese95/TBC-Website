@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/hero-video-start
+
+- `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) via `welcome.mp4#t=3.6` on `<source>` plus `currentTime = 3.6` on `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
+
 ## 2026-12-22 - fix/bar-860
 
 - Ministry bar: logo boxes switch to 180x60 at 860px and below (was 760px), keeping the 2.5rem gap down to 761px, so the three logos stay on one row between 761 and 860px (Design measured a wrap at 761-831px). At 760px and below nothing changes. `docs/ministry-bar.md` updated to match the live code (labels 1.2rem bold).
