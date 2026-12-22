@@ -34,6 +34,8 @@
   - The feature photo falls back to the local `people-of-tbc.jpg`, without the saved crop, if the saved photo fails to load. The saved Firebase Storage URL currently returns HTTP 402 (project billing account closed).
 - `index.html`: loads the four `js/blocks/` scripts before `js/site-content.js`.
 
+## 2026-12-22 — fix/drop-websitehome
+- Homepage editor no longer reads or writes the per-user `users/{uid}.websiteHome` copy. The shared `website/home` doc is the only source, so admin saves no longer show "Not saved" now that the deployed Firestore rules deny per-user copies.
 
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
