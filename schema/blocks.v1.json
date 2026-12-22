@@ -47,7 +47,7 @@
       "propertyNames": {
         "pattern": "^[a-z0-9][a-zA-Z0-9.-]*$"
       },
-      "description": "Single text slots. Key is a slot key such as \"app.home.title\"; value is plain text.",
+      "description": "Single text slots. Key is a slot key such as \"app.home.title\"; value is plain text. P3 homepage text keys: main.home.<key> for the keys listed in TBCBlocks.HOME_TEXT_FIELDS (hero, service times labels, section intros, CTA band, button labels). Plain text, one line, at most 300 characters; markup is never stored.",
       "additionalProperties": {
         "$ref": "#/$defs/plainText"
       },

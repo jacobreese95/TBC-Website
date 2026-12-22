@@ -187,6 +187,8 @@
     options = options || {};
     var session = TBCBlocks.createEditorSession(options.initialDoc);
     var site = session.getDoc().site || "main";
+    var staticText = options.staticText || {};
+    var homeTextFields = TBCBlocks.HOME_TEXT_FIELDS || [];
     var slotKeys = ["main.home.features", "main.home.steps"];
     var selectedSlot = slotKeys[0];
     var selectedBlockId = null;
@@ -280,6 +282,18 @@
           }
         }
       }
+
+      // P3: homepage text fields. Skip an element the admin is typing in.
+      var fields = doc.fields || {};
+      homeTextFields.forEach(function (f) {
+        var v = fields[site + ".home." + f.key];
+        var clean = TBCBlocks.sanitizeHomeText(typeof v === "string" ? v : "");
+        document.querySelectorAll('[data-cms="' + f.key + '"]').forEach(function (el) {
+          if (el.getAttribute("contenteditable") === "true") return;
+          var next = clean || staticText[f.key];
+          if (next != null && el.textContent !== next) el.textContent = next;
+        });
+      });
 
       // Sync toolbar state
       undoBtn.disabled = !session.canUndo();
@@ -681,6 +695,34 @@
       ], curLayout.align || "left", function (v) { updateLayout({ align: v }); }));
       layoutSec.appendChild(makePalettePicker("tbcLayoutBg", "Slot background", curLayout.bg || "none", function (k) { updateLayout({ bg: k }); }));
       panelBody.appendChild(layoutSec);
+
+      // P3: homepage text sections
+      if (homeTextFields.length) {
+        var textWrap = h("div", { class: "tbc-page-text", id: "tbcPageText" });
+        textWrap.appendChild(h("h3", { class: "tbc-page-text-title" }, ["Page text"]));
+        var groups = [];
+        homeTextFields.forEach(function (f) { if (groups.indexOf(f.group) === -1) groups.push(f.group); });
+        var openGroups = Array.prototype.map.call(panelBody.querySelectorAll("details.tbc-text-group[open]"), function (d) { return d.getAttribute("data-group"); });
+        groups.forEach(function (g) {
+          var det = h("details", { class: "tbc-text-group", "data-group": g });
+          if (openGroups.indexOf(g) !== -1) det.open = true;
+          det.appendChild(h("summary", {}, [g]));
+          homeTextFields.filter(function (f) { return f.group === g; }).forEach(function (f) {
+            var full = site + ".home." + f.key;
+            var saved = (doc.fields || {})[full];
+            var current = typeof saved === "string" && saved ? saved : (staticText[f.key] || "");
+            var inputId = "tbcText-" + f.key;
+            det.appendChild(makeTextInput(inputId, f.label, current, function (val) {
+              if (session.setField(full, val)) refreshAll();
+            }, { multiline: !!f.multiline, rows: 2 }));
+            var inp = det.lastChild.querySelector("input, textarea");
+            if (inp) inp.setAttribute("maxlength", String(TBCBlocks.HOME_TEXT_MAX || 300));
+          });
+          textWrap.appendChild(det);
+        });
+        textWrap.appendChild(h("p", { class: "tbc-help-note" }, ["Plain text only. Leave a field empty to use the original text. Service times, the address and button links are locked."]));
+        panelBody.appendChild(textWrap);
+      }
 
       panelBody.appendChild(h("p", { class: "tbc-help-note", id: "tbcTemplatePartsNote" }, ["Ministry bar & footer are locked site-wide template parts."]));
     }

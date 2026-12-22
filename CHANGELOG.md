@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-22 - Visual editor P3: homepage text sections (branch `feature/editor-p3`)
+
+- Plan: `docs/editor-p3-plan.md` inventories every homepage section, proposes the schema approach, and covers shared header/footer text, including a proposed optional rules hardening. Nothing is deployed.
+- `index.html`: 25 plain-text homepage elements are marked with `data-cms`: hero eyebrow, title lines and button labels; service times labels and notes; features intro; church app band; first Sunday intro and buttons. Line breaks stay in the HTML. The big service times, the address, button links, header, ministry bar and footer are not marked.
+- `js/blocks/editor-state.js`: adds `HOME_TEXT_FIELDS` and `sanitizeHomeText` (plain single-line text, control and bidi characters removed, max 300 characters). `normalizeV1Doc` and session `setField` sanitize the `fields["main.home.<key>"]` values; an empty value removes the key so the static default shows.
+- `js/blocks/migrate.js`: legacy flat documents that carry homepage text keys copy them into `fields`; otherwise `fields` stays empty as before.
+- `js/site-content.js`: saved homepage text is applied with `textContent`. Admins can edit it inline (click, then type; Enter finishes). A label inside a link does not navigate while editing.
+- `js/blocks/editor-ui.js`: new "Page text" section in the panel, grouped by section, with undo/redo. Saved to the same `website/home` document by "Save & Publish".
+- Header, ministry bar and footer text: plan only. They stay locked site-wide template parts.
+- Tests: 5 unit tests and 4 Playwright tests for P3.
+
 ## 2026-12-22 - Visual editor P2: merge main a52ec2c, Design follow-ups, deploy exclusions (branch `feature/editor-p2`)
 
 - Merged `origin/main` `a52ec2c` (includes content/home-numbering, PR #18). Conflicts in `CHANGELOG.md`, `js/blocks/render.js` and `js/site-content.js` resolved by keeping both sides' entries and the editor's mixed-block/layout rendering, with main's plain numbering and no seal.
