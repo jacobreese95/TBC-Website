@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased - Accessibility: contrast, focus, skip link (`a11y/contrast-focus`)
+- Contrast (WCAG AA). axe-core found 20 rule violations and 242 failing elements across the 7 pages at 1280px and 390px before; after this branch it finds 0.
+  - Muted text: `--muted` changed from #7a8fac to #516077. #55657d was suggested, but it is only 4.32:1 on the #dcdcdc page background, so a slightly darker slate of the same hue is used (4.66:1 on #dcdcdc, 6.4:1 on white). #7a8fac is kept for the ministry bar background and decorative borders.
+  - Text links: `--link` #45627c (the brand blue darkened; 4.65:1 on #dcdcdc, 6.4:1 on white). Links in the charcoal footer use `--link-on-dark` #8cc0ec. Links inside paragraphs are underlined so they are not told apart by colour alone.
+  - Primary buttons: fill changed from #7bafdd to `--blue-strong` #4f7394 so white text reaches 5.0:1 (white on #7bafdd is 2.33:1). This includes the visit form stepper buttons, which are also enlarged to 44x44.
+  - Teal small text (verses, step numbers) uses `--teal-text` #2b6768.
+  - The small footer "Login" link no longer uses 70% opacity.
+  - Ministry bar labels: white on #7a8fac is 3.3:1, which passes only for large text. The labels are now bold 1.2rem (19.2px) on desktop and mobile, which counts as large text (3:1). The bar background is unchanged.
+- Header button: new `.nav a.btn` rule restores the button padding and weight and sets white text on #4f7394. Before, `.nav a` overrode the button, giving 2.33:1 on the home page and small padding.
+- Same navigation on every page: the link to sermons.html says "Sermons" everywhere (it said "Watch" on index and visit), and the header button is "Plan a Visit" linking to visit.html on every page (sermons, give, contact and privacy had a "Church App" button there). The church app links in the homepage band and on the Sermons page are unchanged.
+- Keyboard: visible `:focus-visible` outline (3px plum, white on dark backgrounds), and a "Skip to content" link on every page that jumps to `<main id="main">`.
+- Labels and landmarks: the Menu button has `aria-controls="mainNav"` and updates `aria-expanded`; the main nav has `aria-label="Main"`; the hero sound button has `aria-pressed`; the visit form +/- buttons have labels ("More adults", etc.); the hidden honeypot field is removed from the tab order and hidden from screen readers.
+- Ministry bar logo images have `alt=""` because the visible label under each logo already names it (fixes axe image-redundant-alt).
+- Contact page: the Address, Phone and Email card headings changed from h3 to h2 (styled the same) to fix heading order.
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 
