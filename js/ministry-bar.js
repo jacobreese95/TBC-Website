@@ -12,15 +12,15 @@
     '.ministry-bar .ministry-logo{display:flex;align-items:center;justify-content:center;width:240px;height:80px;background:#7a8fac}' +
     '.ministry-bar .ministry-logo img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;background:transparent;border-radius:0;filter:brightness(0) invert(1)}' +
     '.ministry-bar .ministry-logo-genone img{width:94%;height:94%}' +
-    '.ministry-bar .ministry-logo-academy img{width:90%;height:90%}' +
+    '.ministry-bar .ministry-logo-academy img{width:100%;height:100%}' +
     '@media (max-width:760px){.ministry-bar{gap:1.5rem;padding:1.5rem 1rem 1.8rem}.ministry-bar .ministry-logo{width:180px;height:60px}.ministry-bar a{font-size:1rem}}';
   document.head.appendChild(style);
   var bar = document.createElement('nav');
   bar.className = 'ministry-bar';
   bar.setAttribute('aria-label', 'Church ministries');
   bar.innerHTML =
-    '<a href="index.html"><span class="ministry-logo ministry-logo-church"><img src="img/logo/tbc-wordmark-160.png" srcset="img/logo/tbc-wordmark-160.png 1x, img/logo/tbc-wordmark-320.png 2x" alt="Temple Baptist Church" width="274" height="80"></span><span>Church</span></a>' +
-    '<a href="https://generationoneict.com"><span class="ministry-logo ministry-logo-genone"><img src="img/logo/gen-one-logo-160.png" srcset="img/logo/gen-one-logo-160.png 1x, img/logo/gen-one-logo-320.png 2x" alt="Generation One" width="252" height="80"></span><span>Generation One</span></a>' +
-    '<a href="https://htmlpreview.github.io/?https://github.com/jacobreese95/TBC-Academy/blob/main/index.html"><span class="ministry-logo ministry-logo-academy"><img src="img/logo/tba-eagle-256.png" alt="Temple Baptist Academy" width="80" height="80"></span><span>Academy</span></a>';
+    '<a href="index.html"><span class="ministry-logo ministry-logo-church"><img src="img/logo/tbc-wordmark-160.png" srcset="img/logo/tbc-wordmark-160.png 1x, img/logo/tbc-wordmark-320.png 2x" alt="" width="274" height="80"></span><span>Church</span></a>' +
+    '<a href="https://generationoneict.com"><span class="ministry-logo ministry-logo-genone"><img src="img/logo/gen-one-logo-160.png" srcset="img/logo/gen-one-logo-160.png 1x, img/logo/gen-one-logo-320.png 2x" alt="" width="252" height="80"></span><span>Generation One</span></a>' +
+    '<a href="https://tbc-academy.jacobreese95.workers.dev"><span class="ministry-logo ministry-logo-academy"><img src="img/logo/tba-eagle-256.png" alt="" width="80" height="80"></span><span>Academy</span></a>';
   document.body.appendChild(bar);
 })();
