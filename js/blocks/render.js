@@ -335,7 +335,10 @@
     if (!img || !safe || typeof img.addEventListener !== "function") return false;
     img.setAttribute("data-fallback-src", safe);
     var swap = function () {
-      if (img.getAttribute("data-fallback-applied") === "true") return;
+      // Fall back whenever the current src is not already the fallback, so a later
+      // direct src change to another broken URL falls back again. If the fallback
+      // itself fails, stop (no loop).
+      if (img.getAttribute("src") === safe) return;
       img.setAttribute("data-fallback-applied", "true");
       img.style.objectFit = "";
       img.style.objectPosition = "";
