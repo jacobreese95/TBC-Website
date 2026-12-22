@@ -323,9 +323,19 @@
       var user = firebase.auth().currentUser;
       var writes = [firebase.firestore().collection("website").doc("home").set(data)];
       if (user) writes.push(firebase.firestore().collection("users").doc(user.uid).set({ websiteHome: data }, { merge: true }));
+      var labels = ["shared homepage", "your personal copy"];
+      msg.textContent = "Saving...";
       Promise.allSettled(writes).then(function (results) {
-        var ok = results.some(function (r) { return r.status === "fulfilled"; });
-        msg.textContent = ok ? "Saved" : "Missing or insufficient permissions. The app is blocking the website from saving.";
+        var failed = [];
+        results.forEach(function (r, i) {
+          if (r.status !== "fulfilled") failed.push(labels[i] + " (" + ((r.reason && (r.reason.code || r.reason.message)) || "unknown error") + ")");
+        });
+        if (failed.length === 0) {
+          msg.textContent = "Saved";
+        } else {
+          msg.textContent = "Not saved. Failed to save " + failed.join(" and ") + ". Your changes are still on this page; please try again or contact an admin.";
+          if (window.console) console.error("Homepage save failed", results);
+        }
       });
     };
     document.getElementById("cmsLogout").onclick = function () {
