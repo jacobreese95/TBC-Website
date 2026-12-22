@@ -6,6 +6,9 @@
 - `js/ministry-bar.js`: the TBA eagle in the bar is now 100% of the box height (80px desktop, 60px mobile, `object-fit: contain`) instead of 90%.
 - Label colour and bar style are unchanged, pending Jacob's choice of label contrast treatment.
 - New `docs/ministry-bar.md`: the canonical ministry bar markup and CSS for the other TBC sites to copy.
+## 2026-12-22 - fix/save-timeout
+
+- Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
 
 ## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
 
