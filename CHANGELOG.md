@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-22 - Visual editor Phase 1 (branch `feature/visual-editor`)
+
+### Added
+- `schema/blocks.v1.json` and `schema/README.md`: the shared page-document schema for the main site and the church app, using the page-doc shape the TBC-APP content rules accept: `schemaVersion`, `site`, `page`, `version`, `updatedAt`, `updatedBy`, `fields`, `images`, `lists`, `layout` (drafts may add `baseVersion`). No top-level `regions`.
+  - `site` is one of `main`, `app`, `academy`, `gen1`; the homepage document id is `main_home`. Slot keys look like `main.home.features`, `main.home.steps`, `main.home.featurePhoto`.
+  - Block types: heading, text, image, logo, button, card, cardGrid, serviceTime, tile, divider, spacer, embed, templatePart. Blocks carry `order`, `hidden`, `locked` and optional `style`.
+  - Per-site palette tokens (main/app brand palette with teal #4cb8b9; academy `academyTeal` #004c54; gen1 `gen1Navy` #0D1B40 and `gen1Cyan` #1EC4E8). Spacing sm/md/lg = 16/32/64px. Heading levels tied to the type scale. Button variant `ghost`. Logo `size` and `treatment` (white | original), with the TBA seal always original. `templatePart` (ministryBar, footer) must be `locked: true`. `fallbackImage` on image blocks and image slots.
+  - Storage paths documented: `content/{site}_{page}` (published, public read), `contentDrafts/{site}_{page}` (admin only), `contentHistory/{site}_{page}/versions/{v}` (append-only); every published write increments `version` by exactly 1. Published docs carry no `updatedBy`. The publishing plan (draft deleted in the publish batch; later a Worker that verifies the ID token and admin, caps at 64 KB and deep-validates) is documented, not built.
+- `js/blocks/sanitize.js`, `migrate.js`, `render.js`, `load.js`: shared, copy-pasteable modules (plain `window.TBCBlocks` global, CommonJS in Node).
+  - Renderer builds DOM with `createElement`/`textContent` only.
+  - URLs are parsed with `new URL()`. Links: https, relative, mailto, tel. Images: relative, or https on the site's own origin, `firebasestorage.googleapis.com`, or hosts added with `configureImageHosts()` (future R2 host). `data:` and `http:` are rejected.
+  - Layout tokens are checked against `^[a-z0-9_-]{1,40}$`; `cssEscape()` wraps `CSS.escape`.
+  - `migrateLegacyHome()` converts the flat `website/home` / `content.json` keys to v1; `legacyFromV1()` converts back. `loadContent(id)` tries `/api/content/{id}`, then an optional legacy source, then `content.json`.
+- `tests/blocks.test.mjs` (`npm run test:blocks`, also run by `npm test`): schema validation of migrated `content.json`, XSS payloads, `javascript:` links, disallowed image hosts, layout tokens and CSS.escape, edit-key mapping, image fallback, and no-innerHTML checks.
+
+### Changed
+- `js/site-content.js`:
+  - Feature and steps card groups render through `js/blocks/`, keeping the same markup, numbering and TBA seal. Saved `features[]`/`steps[]` arrays are still read from `website/home`, and Save still writes the same legacy shape to `website/home` with the same "Saving..." / "Saved" / "Not saved..." status.
+  - All `innerHTML` removed; editor UI, dialogs and the photo picker are built with DOM methods, and picker photo URLs and captions are no longer inserted as HTML.
+  - The personal copy `users/{uid}.websiteHome` is no longer read or written.
+  - Edit mode is admin-only: custom claim `admin == true`, or `users/{uid}.role == 'admin'` and `approved == true` (same as `isAdmin()` in TBC-APP rules).
+  - `data-edit-key` is accepted as well as `data-cms`; both map to the same key.
+  - The feature photo falls back to the local `people-of-tbc.jpg`, without the saved crop, if the saved photo fails to load. The saved Firebase Storage URL currently returns HTTP 402 (project billing account closed).
+- `index.html`: loads the four `js/blocks/` scripts before `js/site-content.js`.
+
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 

@@ -122,19 +122,19 @@ test("schema: migrated content.json validates against blocks.v1.json", () => {
   const v1 = B.migrateLegacyHome(contentJson, { staticCards, staticPhoto: "people-of-tbc.jpg" });
   assert.deepEqual(validate(schema, v1), []);
   assert.equal(v1.schemaVersion, 1);
-  assert.equal(v1.site, "site");
-  assert.deepEqual(Object.keys(v1.lists), ["site.home.features", "site.home.steps"]);
-  assert.deepEqual(v1.lists["site.home.features"].blocks.map((b) => b.props.title), staticCards.features.map((c) => decode(c.title)));
-  assert.deepEqual(v1.lists["site.home.steps"].blocks.map((b) => b.props.text), staticCards.steps.map((c) => decode(c.text)));
-  assert.equal(v1.images["site.home.featurePhoto"].url, "people-of-tbc.jpg");
+  assert.equal(v1.site, "main");
+  assert.deepEqual(Object.keys(v1.lists), ["main.home.features", "main.home.steps"]);
+  assert.deepEqual(v1.lists["main.home.features"].blocks.map((b) => b.props.title), staticCards.features.map((c) => decode(c.title)));
+  assert.deepEqual(v1.lists["main.home.steps"].blocks.map((b) => b.props.text), staticCards.steps.map((c) => decode(c.text)));
+  assert.equal(v1.images["main.home.featurePhoto"].url, "people-of-tbc.jpg");
 });
 
 test("schema: saved features[]/steps[] arrays win over numbered keys, crop is carried over", () => {
   const legacy = { ...contentJson, feature1Title: "Ignored", features: [{ title: "A", text: "a" }, { title: "<b>B</b>", text: "b" }], featureCrop: { x: 0.1, y: 0.2, w: 0.5, h: 0.5 } };
   const v1 = B.migrateLegacyHome(legacy, { staticCards });
   assert.deepEqual(validate(schema, v1), []);
-  assert.deepEqual(v1.lists["site.home.features"].blocks.map((b) => b.props.title), ["A", "<b>B</b>"]);
-  assert.deepEqual(v1.images["site.home.featurePhoto"].crop, { x: 0.1, y: 0.2, w: 0.5, h: 0.5 });
+  assert.deepEqual(v1.lists["main.home.features"].blocks.map((b) => b.props.title), ["A", "<b>B</b>"]);
+  assert.deepEqual(v1.images["main.home.featurePhoto"].crop, { x: 0.1, y: 0.2, w: 0.5, h: 0.5 });
   const back = B.legacyFromV1(v1);
   assert.deepEqual(back.features, legacy.features);
   assert.deepEqual(back.featureCrop, legacy.featureCrop);
@@ -142,9 +142,9 @@ test("schema: saved features[]/steps[] arrays win over numbered keys, crop is ca
 
 test("schema: rejects bad bg, unknown props, wrong version; accepts app types tile/divider/serviceTime", () => {
   const base = () => B.migrateLegacyHome(contentJson, { staticCards });
-  let v = base(); v.layout["site.home.features"].bg = "#7a8fac";
+  let v = base(); v.layout["main.home.features"].bg = "#7a8fac";
   assert.ok(validate(schema, v).length > 0, "raw hex bg rejected");
-  v = base(); v.lists["site.home.features"].blocks[0].props.onclick = "x";
+  v = base(); v.lists["main.home.features"].blocks[0].props.onclick = "x";
   assert.ok(validate(schema, v).length > 0, "unknown prop rejected");
   v = base(); v.schemaVersion = 2;
   assert.ok(validate(schema, v).length > 0, "wrong version rejected");
@@ -190,12 +190,12 @@ test("renderer: feature/step cards escape payloads and keep the legacy markup + 
     { title: "Christian School", text: "y" },
   ] }, { staticCards });
   const c = container();
-  B.replaceChildren(c, B.renderFeatureCards(v1.lists["site.home.features"], { schoolSeal: true, document: doc }));
+  B.replaceChildren(c, B.renderFeatureCards(v1.lists["main.home.features"], { schoolSeal: true, document: doc }));
   const html = serialize(c).replace(/^<div>|<\/div>$/g, "");
   assert.equal(html,
-    '<article class="feature-card" data-block-id="site.home.features-1"><span>01</span><h3>Bible Preaching</h3><p>x</p></article>' +
-    '<article class="feature-card" data-block-id="site.home.features-2"><span>02</span><h3>' + esc(XSS) + '</h3><p>&lt;img src=x onerror=alert(1)&gt;</p></article>' +
-    '<article class="feature-card" data-block-id="site.home.features-3"><span>03</span><img class="school-seal" src="img/logo/tba-seal-256.png" alt="Temple Baptist Academy seal" width="128" height="128" loading="lazy"></img><h3>Christian School</h3><p>y</p></article>');
+    '<article class="feature-card" data-block-id="main.home.features-1"><span>01</span><h3>Bible Preaching</h3><p>x</p></article>' +
+    '<article class="feature-card" data-block-id="main.home.features-2"><span>02</span><h3>' + esc(XSS) + '</h3><p>&lt;img src=x onerror=alert(1)&gt;</p></article>' +
+    '<article class="feature-card" data-block-id="main.home.features-3"><span>03</span><img class="school-seal" src="img/logo/tba-seal-256.png" alt="Temple Baptist Academy seal" width="128" height="128" loading="lazy"></img><h3>Christian School</h3><p>y</p></article>');
 });
 
 test("renderer: hidden blocks are skipped and order is respected", () => {
@@ -211,14 +211,14 @@ test("renderer: hidden blocks are skipped and order is respected", () => {
 
 // ---------------------------------------------------------------------- URLs
 test("urls: javascript: and other unsafe URLs are rejected", () => {
-  for (const bad of ["javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "java\nscript:alert(1)", "\u0001javascript:alert(1)", "data:text/html,<script>alert(1)<\/script>", "vbscript:x", "//evil.example/x", "\\\\evil", "blob:https://x", "file:///etc/passwd"]) {
+  for (const bad of ["http://example.com", "javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "java\nscript:alert(1)", "\u0001javascript:alert(1)", "data:text/html,<script>alert(1)<\/script>", "vbscript:x", "//evil.example/x", "\\\\evil", "blob:https://x", "file:///etc/passwd"]) {
     assert.equal(B.safeUrl(bad), null, JSON.stringify(bad));
   }
-  for (const ok of ["https://tbcwichita.com/", "http://example.com", "visit.html", "./a", "../a", "/a", "#top", "?q=1", "mailto:tbcwichita@gmail.com", "tel:+13163480260"]) {
+  for (const ok of ["https://tbcwichita.com/", "visit.html", "./a", "../a", "/a", "#top", "?q=1", "mailto:tbcwichita@gmail.com", "tel:+13163480260"]) {
     assert.equal(B.safeUrl(ok), ok);
   }
   assert.equal(B.safeImageSrc("data:image/svg+xml;base64,PHN2Zz4="), null);
-  assert.ok(B.safeImageSrc("data:image/jpeg;base64,/9j/4AAQ"));
+  assert.equal(B.safeImageSrc("data:image/jpeg;base64,/9j/4AAQ"), null, "data: images are rejected");
 });
 
 test("renderer: unsafe hrefs are not written to the DOM", () => {
@@ -257,23 +257,23 @@ test("edit keys: data-cms and data-edit-key map to the same key", () => {
 test("loadContent: tries /api/content/{id}, then falls back to content.json", async () => {
   const calls = [];
   const fetchStub = (routes) => async (url) => { calls.push(url); const r = routes[url]; return r ? { ok: true, json: async () => r } : { ok: false, status: 404, json: async () => ({}) }; };
-  let res = await B.loadContent("site_home", { fetch: fetchStub({ "content.json": contentJson }), migrate: { staticCards } });
-  assert.deepEqual(calls, ["/api/content/site_home", "content.json"]);
+  let res = await B.loadContent("main_home", { fetch: fetchStub({ "content.json": contentJson }), migrate: { staticCards } });
+  assert.deepEqual(calls, ["/api/content/main_home", "content.json"]);
   assert.equal(res.source, "fallback");
   assert.equal(res.format, "legacy");
   assert.deepEqual(validate(schema, res.doc), []);
 
   calls.length = 0;
   const v1 = B.migrateLegacyHome(contentJson, { staticCards });
-  res = await B.loadContent("site_home", { fetch: fetchStub({ "/api/content/site_home": v1, "content.json": contentJson }) });
-  assert.deepEqual(calls, ["/api/content/site_home"]);
+  res = await B.loadContent("main_home", { fetch: fetchStub({ "/api/content/main_home": v1, "content.json": contentJson }) });
+  assert.deepEqual(calls, ["/api/content/main_home"]);
   assert.equal(res.source, "api");
   assert.equal(res.format, "v1");
   assert.equal(res.legacy.features.length, 4);
 
-  res = await B.loadContent("site_home", { fetch: fetchStub({ "content.json": contentJson }), legacy: async () => ({ feature1Title: "From website/home" }) });
+  res = await B.loadContent("main_home", { fetch: fetchStub({ "content.json": contentJson }), legacy: async () => ({ feature1Title: "From website/home" }) });
   assert.equal(res.source, "legacy-source");
-  assert.equal(res.doc.lists["site.home.features"].blocks[0].props.title, "From website/home");
+  assert.equal(res.doc.lists["main.home.features"].blocks[0].props.title, "From website/home");
 });
 
 // ---------------------------------------------------- site-content.js checks
@@ -285,4 +285,81 @@ test("site-content.js: no personal override, admin-only edit mode, no innerHTML 
   assert.ok(!/innerHTML\s*=\s*[^;]*\+\s*(d\.|block|data)/.test(src), "no innerHTML concatenation with data");
   assert.match(src, /Promise\.allSettled/);
   assert.match(src, /"Saving\.\.\."/);
+});
+
+// ------------------------------------------------ security review additions
+test("urls: images only https from allowed hosts, or relative; links never http", () => {
+  assert.equal(B.safeImageSrc("https://firebasestorage.googleapis.com/v0/b/tbc-app-60125.firebasestorage.app/o/x.jpg?alt=media"), "https://firebasestorage.googleapis.com/v0/b/tbc-app-60125.firebasestorage.app/o/x.jpg?alt=media");
+  assert.equal(B.safeImageSrc("https://evil.example/x.jpg"), null);
+  assert.equal(B.safeImageSrc("http://firebasestorage.googleapis.com/x.jpg"), null);
+  assert.equal(B.safeImageSrc("https://firebasestorage.googleapis.com.evil.example/x.jpg"), null);
+  assert.equal(B.safeImageSrc("//firebasestorage.googleapis.com/x.jpg"), null);
+  assert.equal(B.safeImageSrc("img/logo/tba-seal-256.png"), "img/logo/tba-seal-256.png");
+  B.configureImageHosts("pub-example.r2.dev");
+  assert.equal(B.safeImageSrc("https://pub-example.r2.dev/site-assets/main/a.webp"), "https://pub-example.r2.dev/site-assets/main/a.webp");
+  assert.equal(B.safeUrl("http://example.com"), null);
+  assert.equal(B.safeUrl("https://example.com"), "https://example.com");
+});
+
+test("renderer: images from disallowed hosts are not written to the DOM", () => {
+  const frag = B.renderRegion({ blocks: [
+    { id: "i1", type: "image", props: { src: "https://evil.example/x.jpg", alt: "x" } },
+    { id: "i2", type: "image", props: { src: "https://firebasestorage.googleapis.com/v0/b/x/o/y.jpg", alt: "y" } },
+    { id: "l1", type: "logo", props: { src: "img/logo/tba-seal-256.png", alt: "seal", treatment: "white" } },
+  ] }, doc);
+  const imgs = allElements(frag).filter((e) => e.tagName === "IMG");
+  assert.deepEqual(imgs.map((i) => i.getAttribute("src")), ["https://firebasestorage.googleapis.com/v0/b/x/o/y.jpg", "img/logo/tba-seal-256.png"]);
+  assert.equal(imgs[1].getAttribute("data-treatment"), "original", "TBA seal stays original");
+});
+
+test("layout tokens: ^[a-z0-9_-]{1,40}$ and CSS.escape for selector keys", () => {
+  for (const ok of ["md", "two-col", "a_b", "x".repeat(40)]) assert.equal(B.isLayoutToken(ok), true, ok);
+  for (const bad of ["", "MD", "a b", "red;background:url(x)", "x".repeat(41), "a\"b", "<x>", 3, null]) assert.equal(B.isLayoutToken(bad), false, String(bad));
+  const v = B.migrateLegacyHome(contentJson, { staticCards });
+  v.layout["main.home.features"].bg = "Bad Token";
+  assert.ok(validate(schema, v).length > 0);
+  assert.equal(B.cssEscape('a"b]'), 'a\\"b\\]');
+  // style.bg with an invalid token is ignored by the renderer
+  const frag = B.renderRegion({ blocks: [{ id: "t", type: "text", props: { text: "x" }, style: { bg: "teal;x" } }] }, doc);
+  assert.equal(allElements(frag)[0].style.backgroundColor, undefined);
+});
+
+test("schema: site enum, templatePart locked, ghost button, logo treatment, fallbackImage", () => {
+  const base = () => B.migrateLegacyHome(contentJson, { staticCards });
+  let v = base(); v.site = "site";
+  assert.ok(validate(schema, v).length > 0, "site must be main/app/academy/gen1");
+  for (const site of ["main", "app", "academy", "gen1"]) { v = base(); v.site = site; assert.deepEqual(validate(schema, v), []); }
+  v = base();
+  v.lists["main.home.template"] = { blocks: [
+    { id: "bar", type: "templatePart", locked: true, props: { part: "ministryBar" } },
+    { id: "foot", type: "templatePart", locked: true, props: { part: "footer" } },
+    { id: "g", type: "button", props: { label: "Ghost", href: "visit.html", variant: "ghost" } },
+    { id: "lg", type: "logo", props: { src: "img/logo/tba-eagle-256.png", alt: "TBA", size: 64, treatment: "white" } },
+    { id: "im", type: "image", props: { src: "x.jpg", alt: "", fallbackImage: "people-of-tbc.jpg" } },
+  ] };
+  v.layout["main.home.features"].bg = "gen1Navy";
+  assert.deepEqual(validate(schema, v), []);
+  v.lists["main.home.template"].blocks[0].locked = false;
+  assert.ok(validate(schema, v).length > 0, "templatePart must be locked");
+  assert.equal(base().images["main.home.featurePhoto"].fallbackImage, "people-of-tbc.jpg");
+  assert.equal("updatedBy" in base(), false);
+});
+
+test("image fallback: failed image swaps to fallback and drops the crop", () => {
+  const listeners = {};
+  const attrs = { src: "https://firebasestorage.googleapis.com/broken.jpg" };
+  const img = { style: { objectFit: "cover", objectPosition: "10% 10%" }, complete: false,
+    addEventListener: (t, f) => { listeners[t] = f; }, setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: (k) => (k in attrs ? attrs[k] : null) };
+  assert.equal(B.attachImageFallback(img, "people-of-tbc.jpg"), true);
+  listeners.error();
+  assert.equal(attrs.src, "people-of-tbc.jpg");
+  assert.equal(img.style.objectFit, "");
+  assert.equal(img.style.objectPosition, "");
+});
+
+test("no innerHTML anywhere in site-content.js or js/blocks/", () => {
+  for (const f of ["js/site-content.js", "js/blocks/sanitize.js", "js/blocks/migrate.js", "js/blocks/render.js", "js/blocks/load.js"]) {
+    const src = fs.readFileSync(path.join(root, f), "utf8").replace(/\/\/.*$/gm, "");
+    assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(src), f);
+  }
 });
