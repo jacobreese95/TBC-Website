@@ -16,6 +16,9 @@
 - Contact page: the Address, Phone and Email card headings changed from h3 to h2 (styled the same) to fix heading order.
 
 - Follow-up after Design review: the `.nav a.btn` rule uses font-weight 600 (a loaded Outfit weight) instead of 650. The ministry bar Academy link in `js/ministry-bar.js` now goes to https://tbc-academy.jacobreese95.workers.dev (HTTP 200) instead of htmlpreview.github.io, the same change as `fix/academy-link`, so either branch can merge first.
+## 2026-12-22 - fix/save-timeout
+
+- Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
 
 ## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
 
