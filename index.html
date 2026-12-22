@@ -51,10 +51,10 @@
 </header>
 <main id="main" tabindex="-1">
   <section class="hero-full" id="heroVideoWrap">
-    <video id="heroVideo" class="hero-video-seeking" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
+    <video id="heroVideo" class="hero-video-seeking" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720" tabindex="-1">
       <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
     </video>
-    <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" decoding="async">
+    <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
     <div class="hero-shade"></div>
     <div class="hero-copy">
       <p class="eyebrow">Temple Baptist Church · Wichita</p>
@@ -176,6 +176,11 @@
       if (p && p.catch) p.catch(function(){});
     }
     video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
     seekPastIntro();
     if (video.readyState >= 2) tryPlay();
     video.addEventListener('loadedmetadata', seekPastIntro);
