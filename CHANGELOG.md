@@ -12,6 +12,13 @@
   - No layout shift: the bar and card are position: fixed and injected by script after load; the header button is in the static HTML.
 - Tests: tests/plan-visit.spec.js (Playwright: trigger by time and scroll, dismiss, 14-day suppression and expiry, Esc, close button, once per session, not on visit.html, blocked storage, ?pv=off, sticky bar hiding over the ministry bar and footer, header fit at 320/360/390, consistent labels) and tests/plan-visit.test.mjs (unit checks), added to npm test. tests/visual.spec.js suppresses the card through localStorage so the baselines cannot pick it up.
 - Home visual baselines (home-desktop.png, home-mobile.png) updated for the intended changes: the renamed header button with its white ring, the renamed hero and lower buttons, the renamed footer link, and the mobile sticky bar.
+## 2026-12-22 - Statement of Faith completed from the live church site (branch `content/statement-of-faith`)
+
+- About page (`about.html`), Statement of Faith: added the 8 doctrines from the "Our Beliefs" page of the current live church site (https://www.tbcwichita.com/about/our-beliefs--7, linked from /about) that were missing: Satan; Creation; Fall of Mankind; Atonement for Sin; Of Justification; Resurrection of Jesus; Tithes, Offerings Spiritual Gifts; Marriage and Family. The accordion now has 15 doctrines, in the old site's order.
+- Each added doctrine uses the existing accordion markup (`<details><summary>…</summary>` inside `.doctrine`), the old site's heading and wording verbatim (its lead line and body paragraphs as separate `<p>` elements), and the old site's scripture references as written, joined with " · " in a `<p class="verses">` line.
+- The 7 existing doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) are unchanged.
+- The about page beliefs are static HTML; they are not editor-driven (about.html has no `data-cms` keys and does not load `site-content.js`).
+
 ## 2026-12-22 - fix/hero-loop-end
 
 - `index.html`: the homepage hero video now loops back to `START_OFFSET` (3.6s) at `LOOP_END = 20.5s`, before the white outro card (last content frame 21.000s, first pure-white frame 21.033s), so the white card never shows. Checked per presented frame with `requestVideoFrameCallback` where supported, with `timeupdate` as the fallback; `ended` also seeks back to 3.6s and replays. If the video is shorter than expected, the loop point is capped at `duration - 0.05s`.
