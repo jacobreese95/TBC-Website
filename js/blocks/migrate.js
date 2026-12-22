@@ -54,16 +54,16 @@
   }
 
   // Output shape (page doc accepted by the TBC-APP content rules):
-  //   { schemaVersion: 1, site: "site", page: "home", version?, fields: {},
-  //     images: { "site.home.featurePhoto": { url, alt, crop? } },
-  //     lists:  { "site.home.features": { blocks: [card...] }, "site.home.steps": { blocks: [card...] } },
-  //     layout: { "site.home.features": {...}, "site.home.steps": {...} } }
-  // options.site defaults to "site" (the main website). options.version sets version.
+  //   { schemaVersion: 1, site: "main", page: "home", version?, fields: {},
+  //     images: { "main.home.featurePhoto": { url, alt, crop? } },
+  //     lists:  { "main.home.features": { blocks: [card...] }, "main.home.steps": { blocks: [card...] } },
+  //     layout: { "main.home.features": {...}, "main.home.steps": {...} } }
+  // options.site defaults to "main" (the main website). options.version sets version.
   function migrateLegacyHome(legacy, options) {
     legacy = (legacy && typeof legacy === "object") ? legacy : {};
     options = options || {};
     var staticCards = options.staticCards || {};
-    var site = options.site || "site";
+    var site = options.site || "main";
     var lists = {}, layout = {};
     [["features", "feature"], ["steps", "step"]].forEach(function (pair) {
       var group = pair[0], prefix = pair[1], slot = site + ".home." + group;
@@ -88,6 +88,7 @@
     if (legacy.featureCrop && typeof legacy.featureCrop === "object") {
       photo.crop = { x: legacy.featureCrop.x, y: legacy.featureCrop.y, w: legacy.featureCrop.w, h: legacy.featureCrop.h };
     }
+    if (options.fallbackPhoto !== null) photo.fallbackImage = options.fallbackPhoto || "people-of-tbc.jpg";
     var docOut = {
       schemaVersion: SCHEMA_VERSION,
       site: site,
@@ -100,11 +101,10 @@
     docOut.images[site + ".home.featurePhoto"] = photo;
     if (typeof options.version === "number") docOut.version = options.version;
     if (legacy.updatedAt) docOut.updatedAt = str(legacy.updatedAt);
-    if (legacy.updatedBy) docOut.updatedBy = str(legacy.updatedBy);
     return docOut;
   }
 
-  // Document id used by the shared storage paths: "{site}_{page}", e.g. "site_home".
+  // Document id used by the shared storage paths: "{site}_{page}", e.g. "main_home".
   function contentId(site, page) { return String(site) + "_" + String(page); }
 
   // Turn a v1 page document back into the legacy flat homepage shape that the
@@ -113,7 +113,7 @@
   function legacyFromV1(docIn) {
     var out = {};
     if (!docIn) return out;
-    var site = docIn.site || "site";
+    var site = docIn.site || "main";
     var lists = docIn.lists || {};
     [["features", site + ".home.features"], ["steps", site + ".home.steps"]].forEach(function (pair) {
       var list = lists[pair[1]];

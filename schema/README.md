@@ -25,14 +25,16 @@ not written by Phase 1. The /api/content/{id} Worker route is not built yet.
    field is plain text. Renderers must show it literally (on the web:
    `textContent`, never `innerHTML`). Formatting is expressed only through
    `marks` on `text` blocks.
-2. **URLs are restricted.** Allowed: `http:`, `https:`, `mailto:`, `tel:`, and
-   relative URLs (`visit.html`, `./x`, `../x`, `/x`, `#anchor`, `?query`).
-   Everything else is dropped, including `javascript:`, `vbscript:`,
-   `data:text/html`, and protocol-relative `//host/...`. Image sources (`src`
-   of `image`, `logo`, and `card.image`) may additionally be
-   `data:image/png|jpeg|webp|gif;base64,...`, because the current homepage
-   editor stores cropped photos that way.
-3. **Colours are palette names, never raw CSS.** See Background colours below.
+2. **URLs are restricted** (Security review F-SC1). Renderers parse absolute
+   URLs with `new URL()`.
+   - Links: `https:`, `mailto:`, `tel:`, or relative (`visit.html`, `./x`,
+     `../x`, `/x`, `#anchor`, `?query`). `http:`, `javascript:`, `data:`,
+     `vbscript:` and protocol-relative `//host/...` are dropped.
+   - Images: relative paths, or `https:` URLs on an allowed host: the site's
+     own origin, `firebasestorage.googleapis.com`, and any host added with
+     `TBCBlocks.configureImageHosts([...])` (for example the future R2 public
+     host). `data:` images are rejected.
+3. **Colours are palette tokens, never raw CSS.** Layout tokens match `^[a-z0-9_-]{1,40}$`. Any key placed in a CSS selector goes through `CSS.escape`. See Background colours below.
 4. **Unknown block types are skipped**, not rendered. A newer editor may add
    types; older renderers must ignore them safely.
 5. **Block ids are stable and unique within a page.** Keep an id when the block
@@ -49,37 +51,36 @@ A page is one document:
 ```json
 {
   "schemaVersion": 1,
-  "site": "site",
+  "site": "main",
   "page": "home",
   "version": 1,
   "fields": {},
   "images": {
-    "site.home.featurePhoto": { "url": "people-of-tbc.jpg", "alt": "People of Temple Baptist Church" }
+    "main.home.featurePhoto": { "url": "people-of-tbc.jpg", "alt": "People of Temple Baptist Church" }
   },
   "lists": {
-    "site.home.features": {
+    "main.home.features": {
       "blocks": [
-        { "id": "site.home.features-1", "type": "card", "order": 0, "hidden": false, "locked": false,
+        { "id": "main.home.features-1", "type": "card", "order": 0, "hidden": false, "locked": false,
           "props": { "title": "Bible Preaching", "text": "We preach and teach from the King James Bible..." } }
       ]
     }
   },
   "layout": {
-    "site.home.features": { "cols": 2, "align": "left", "spacing": "md", "bg": "none" }
+    "main.home.features": { "cols": 2, "align": "left", "spacing": "md", "bg": "none" }
   },
   "updatedAt": "<server timestamp>",
-  "updatedBy": "<firebase uid>"
 }
 ```
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `schemaVersion` | integer, always `1` | yes | Lets readers pick the right parser. A reader that sees a higher version should not try to edit the document. |
-| `site` | string: lowercase letters, digits, `-` | yes | Site id: `site` (main website), `app` (church app), `tba`, `genone`. The storage doc id is `{site}_{page}`. |
-| `page` | string: lowercase letters, digits, `-`, `_` | yes | Page id, e.g. `home`, `visit`. |
+| `site` | `main`, `app`, `academy`, `gen1` | yes | Site id: `main` (main website), `app` (church app), `academy` (Temple Baptist Academy), `gen1` (Generation One). The storage doc id is `{site}_{page}`, e.g. `main_home`. |
+| `page` | string matching `^[a-z0-9][a-z0-9_-]{0,63}$` | yes | Page id, e.g. `home`, `visit`. |
 | `version` | integer >= 1 | no in the schema, required by the rules | Published version. A create must have version 1; every later write increments it by exactly 1. |
 | `updatedAt` | timestamp | no in the schema, required by the rules | Server time of the write (`serverTimestamp()`). |
-| `updatedBy` | string | no in the schema, required by the rules | Uid of the admin who wrote it. |
+| `updatedBy` | string | no | Drafts and history only. **Never stored in published `content/*`**, which is public. Published docs carry no admin uids, names or emails. |
 | `fields` | object: slot key to plain-text string | no | Single text slots, e.g. `{"app.home.title": "Temple Baptist Church"}`. |
 | `images` | object: slot key to image slot | no | Image slots (see below). |
 | `lists` | object: slot key to `{"blocks": [Block, ...]}` | no | Ordered block lists (see below). |
@@ -98,9 +99,9 @@ Convention: `<site>.<page>.<slot>`, so the app and the main site never collide.
 
 | Slot key | Where it is on the main site homepage | Stored in |
 |---|---|---|
-| `site.home.features` | The four numbered cards beside the feature photo ("Bible Preaching", "Family Ministries", "Christian School", "Outreach"). | `lists` (+ `layout`) |
-| `site.home.steps` | The four numbered "first Sunday" cards ("Pull in and park", ...). | `lists` (+ `layout`) |
-| `site.home.featurePhoto` | The feature photo `#cms-feature-photo` (legacy `featurePhoto` / `featureCrop`). | `images` |
+| `main.home.features` | The four numbered cards beside the feature photo ("Bible Preaching", "Family Ministries", "Christian School", "Outreach"). | `lists` (+ `layout`) |
+| `main.home.steps` | The four numbered "first Sunday" cards ("Pull in and park", ...). | `lists` (+ `layout`) |
+| `main.home.featurePhoto` | The feature photo `#cms-feature-photo` (legacy `featurePhoto` / `featureCrop`). | `images` |
 
 ### Image slot (`images[slotKey]`)
 
@@ -118,7 +119,7 @@ Convention: `<site>.<page>.<slot>`, so the app and the main site never collide.
 ### Block list (`lists[slotKey]`)
 
 ```json
-{ "blocks": [ { "id": "site.home.features-1", "type": "card", "order": 0, "props": { "title": "...", "text": "..." }, "hidden": false, "locked": false } ] }
+{ "blocks": [ { "id": "main.home.features-1", "type": "card", "order": 0, "props": { "title": "...", "text": "..." }, "hidden": false, "locked": false } ] }
 ```
 
 `blocks` is required. Blocks are shown in `order` order (see Block).
@@ -138,7 +139,7 @@ inside slots, not the page structure.
 ## Block
 
 ```json
-{ "id": "site.home.features-1", "type": "card", "props": {}, "style": { "align": "center", "bg": "teal", "hideMobile": false } }
+{ "id": "main.home.features-1", "type": "card", "props": {}, "style": { "align": "center", "bg": "teal", "hideMobile": false } }
 ```
 
 | Field | Type | Required | Meaning |
@@ -238,17 +239,18 @@ The homepage editor currently stores a flat document in Firestore
 
 `TBCBlocks.migrateLegacyHome(legacy, options)` returns a v1 document:
 
-- `lists["site.home.features"]`: one `card` block per card, ids
-  `site.home.features-1`, `-2`, and so on. If `features` is a non-empty array it is used (same rule as the old
+- `lists["main.home.features"]`: one `card` block per card, ids
+  `main.home.features-1`, `-2`, and so on. If `features` is a non-empty array it is used (same rule as the old
   renderer). Otherwise the numbered `featureNTitle` / `featureNText` keys are
   used, falling back to the static card text from `index.html`
   (`options.staticCards.features`). As in the old code, a flat key only
   replaces the static text when it is truthy.
-- `lists["site.home.steps"]`: same with `steps` / `stepNTitle` / `stepNText`.
-- `images["site.home.featurePhoto"]`: `{ url, alt, crop? }` with `url` from
+- `lists["main.home.steps"]`: same with `steps` / `stepNTitle` / `stepNText`.
+- `images["main.home.featurePhoto"]`: `{ url, alt, crop? }` with `url` from
   `featurePhoto` (or `options.staticPhoto`) and `crop` from `featureCrop` when
   present.
-- `fields` is empty and `site` is `site` (override with `options.site`).
+- `fields` is empty and `site` is `main` (override with `options.site`). The feature photo slot gets `fallbackImage: "people-of-tbc.jpg"`.
+- `updatedBy` is never copied into the v1 document.
 - `TBCBlocks.legacyFromV1(doc)` converts back to the flat shape.
 - Card titles and texts are copied as plain strings. If a legacy value
   contained HTML markup, it becomes literal text (the old renderer injected it
@@ -283,7 +285,7 @@ DocumentFragment), `replaceChildren(container, fragment)`, `safeUrl(url)`,
 
 ## Storage paths (shared with the church app)
 
-Firestore document id: `{site}_{page}`, for example `site_home` (main website
+Firestore document id: `{site}_{page}`, for example `main_home` (main website
 home page) or `app_home` (church app home page).
 
 | Path | Contents | Access |
@@ -316,7 +318,7 @@ the renderer.
 Transition: the main homepage still reads Firestore `website/home` (after the
 defaults above) and still saves the legacy flat shape to `website/home`.
 `website/home` stays as it is until a later phase migrates it to
-`content/site_home`.
+`content/main_home`.
 
 ## Editing permissions on the main site (Phase 1)
 
@@ -336,3 +338,61 @@ Plain-text slots can be marked `data-cms="<key>"` (main site today) or
 element has both with different values, `data-edit-key` wins. Helpers:
 `TBCBlocks.editKey(element)`, `TBCBlocks.findEditElements(root, key?)`,
 `TBCBlocks.setEditText(root, key, text)`.
+
+## Additions from the design and security reviews
+
+### Per-site palettes
+
+| Site | Tokens |
+|---|---|
+| `main`, `app` | `slate` #7a8fac, `teal` #4cb8b9, `blue` #7bafdd, `lilac` #ac8ce6, `lime` #b0dc77, `plum` #8845a5, `charcoal` #404040, `silver` #dcdcdc |
+| `academy` | `academyTeal` #004c54 |
+| `gen1` | `gen1Navy` #0D1B40, `gen1Cyan` #1EC4E8 |
+
+Plus `none`. A `bg` value must be one of these tokens (and a layout token
+matching `^[a-z0-9_-]{1,40}$`).
+
+### Spacing
+
+`none` = 0, `sm` = 16px, `md` = 32px, `lg` = 64px.
+
+### Heading levels and the type scale
+
+| `level` | Type scale (main site CSS) | Use |
+|---|---|---|
+| 1 | clamp(3.4rem, 9vw, 7rem); mobile clamp(2.2rem, 9vw, 3.4rem) | Home hero headline |
+| 2 | clamp(2rem, 4vw, 3rem) | Section title |
+| 3 | 1.7rem | Card title |
+| 4 | 1.25rem | Sub-heading |
+| 5 | 1rem | Small heading |
+| 6 | 0.78rem, uppercase | Eyebrow / label |
+
+The web renderer adds class `tb-heading-<level>`.
+
+### Buttons, logos, template parts, fallback image
+
+- `button.props.variant`: `primary`, `secondary`, `ghost`, `text`.
+- `logo.props.size`: rendered height in CSS px (8-640). `logo.props.treatment`:
+  `white` (white silhouette) or `original`. The TBA seal (src containing
+  `tba-seal`) is always rendered as `original`, whatever the document says.
+- `templatePart`: marks a locked template part. `props.part` is `ministryBar`
+  or `footer`, and `locked` must be `true`. The page template draws these parts;
+  the block renderer draws nothing for them, and editors cannot delete or move
+  them.
+- `fallbackImage` on `image` blocks and image slots: used if the main image
+  fails to load. The crop is not applied to the fallback. On the homepage,
+  `#cms-feature-photo` falls back to the local `people-of-tbc.jpg` on `img`
+  error, and its crop is cleared. This handles the saved Firebase Storage
+  `featurePhoto` URL in `website/home`, which currently returns HTTP 402
+  ("The billing account for the owning project is disabled in state closed").
+
+## Publishing plan (later phases, not built in P1)
+
+- Publishing writes the published doc (`version` + 1) and the history snapshot,
+  and **deletes `contentDrafts/{id}` in the same batch**.
+- Later phases should route publishes through a Worker that verifies the
+  Firebase ID token and admin status, caps the document at 64 KB, and
+  deep-validates it against this schema (types, lengths, URL policy, layout
+  tokens, allowed block types) before writing.
+- Caps recommended by the Security review: `fields` <= 100, `images` <= 30,
+  `lists` <= 20, `layout` <= 30 keys.
