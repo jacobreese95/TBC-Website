@@ -147,10 +147,14 @@ section { padding: 3.25rem 0; width: 100%; }
 }
 
 /* Common device heights so the hero stays tall and crops the sides */
-@media (max-width: 767px) { /* phones: match 16:9 so the full width stays in frame */
-  .hero-full { height: auto; aspect-ratio: 2.4 / 1; min-height: 0; }
+@media (max-width: 767px) { /* phones: 16:9 video, copy and buttons in a band under it */
+  .hero-full { height: auto; aspect-ratio: auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+  .hero-full video, .hero-full .hero-poster { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; }
+  .hero-shade { display: none; }
+  .hero-copy { background: var(--charcoal); padding: 1.5rem 1rem 1.8rem; }
+  .sound-btn { top: calc(56.25vw - 46px); bottom: auto; }
   .hero-full video { object-fit: cover; object-position: center center; }
-  .hero-copy { padding: 0 1rem 1.4rem; }
+  .hero-copy { padding: 1.5rem 1rem 1.8rem; }
   .hero-copy h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); margin-bottom: .7rem; }
   .hero-actions .btn { padding: .7rem 1rem; font-size: .88rem; }
 }
@@ -331,6 +335,20 @@ body.editing.tbc-panel-open{padding-right:340px}
 body.editing.tbc-panel-open .edit-bar{right:356px}
 @media (max-width:900px){body.editing.tbc-panel-open{padding-right:0}body.editing.tbc-panel-open .edit-bar{right:1rem}}
 
+
+
+/* Hero poster: shown when the video is not used (prefers-reduced-motion) */
+.hero-full .hero-poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; }
+.hero-full video.hero-video-off { display: none; }
+.hero-full video.hero-video-off + .hero-poster { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-full video { display: none; }
+  .hero-full .hero-poster { display: block; }
+  .hero-full .sound-btn { display: none; }
+}
+@media (max-width: 767px) { /* keep the poster in the video's place on phones */
+  .hero-full .hero-poster { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; }
+}
 
 /* Type scale and spacing rhythm (polish/type-spacing-meta).
    Values match the sizes already used, so the look stays the same; rules below now read from these tokens. */
