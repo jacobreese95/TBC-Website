@@ -12,7 +12,7 @@
     '.ministry-bar .ministry-logo{display:flex;align-items:center;justify-content:center;width:240px;height:80px;background:#7a8fac}' +
     '.ministry-bar .ministry-logo img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;background:transparent;border-radius:0;filter:brightness(0) invert(1)}' +
     '.ministry-bar .ministry-logo-genone img{width:94%;height:94%}' +
-    '.ministry-bar .ministry-logo-academy img{width:90%;height:90%}' +
+    '.ministry-bar .ministry-logo-academy img{width:100%;height:100%}' +
     '@media (max-width:760px){.ministry-bar{gap:1.5rem;padding:1.5rem 1rem 1.8rem}.ministry-bar .ministry-logo{width:180px;height:60px}}';
   document.head.appendChild(style);
   var bar = document.createElement('nav');

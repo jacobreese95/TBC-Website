@@ -16,6 +16,12 @@
 - Contact page: the Address, Phone and Email card headings changed from h3 to h2 (styled the same) to fix heading order.
 
 - Follow-up after Design review: the `.nav a.btn` rule uses font-weight 600 (a loaded Outfit weight) instead of 650. The ministry bar Academy link in `js/ministry-bar.js` now goes to https://tbc-academy.jacobreese95.workers.dev (HTTP 200) instead of htmlpreview.github.io, the same change as `fix/academy-link`, so either branch can merge first.
+## Unreleased - Academy link and ministry bar (`fix/academy-link`)
+- `js/ministry-bar.js`: the Academy link now goes to https://tbc-academy.jacobreese95.workers.dev (checked: returns HTTP 200) instead of the htmlpreview.github.io preview.
+- `js/ministry-bar.js`: the three bar logo images now have `alt=""`. Each link already shows a visible label (Church, Generation One, Academy), so the images are decorative and screen readers no longer read the name twice.
+- `js/ministry-bar.js`: the TBA eagle in the bar is now 100% of the box height (80px desktop, 60px mobile, `object-fit: contain`) instead of 90%.
+- Label colour and bar style are unchanged, pending Jacob's choice of label contrast treatment.
+- New `docs/ministry-bar.md`: the canonical ministry bar markup and CSS for the other TBC sites to copy.
 ## 2026-12-22 - fix/save-timeout
 
 - Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
