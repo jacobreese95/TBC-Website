@@ -6,6 +6,7 @@
 - Each added doctrine uses the existing accordion markup (`<details><summary>…</summary>` inside `.doctrine`), the old site's heading and wording verbatim (its lead line and body paragraphs as separate `<p>` elements), and the old site's scripture references as written, joined with " · " in a `<p class="verses">` line.
 - The 7 existing doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) are unchanged.
 - The about page beliefs are static HTML; they are not editor-driven (about.html has no `data-cms` keys and does not load `site-content.js`).
+
 ## 2026-12-22 - fix/hero-loop-end
 
 - `index.html`: the homepage hero video now loops back to `START_OFFSET` (3.6s) at `LOOP_END = 20.5s`, before the white outro card (last content frame 21.000s, first pure-white frame 21.033s), so the white card never shows. Checked per presented frame with `requestVideoFrameCallback` where supported, with `timeupdate` as the fallback; `ended` also seeks back to 3.6s and replays. If the video is shorter than expected, the loop point is capped at `duration - 0.05s`.
