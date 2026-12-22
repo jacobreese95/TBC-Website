@@ -190,18 +190,50 @@
     video.addEventListener('playing', seekPastIntro);
     video.addEventListener('canplay', tryPlay);
     video.addEventListener('loadeddata', tryPlay);
+    // Loop before the white outro card. Frame sampling of welcome.mp4: the last content
+    // frame is at 21.000s and the first pure-white frame (a keyframe) is at 21.033s.
+    // LOOP_END = 20.5 leaves ~0.53s for a late timeupdate (~250ms cadence) on browsers
+    // without requestVideoFrameCallback.
+    var LOOP_END = 20.5;
+    function loopEnd(){
+      var end = LOOP_END;
+      if (video.duration && isFinite(video.duration) && video.duration - 0.05 < end) end = video.duration - 0.05;
+      return end;
+    }
+    function wrapLoop(){
+      if (video.classList.contains('hero-video-off')) return;
+      var end = loopEnd();
+      if (end > START_OFFSET + 0.5 && video.currentTime >= end) {
+        try { video.currentTime = START_OFFSET; } catch (e) {}
+      }
+    }
     video.addEventListener('timeupdate', function () {
       if (video.classList.contains('hero-video-off')) return;
       if (video.currentTime < START_OFFSET) {
         seekPastIntro();
       } else {
         maybeReveal();
-        if (video.duration && video.duration > START_OFFSET + 1 && video.currentTime >= video.duration - 0.15) {
-          try { video.currentTime = START_OFFSET; } catch (e) {}
-        }
+        wrapLoop();
       }
     });
-    video.addEventListener('ended', function () { seekPastIntro(); tryPlay(); });
+    if (video.requestVideoFrameCallback) {
+      (function watchFrames(){
+        video.requestVideoFrameCallback(function (now, meta) {
+          if (meta && typeof meta.mediaTime === 'number' && !video.classList.contains('hero-video-off')) {
+            var end = loopEnd();
+            if (end > START_OFFSET + 0.5 && meta.mediaTime >= end && video.currentTime >= START_OFFSET) {
+              try { video.currentTime = START_OFFSET; } catch (e) {}
+            }
+          }
+          watchFrames();
+        });
+      })();
+    }
+    video.addEventListener('ended', function () {
+      if (video.classList.contains('hero-video-off')) return;
+      try { video.currentTime = START_OFFSET; } catch (e) {}
+      tryPlay();
+    });
     setTimeout(function () {
       if (!revealed && !video.classList.contains('hero-video-off') && video.readyState >= 2) {
         seekPastIntro();
