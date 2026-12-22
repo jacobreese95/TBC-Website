@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/mobile-header
+
+- `css/styles.css`: added a `@media (max-width: 380px)` header rule that adds 12px horizontal padding on `.header-inner`, reduces `.brand-logo` to 36px tall (`max-width: min(132px, 38vw)`), and tightens `.header-actions` gap and button horizontal padding while keeping `min-height: 44px` on both "Plan a Visit" and "Menu". Prevents the Temple logo from clipping at the left edge and crowding the header buttons at 320–380px without affecting 390px or desktop baselines.
+
 ## 2026-12-22 - fix/bar-860
 
 - Ministry bar: logo boxes switch to 180x60 at 860px and below (was 760px), keeping the 2.5rem gap down to 761px, so the three logos stay on one row between 761 and 860px (Design measured a wrap at 761-831px). At 760px and below nothing changes. `docs/ministry-bar.md` updated to match the live code (labels 1.2rem bold).

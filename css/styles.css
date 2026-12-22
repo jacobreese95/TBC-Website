@@ -350,3 +350,12 @@ main:focus { outline: none; }
 .card .card-title { margin: 0 0 0.45rem; color: var(--charcoal); font-size: 1.17em; }
 .tiny-login { opacity: 1; color: var(--link-on-dark); }
 main p a:not(.btn):not(.text-link), main li a:not(.btn), .content-block a:not(.btn), .card a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Narrow mobile header (fix/mobile-header): keep logo unclipped with visible spacing at <=380px */
+@media (max-width: 380px) {
+  .header-inner { padding-left: 12px; padding-right: 12px; gap: 0.5rem; }
+  .brand-logo, body[data-page="home"] .site-header.overlay .brand-logo { max-width: min(132px, 38vw); height: 36px; }
+  .header-actions { gap: 0.4rem; }
+  .header-actions .header-visit { padding: 0.5rem 0.75rem; font-size: 0.85rem; min-height: 44px; }
+  .menu-toggle { padding: 0.45rem 0.55rem; font-size: 0.85rem; min-width: 44px; min-height: 44px; }
+}
