@@ -6,7 +6,7 @@ Status, Dec 22, 2026: this describes the bar on `fix/academy-link`. The label co
 
 ## Rules
 - Background: `#7a8fac` on the bar and on each logo box.
-- Logo boxes: 240x80 px on desktop, 180x60 px at 760px wide and below.
+- Logo boxes: 240x80 px on desktop, 180x60 px at 860px wide and below (the bar wrapped between 761 and 831px with 760); the gap stays 2.5rem down to 761px and is 1.5rem at 760px and below.
 - Logos: `object-fit: contain`, no background, hosted locally (no hotlinks).
 - Label under each logo: white, bold, uppercase, letter-spacing .04em.
 - Logos are white silhouettes (`filter: brightness(0) invert(1)`).
@@ -34,13 +34,14 @@ The script adds this `<nav>` at the end of `<body>`:
 ## CSS
 ```css
 .ministry-bar{display:flex;justify-content:center;align-items:flex-start;gap:2.5rem;flex-wrap:wrap;background:#7a8fac;padding:2rem 1rem 2.4rem}
-.ministry-bar a{display:flex;flex-direction:column;align-items:center;gap:.75rem;color:#fff;text-decoration:none;font-weight:700;font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase}
+.ministry-bar a{display:flex;flex-direction:column;align-items:center;gap:.75rem;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;line-height:1.2;letter-spacing:.04em;text-transform:uppercase}
 .ministry-bar a:hover,.ministry-bar a:focus-visible{color:#fff}
 .ministry-bar .ministry-logo{display:flex;align-items:center;justify-content:center;width:240px;height:80px;background:#7a8fac}
 .ministry-bar .ministry-logo img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;background:transparent;border-radius:0;filter:brightness(0) invert(1)}
 .ministry-bar .ministry-logo-genone img{width:94%;height:94%}
 .ministry-bar .ministry-logo-academy img{width:100%;height:100%}
-@media (max-width:760px){.ministry-bar{gap:1.5rem;padding:1.5rem 1rem 1.8rem}.ministry-bar .ministry-logo{width:180px;height:60px}.ministry-bar a{font-size:1rem}}
+@media (max-width:860px){.ministry-bar{gap:2.5rem}.ministry-bar .ministry-logo{width:180px;height:60px}}
+@media (max-width:760px){.ministry-bar{gap:1.5rem;padding:1.5rem 1rem 1.8rem}}
 ```
 
 The simplest way to reuse it is to copy `js/ministry-bar.js` and the files in `img/logo/`, then adjust the Church link.
