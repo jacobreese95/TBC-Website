@@ -243,7 +243,6 @@ body.editing .editable-block:hover{outline:2px solid #7bafdd;outline-offset:3px}
 #blockEditor textarea{width:100%;min-height:110px;border:0;background:#f3f3f3;border-radius:12px;padding:.75rem;font:500 1rem Outfit,sans-serif}
 #blockDelete{background:#f3d6d6;color:#8a2b2b}
 
-<<<<<<< HEAD
 /* Block schema v1 rendered block styles (non-default slots & added blocks) */
 .tb-slot-full{grid-column:1 / -1}
 .tb-slot-item{min-width:0}
@@ -329,7 +328,7 @@ body.editing .edit-bar{z-index:86}
 body.editing.tbc-panel-open{padding-right:340px}
 body.editing.tbc-panel-open .edit-bar{right:356px}
 @media (max-width:900px){body.editing.tbc-panel-open{padding-right:0}body.editing.tbc-panel-open .edit-bar{right:1rem}}
-=======
+
 /* Accessibility: contrast, focus, skip link (a11y/contrast-focus) */
 .nav a.btn, .nav a.btn-primary { padding: 0.7rem 1.15rem; font-weight: 600; font-size: 0.92rem; background: var(--blue-strong); color: #fff; border-radius: 999px; }
 .nav a.btn:hover, .nav a.btn-primary:hover { color: #fff; background: #45627c; }
@@ -342,4 +341,3 @@ main:focus { outline: none; }
 .card .card-title { margin: 0 0 0.45rem; color: var(--charcoal); font-size: 1.17em; }
 .tiny-login { opacity: 1; color: var(--link-on-dark); }
 main p a:not(.btn):not(.text-link), main li a:not(.btn), .content-block a:not(.btn), .card a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
->>>>>>> origin/main

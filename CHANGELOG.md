@@ -1,6 +1,5 @@
 # Changelog
 
-<<<<<<< HEAD
 ## 2026-12-22 - Visual editor Phase P2 (branch `feature/editor-p2`)
 
 ### Added
@@ -14,7 +13,6 @@
 - `js/site-content.js`: preserves full v1 documents in `apply()`, wires the admin-only P2 editor UI inside `enableEditing()`, keeps the 15s save timeout from `fix/save-timeout`, and saves normalized v1 documents to `website/home` without `updatedBy`.
 - `index.html` and `css/styles.css`: load `editor-state.js` and `editor-ui.js` before `site-content.js`; add styles for v1 block types and the admin-only editor panel/toolbar without altering public page styles.
 
-=======
 ## Unreleased - Accessibility: contrast, focus, skip link (`a11y/contrast-focus`)
 - Contrast (WCAG AA). axe-core found 20 rule violations and 242 failing elements across the 7 pages at 1280px and 390px before; after this branch it finds 0.
   - Muted text: `--muted` changed from #7a8fac to #516077. #55657d was suggested, but it is only 4.32:1 on the #dcdcdc page background, so a slightly darker slate of the same hue is used (4.66:1 on #dcdcdc, 6.4:1 on white). #7a8fac is kept for the ministry bar background and decorative borders.
@@ -37,7 +35,6 @@
 - `js/ministry-bar.js`: the TBA eagle in the bar is now 100% of the box height (80px desktop, 60px mobile, `object-fit: contain`) instead of 90%.
 - Label colour and bar style are unchanged, pending Jacob's choice of label contrast treatment.
 - New `docs/ministry-bar.md`: the canonical ministry bar markup and CSS for the other TBC sites to copy.
->>>>>>> origin/main
 ## 2026-12-22 - fix/save-timeout
 
 - Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
