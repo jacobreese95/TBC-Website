@@ -26,6 +26,13 @@
 - `js/blocks/render.js`: `renderFeatureCards()` now supports mixed schema-allowed block types inside homepage slots, `includeHidden` for editor mode, and `applySlotLayout()` for validated `cols`/`align`/`spacing`/`bg` tokens while keeping default public slots identical to the visual baselines.
 - `js/site-content.js`: preserves full v1 documents in `apply()`, wires the admin-only P2 editor UI inside `enableEditing()`, keeps the 15s save timeout from `fix/save-timeout`, and saves normalized v1 documents to `website/home` without `updatedBy`.
 - `index.html` and `css/styles.css`: load `editor-state.js` and `editor-ui.js` before `site-content.js`; add styles for v1 block types and the admin-only editor panel/toolbar without altering public page styles.
+## Unreleased - Navigation and Plan a Visit (`ux/nav-plan-visit`)
+- Header "Plan a Visit" button on every page, linking to visit.html. It sits in a new `.header-actions` group next to the Menu button, outside the collapsible nav, so it stays visible on phones even when the menu is closed. Before, the header button was inside the nav (hidden behind Menu on phones) and said "Plan Your Visit" on index, visit and about, or "Church App" on sermons, give, contact and privacy.
+- The "Church App" header link on sermons, give, contact and privacy is kept as a normal nav link (`.nav-app`), so no existing nav link is lost. All other nav links are unchanged.
+- Mobile menu (760px and below): opens as a full-width panel with one row per link, each row at least 48px tall with dividers, on a solid background (near-black on the home page, white elsewhere). The Menu button and the Plan a Visit button are at least 44x44. On a 390px phone the header logo is capped at 170px wide so the logo, Plan a Visit and Menu fit on one line.
+- Menu button now has `aria-controls="mainNav"` and updates `aria-expanded`; the nav has `aria-label="Main"`.
+- Hero buttons: primary "Plan a Visit" (visit.html), then secondary "Watch Sermons" (sermons.html) and "Service Times" (#service-times). The old secondary button was "I'm New" (about.html). The service times band on the homepage now has `id="service-times"`. The lower "Plan Your Visit" button is renamed "Plan a Visit".
+- Note: the header button keeps the existing colours on this branch. Its contrast fix (`.nav a.btn`) is on `a11y/contrast-focus`.
 
 ## Unreleased - Accessibility: contrast, focus, skip link (`a11y/contrast-focus`)
 - Contrast (WCAG AA). axe-core found 20 rule violations and 242 failing elements across the 7 pages at 1280px and 390px before; after this branch it finds 0.
