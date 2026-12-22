@@ -8,29 +8,106 @@
     appId: "1:813699285807:web:50216bcc58355a49ca97da"
   };
   var data = {};
+  // Build an element without innerHTML: h("div", { class: "x", id: "y" }, [child, "text"]).
+  function h(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    (children || []).forEach(function (c) {
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+  // Text of the cards as written in index.html, captured before any saved data
+  // is applied. Used as defaults when migrating the flat keys to block schema v1.
+  var staticCards = {};
+  var staticPhoto = "";
+  function snapshotStatic() {
+    ["features", "steps"].forEach(function (group) {
+      var grid = document.querySelector('[data-block-group="' + group + '"]');
+      if (!grid) return;
+      staticCards[group] = Array.prototype.map.call(grid.querySelectorAll(".feature-card"), function (card) {
+        return { title: (card.querySelector("h3") || {}).textContent || "", text: (card.querySelector("p") || {}).textContent || "" };
+      });
+    });
+    var img = document.getElementById("cms-feature-photo");
+    if (img) staticPhoto = img.getAttribute("src") || "";
+  }
+  var B = window.TBCBlocks || null;
+  // Text slots are marked with data-cms (main site) or data-edit-key (app
+  // convention). Both map to the same key.
+  function editKey(el) {
+    if (B && B.editKey) return B.editKey(el);
+    var k = el.getAttribute("data-edit-key");
+    if (k == null || k === "") k = el.getAttribute("data-cms");
+    return k == null || k === "" ? null : k;
+  }
+  function editElements() {
+    return Array.prototype.slice.call(document.querySelectorAll("[data-cms], [data-edit-key]"));
+  }
+  function safeImage(src) {
+    if (B && B.safeImageSrc) return B.safeImageSrc(src);
+    // js/blocks/ failed to load: accept only relative paths (no scheme, not //host).
+    if (typeof src !== "string") return null;
+    var u = src.trim();
+    if (!u || u.slice(0, 2) === "//" || /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(u)) return null;
+    return u;
+  }
+  // Accepts the legacy flat homepage shape, or a v1 document (schemaVersion 1),
+  // which is converted back to the flat shape first.
   function apply(next) {
     if (!next) return;
+    if (B && B.isV1Document && B.isV1Document(next)) next = B.legacyFromV1(next);
     data = Object.assign({}, data, next);
     Object.keys(data).forEach(function (key) {
       if (key === "featurePhoto") {
         var img = document.getElementById("cms-feature-photo");
-        if (img && data[key]) img.src = data[key];
+        var safe = data[key] ? safeImage(data[key]) : null;
+        if (img && safe) {
+          if (img.getAttribute("src") !== safe) img.removeAttribute("data-fallback-applied");
+          img.src = safe;
+        }
         return;
       }
       if (key === "featureCrop") return;
-      var el = document.querySelector('[data-cms="' + key + '"]');
-      if (el && data[key]) el.textContent = data[key];
+      if (typeof data[key] !== "string" || !data[key]) return;
+      editElements().forEach(function (el) {
+        if (editKey(el) === key) el.textContent = data[key];
+      });
     });
     var img = document.getElementById("cms-feature-photo");
-    if (img && data.featureCrop && window.applyFeatureCrop) window.applyFeatureCrop(img, data.featureCrop);
+    if (img && data.featureCrop && window.applyFeatureCrop && img.getAttribute("data-fallback-applied") !== "true") window.applyFeatureCrop(img, data.featureCrop);
+    // Card groups are rendered through the block schema v1 renderer
+    // (js/blocks/), which builds nodes with createElement/textContent only.
+    var v1 = window.TBCBlocks ? window.TBCBlocks.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto }) : null;
+    window.tbcHomeBlocks = v1;
     ["features","steps"].forEach(function (group) {
-      if (!data[group] || !data[group].length) return;
       var grid = document.querySelector('[data-block-group="' + group + '"]');
       if (!grid) return;
-      grid.innerHTML = data[group].map(function (block, i) {
-        return '<article class="feature-card"><span>' + String(i + 1).padStart(2, "0") + '</span><h3>' + (block.title || "") + '</h3><p>' + (block.text || "") + '</p></article>';
-      }).join("");
-      if (group === "features") addSchoolSeal(grid);
+      if (data[group] && data[group].length) {
+        if (v1) {
+          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists["main.home." + group] || { blocks: [] }), { schoolSeal: group === "features" }));
+        } else {
+          renderGroupFallback(grid, data[group]);
+        }
+        if (group === "features") addSchoolSeal(grid);
+      }
+    });
+  }
+  // Only used if js/blocks/ failed to load. Still avoids innerHTML with data.
+  function renderGroupFallback(grid, list) {
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    list.forEach(function (block, i) {
+      block = block || {};
+      var card = document.createElement("article");
+      card.className = "feature-card";
+      var n = document.createElement("span");
+      n.textContent = String(i + 1).padStart(2, "0");
+      var h = document.createElement("h3");
+      h.textContent = block.title || "";
+      var p = document.createElement("p");
+      p.textContent = block.text || "";
+      card.appendChild(n); card.appendChild(h); card.appendChild(p);
+      grid.appendChild(card);
     });
   }
   // Keep the Temple Baptist Academy seal on the "Christian School" card when saved blocks replace the feature cards.
@@ -43,7 +120,7 @@
       var img = document.createElement("img");
       img.className = "school-seal";
       img.src = "img/logo/tba-seal-256.png";
-      img.alt = "Temple Baptist Academy seal";
+      img.alt = "Temple Baptist Academy";
       img.width = 128;
       img.height = 128;
       img.loading = "lazy";
@@ -51,10 +128,21 @@
       return;
     }
   }
+  // Same check as js/blocks/render.js applyCrop: Number() + isFinite, clamped to 0..1.
+  function cropPosition(crop) {
+    if (!crop || typeof crop !== "object") return null;
+    var v = [crop.x, crop.y, crop.w, crop.h].map(Number);
+    if (!v.every(isFinite)) return null;
+    v = v.map(function (n) { return Math.min(1, Math.max(0, n)); });
+    var cx = Math.min(1, v[0] + v[2] / 2), cy = Math.min(1, v[1] + v[3] / 2);
+    return (cx * 100) + "% " + (cy * 100) + "%";
+  }
   window.applyFeatureCrop = function (img, crop) {
-    if (!img || !crop) return;
+    if (!img) return;
+    var pos = cropPosition(crop);
+    if (!pos) return;
     img.style.objectFit = "cover";
-    img.style.objectPosition = ((crop.x + crop.w / 2) * 100) + "% " + ((crop.y + crop.h / 2) * 100) + "%";
+    img.style.objectPosition = pos;
   };
   function loadScripts(done) {
     var s = document.createElement("script");
@@ -87,9 +175,10 @@
     document.body.classList.add("editing");
     var bar = document.createElement("div");
     bar.className = "edit-bar";
-    bar.innerHTML = '<span>Editing</span><button type="button" id="cmsSave">Save</button><button type="button" id="cmsLogout">Log out</button><span id="cmsMsg"></span>';
+    [h("span", {}, ["Editing"]), h("button", { type: "button", id: "cmsSave" }, ["Save"]),
+     h("button", { type: "button", id: "cmsLogout" }, ["Log out"]), h("span", { id: "cmsMsg" })].forEach(function (n) { bar.appendChild(n); });
     document.body.appendChild(bar);
-    document.querySelectorAll("[data-cms]").forEach(function (el) {
+    editElements().forEach(function (el) {
       el.classList.add("editable");
       el.title = "Click to edit";
       el.addEventListener("click", function () {
@@ -99,23 +188,33 @@
       });
       el.addEventListener("blur", function () {
         el.removeAttribute("contenteditable");
-        data[el.getAttribute("data-cms")] = el.textContent.trim();
+        var k = editKey(el);
+        if (k) data[k] = el.textContent.trim();
       });
     });
     var addBtn = document.getElementById("addPhotoBtn");
     if (addBtn) addBtn.classList.add("show");
+    // Only hosted photos are saved: relative paths or https on an allowed host.
+    // data: URLs are never saved (visitors' browsers would have to download them
+    // inside the document, and the schema rejects them).
     function usePhoto(url, crop) {
-      data.featurePhoto = url;
+      var safe = safeImage(url);
+      if (!safe || /^\s*(data|blob):/i.test(safe)) return false;
+      data.featurePhoto = safe;
       data.featureCrop = crop || null;
       if (photo) {
-        photo.src = url;
+        photo.removeAttribute("data-fallback-applied");
+        photo.src = safe;
         applyCrop(photo, crop);
       }
+      return true;
     }
     function applyCrop(img, crop) {
-      if (!img || !crop) { if (img) img.style.objectPosition = "center center"; return; }
+      if (!img) return;
+      var pos = cropPosition(crop);
+      if (!pos) { img.style.objectPosition = "center center"; return; }
       img.style.objectFit = "cover";
-      img.style.objectPosition = ((crop.x + crop.w / 2) * 100) + "% " + ((crop.y + crop.h / 2) * 100) + "%";
+      img.style.objectPosition = pos;
     }
     function openCropper(src) {
       var picker = document.getElementById("photoPicker");
@@ -124,7 +223,13 @@
       if (old) old.remove();
       var modal = document.createElement("div");
       modal.id = "cropModal";
-      modal.innerHTML = '<div class="crop-card"><div class="picker-top"><h2>Crop photo</h2><button type="button" id="cropCancel">Cancel</button></div><p>Drag the box to move it. Drag a corner to resize.</p><div class="crop-stage" id="cropStage"><img id="cropImage" alt=""></div><div class="login-actions"><button type="button" id="cropApply">Use this crop</button></div><p id="cropError"></p></div>';
+      modal.appendChild(h("div", { class: "crop-card" }, [
+        h("div", { class: "picker-top" }, [h("h2", {}, ["Crop photo"]), h("button", { type: "button", id: "cropCancel" }, ["Cancel"])]),
+        h("p", {}, ["Drag the box to move it. Drag a corner to resize."]),
+        h("div", { class: "crop-stage", id: "cropStage" }, [h("img", { id: "cropImage", alt: "" })]),
+        h("div", { class: "login-actions" }, [h("button", { type: "button", id: "cropApply" }, ["Use this crop"])]),
+        h("p", { id: "cropError" })
+      ]));
       document.body.appendChild(modal);
       var stage = document.getElementById("cropStage");
       var image = document.getElementById("cropImage");
@@ -171,6 +276,10 @@
       box.addEventListener("pointerup", function () { drag = null; });
       document.getElementById("cropCancel").onclick = function () { modal.remove(); };
       document.getElementById("cropApply").onclick = function () {
+        // R-1: crop an already hosted photo by saving its original URL plus the
+        // normalized crop {x, y, w, h} (0-1). Never save a data: URL.
+        // TODO: once Jacob decides between Firebase Storage and Cloudflare R2,
+        // upload the cropped image there and save the hosted URL instead.
         var stageRect = stage.getBoundingClientRect();
         var imgRect = image.getBoundingClientRect();
         var boxRect = box.getBoundingClientRect();
@@ -180,54 +289,59 @@
         var sy = Math.max(0, (boxRect.top - imgRect.top) * scaleY);
         var sw = Math.min(image.naturalWidth - sx, boxRect.width * scaleX);
         var sh = Math.min(image.naturalHeight - sy, boxRect.height * scaleY);
-        var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(sw));
-        canvas.height = Math.max(1, Math.round(sh));
+        // Normalized to 0-1 of the original image, rounded to 4 decimals.
+        var norm = function (v) { v = isFinite(v) ? v : 0; return Math.round(Math.max(0, Math.min(1, v)) * 10000) / 10000; };
         var crop = {
-          x: sx / image.naturalWidth,
-          y: sy / image.naturalHeight,
-          w: sw / image.naturalWidth,
-          h: sh / image.naturalHeight
+          x: norm(sx / image.naturalWidth),
+          y: norm(sy / image.naturalHeight),
+          w: norm(sw / image.naturalWidth),
+          h: norm(sh / image.naturalHeight)
         };
-        try {
-          canvas.getContext("2d").drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-          usePhoto(canvas.toDataURL("image/jpeg", 0.85), null);
-        } catch (err) {
-          usePhoto(image.currentSrc || image.src, crop);
+        var ok = cropSourceUrl ? usePhoto(cropSourceUrl, crop) : false;
+        if (!ok) {
+          document.getElementById("cropError").textContent = "This photo cannot be saved because it is not hosted. Photo uploads are turned off until image hosting is set up.";
+          return;
         }
         modal.remove();
       };
     }
+    // The hosted URL of the photo being cropped (the cropper itself may show a blob: copy).
+    var cropSourceUrl = null;
     function prepareAndCrop(url) {
-      fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+      var safe = safeImage(url);
+      if (!safe) return;
+      cropSourceUrl = safe;
+      fetch(safe).then(function (r) { return r.blob(); }).then(function (blob) {
         openCropper(URL.createObjectURL(blob));
       }).catch(function () {
-        openCropper(url);
+        openCropper(safe);
       });
     }
+    // Uploading new local files is disabled until image hosting is decided.
+    // TODO: enable uploads to Firebase Storage or Cloudflare R2 once Jacob decides.
+    var UPLOADS_DISABLED_MSG = "Photo uploads are turned off until image hosting is set up.";
     function uploadNewPhoto() {
-      var input = document.createElement("input");
-      input.type = "file";
-      input.accept = "image/*";
-      input.onchange = function () {
-        var file = input.files[0];
-        if (!file) return;
-        openCropper(URL.createObjectURL(file));
-      };
-      input.click();
+      var note = document.getElementById("pickerUploadNote");
+      if (note) note.textContent = UPLOADS_DISABLED_MSG;
     }
     function pickPhoto() {
       var old = document.getElementById("photoPicker");
       if (old) old.remove();
       var modal = document.createElement("div");
       modal.id = "photoPicker";
-      modal.innerHTML = '<div class="photo-picker"><div class="picker-top"><h2>Choose a photo</h2><button type="button" id="pickerClose">Close</button></div><p>Photos from the church app. Pick one, or add a new photo.</p><button type="button" id="pickerUpload">Add a new photo</button><div id="pickerGrid" class="picker-grid">Loading app photos...</div></div>';
+      modal.appendChild(h("div", { class: "photo-picker" }, [
+        h("div", { class: "picker-top" }, [h("h2", {}, ["Choose a photo"]), h("button", { type: "button", id: "pickerClose" }, ["Close"])]),
+        h("p", {}, ["Photos from the church app. Pick one, or add a new photo."]),
+        h("button", { type: "button", id: "pickerUpload", "aria-disabled": "true" }, ["Add a new photo"]),
+        h("p", { id: "pickerUploadNote", role: "status" }, [UPLOADS_DISABLED_MSG]),
+        h("div", { id: "pickerGrid", class: "picker-grid" }, ["Loading app photos..."])
+      ]));
       document.body.appendChild(modal);
       document.getElementById("pickerClose").onclick = function () { modal.remove(); };
       document.getElementById("pickerUpload").onclick = uploadNewPhoto;
       var grid = document.getElementById("pickerGrid");
       firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
-        grid.innerHTML = "";
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
         if (snap.empty) { grid.textContent = "No photos in the app yet."; return; }
         snap.forEach(function (doc) {
           var d = doc.data() || {};
@@ -235,8 +349,18 @@
           var btn = document.createElement("button");
           btn.type = "button";
           var when = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleDateString() : "";
-          btn.innerHTML = '<img src="' + d.url + '" alt=""><small>' + (d.caption || "Photo") + (when ? " · " + when : "") + '</small>';
-          btn.onclick = function () { prepareAndCrop(d.url); };
+          // Built with DOM methods so photo URLs and captions are never parsed as HTML.
+          var src = safeImage(d.url);
+          if (!src) return;
+          var thumb = document.createElement("img");
+          thumb.setAttribute("src", src);
+          thumb.alt = "";
+          thumb.loading = "lazy";
+          var small = document.createElement("small");
+          small.textContent = String(d.caption || "Photo") + (when ? " · " + when : "");
+          btn.appendChild(thumb);
+          btn.appendChild(small);
+          btn.onclick = function () { prepareAndCrop(src); };
           grid.appendChild(btn);
         });
       }).catch(function (e) {
@@ -269,7 +393,15 @@
       if (old) old.remove();
       var modal = document.createElement("div");
       modal.id = "blockEditor";
-      modal.innerHTML = '<div class="login-card"><h2>Edit block</h2><label>Title</label><input id="blockTitle"><label>Words</label><textarea id="blockText"></textarea><div class="login-actions"><button type="button" id="blockSave">Done</button><button type="button" id="blockDelete">Remove block</button><button type="button" id="blockCancel">Cancel</button></div></div>';
+      modal.appendChild(h("div", { class: "login-card" }, [
+        h("h2", {}, ["Edit block"]), h("label", {}, ["Title"]), h("input", { id: "blockTitle" }),
+        h("label", {}, ["Words"]), h("textarea", { id: "blockText" }),
+        h("div", { class: "login-actions" }, [
+          h("button", { type: "button", id: "blockSave" }, ["Done"]),
+          h("button", { type: "button", id: "blockDelete" }, ["Remove block"]),
+          h("button", { type: "button", id: "blockCancel" }, ["Cancel"])
+        ])
+      ]));
       document.body.appendChild(modal);
       document.getElementById("blockTitle").value = titleEl ? titleEl.textContent.trim() : "";
       document.getElementById("blockText").value = textEl ? textEl.textContent.trim() : "";
@@ -301,7 +433,13 @@
       add.onclick = function () {
         var card = document.createElement("article");
         card.className = "feature-card editable-block";
-        card.innerHTML = "<span>00</span><h3>New block</h3><p>Click the block to edit these words.</p>";
+        var nSpan = document.createElement("span");
+        nSpan.textContent = "00";
+        var nH3 = document.createElement("h3");
+        nH3.textContent = "New block";
+        var nP = document.createElement("p");
+        nP.textContent = "Click the block to edit these words.";
+        card.appendChild(nSpan); card.appendChild(nH3); card.appendChild(nP);
         card.addEventListener("click", function (e) {
           if (e.target.closest("h3, p")) return;
           openBlockEditor(card);
@@ -314,13 +452,21 @@
     });
 
     document.getElementById("cmsSave").onclick = function () {
-      document.querySelectorAll("[data-cms]").forEach(function (el) {
-        data[el.getAttribute("data-cms")] = el.textContent.trim();
+      editElements().forEach(function (el) {
+        var k = editKey(el);
+        if (k) data[k] = el.textContent.trim();
       });
       data.features = readBlocks("features");
       data.steps = readBlocks("steps");
+      // Never save a data: or blob: photo, or a photo URL that fails the image check.
+      if (data.featurePhoto != null) {
+        var safePhoto = /^\s*(data|blob):/i.test(String(data.featurePhoto)) ? null : safeImage(data.featurePhoto);
+        if (safePhoto) data.featurePhoto = safePhoto;
+        else { delete data.featurePhoto; delete data.featureCrop; }
+      }
       var msg = document.getElementById("cmsMsg");
-      // The shared website/home doc is the only source; per-user websiteHome copies were removed (Firestore rules now deny them).
+      // Saves only the shared homepage. The personal copy users/{uid}.websiteHome
+      // is no longer written (it used to override the shared homepage for that user).
       var writes = [firebase.firestore().collection("website").doc("home").set(data)];
       var labels = ["shared homepage"];
       msg.textContent = "Saving...";
@@ -341,14 +487,59 @@
       firebase.auth().signOut().then(function () { location.reload(); });
     };
   }
-  fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
+  // Feature photo: if the saved photo URL fails to load (e.g. the Firebase
+  // Storage URL in website/home returns HTTP 402), show the local
+  // people-of-tbc.jpg instead, without the saved crop.
+  var FEATURE_PHOTO_FALLBACK = "people-of-tbc.jpg";
+  (function () {
+    var img = document.getElementById("cms-feature-photo");
+    if (!img) return;
+    if (B && B.attachImageFallback) B.attachImageFallback(img, FEATURE_PHOTO_FALLBACK);
+    else img.addEventListener("error", function () {
+      if (img.getAttribute("data-fallback-applied") === "true") return;
+      img.setAttribute("data-fallback-applied", "true");
+      img.style.objectFit = "";
+      img.style.objectPosition = "";
+      img.setAttribute("src", FEATURE_PHOTO_FALLBACK);
+    });
+  })();
+  snapshotStatic();
+  // Defaults: content.json for now. loadContent can also try GET /api/content/main_home
+  // (the cached Worker route) first, but that route is not built yet, so
+  // the homepage loads the repo's content.json only (useApi: false). Swappable via TBCBlocks.loadContent.
+  if (B && B.loadContent) {
+    B.loadContent("main_home", { useApi: false, migrate: { staticCards: staticCards, staticPhoto: staticPhoto } }).then(function (res) {
+      if (!res) return;
+      apply(res.format === "v1" ? res.doc : res.legacy);
+    }).catch(function () {});
+  } else {
+    fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
+  }
   loadScripts(function () {
     if (!firebase.apps.length) firebase.initializeApp(config);
     firebase.firestore().collection("website").doc("home").get().then(function (doc) {
       if (doc.exists) apply(doc.data());
     }).catch(function () {});
+    // Edit mode is admin-only, matching isAdmin() in TBC-APP firestore.rules:
+    // the custom claim admin == true, or users/{uid}.role == 'admin' && approved == true.
+    // The personal override users/{uid}.websiteHome is no longer read.
+    function checkAdmin(user) {
+      return user.getIdTokenResult().catch(function () { return null; }).then(function (token) {
+        if (token && token.claims && token.claims.admin === true) return true;
+        return firebase.firestore().collection("users").doc(user.uid).get().then(function (doc) {
+          var p = doc.exists ? (doc.data() || {}) : {};
+          return p.role === "admin" && p.approved === true;
+        });
+      }).catch(function () { return false; });
+    }
+    var editingStarted = false;
     firebase.auth().onAuthStateChanged(function (user) {
-      if (user) ensureCropper(enableEditing);
+      if (!user || editingStarted) return;
+      checkAdmin(user).then(function (isAdmin) {
+        if (!isAdmin || editingStarted) return;
+        editingStarted = true;
+        ensureCropper(enableEditing);
+      });
     });
 
   function showLogin() {
@@ -356,7 +547,13 @@
     if (old) old.remove();
     var modal = document.createElement("div");
     modal.id = "loginModal";
-    modal.innerHTML = '<div class="login-card"><h2>Login</h2><p>Same email and password as the church app.</p><label>Email</label><input id="loginEmail" type="email"><label>Password</label><input id="loginPassword" type="password"><div class="login-actions"><button type="button" id="loginGo">Login</button><button type="button" id="loginClose">Cancel</button></div><p id="loginError"></p></div>';
+    modal.appendChild(h("div", { class: "login-card" }, [
+      h("h2", {}, ["Login"]), h("p", {}, ["Same email and password as the church app."]),
+      h("label", {}, ["Email"]), h("input", { id: "loginEmail", type: "email" }),
+      h("label", {}, ["Password"]), h("input", { id: "loginPassword", type: "password" }),
+      h("div", { class: "login-actions" }, [h("button", { type: "button", id: "loginGo" }, ["Login"]), h("button", { type: "button", id: "loginClose" }, ["Cancel"])]),
+      h("p", { id: "loginError" })
+    ]));
     document.body.appendChild(modal);
     document.getElementById("loginClose").onclick = function () { modal.remove(); };
     document.getElementById("loginGo").onclick = function () {
