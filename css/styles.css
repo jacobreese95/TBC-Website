@@ -236,3 +236,44 @@ body.editing .editable-block:hover{outline:2px solid #7bafdd;outline-offset:3px}
 #blockEditor{position:fixed;inset:0;background:rgba(64,64,64,.45);z-index:97;display:grid;place-items:center;padding:1rem}
 #blockEditor textarea{width:100%;min-height:110px;border:0;background:#f3f3f3;border-radius:12px;padding:.75rem;font:500 1rem Outfit,sans-serif}
 #blockDelete{background:#f3d6d6;color:#8a2b2b}
+
+/* Type scale and spacing rhythm (polish/type-spacing-meta).
+   Values match the sizes already used, so the look stays the same; rules below now read from these tokens. */
+:root {
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-md: 1.05rem;
+  --text-lg: 1.25rem;
+  --h3-size: 1.7rem;
+  --h2-size: clamp(1.7rem, 3vw, 2.3rem);
+  --h2-section-size: clamp(2rem, 4vw, 3rem);
+  --h1-size: clamp(2.4rem, 6vw, 4.2rem);
+  --display-size: clamp(3.4rem, 9vw, 7rem);
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;    /* 16px */
+  --space-md: 1.5rem;
+  --space-lg: 2rem;    /* 32px */
+  --space-xl: 3rem;
+  --space-2xl: 4rem;   /* 64px */
+  --section-y: 3.25rem;
+  --section-y-lg: 3.5rem;
+}
+body { font-size: var(--text-base); }
+.hero-copy h1 { font-size: var(--display-size); }
+.page-hero h1 { font-size: var(--h1-size); }
+.section-title { font-size: var(--h2-section-size); }
+.content-block h2, .side-card h2, .visit-form h2 { font-size: var(--h2-size); }
+.feature-card h3 { font-size: var(--h3-size); }
+.section-sub { font-size: var(--text-md); }
+.eyebrow { font-size: var(--text-xs); }
+section { padding-top: var(--section-y); padding-bottom: var(--section-y); }
+.times-band { padding-top: var(--section-y-lg); padding-bottom: var(--section-y-lg); }
+.page-hero { padding-top: var(--space-xl); padding-bottom: var(--space-md); }
+.feature-grid { gap: 0.85rem; }
+.feature-split { gap: 1.25rem; }
+.cards { gap: var(--space-sm); }
+.footer-grid { gap: var(--space-md); }

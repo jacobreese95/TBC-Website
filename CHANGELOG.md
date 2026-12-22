@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - Type scale, spacing, icons and metadata (`polish/type-spacing-meta`)
+- Fonts: Cormorant Garamond (600, 700) and Outfit now load on every page. Before, only index.html and visit.html loaded them, so the other pages fell back to system fonts. Outfit is loaded as a variable range 400..700, so the 650 weight used by buttons and labels renders as designed. The "+"/"-" doctrine marker used font-weight 800, which is heavier than any loaded weight; unchanged visually beyond what the browser picks.
+- `css/styles.css`: added type scale tokens (`--text-xs` ... `--display-size`) and spacing tokens (`--space-3xs` ... `--space-2xl`, including 16/32/64 px for sm/lg/2xl, plus `--section-y`). The heading, body, eyebrow, section padding, page hero and grid gap rules now read from these tokens. Token values equal the sizes already in use, so the look stays the same.
+- Favicon made from the square "T" mark in `tbc-logo.png`, drawn in white on the slate #7a8fac (the source logo is white and would disappear on a light browser tab): `favicon.ico` (16, 32 and 48 px), `img/icons/favicon-32.png`, and `img/icons/apple-touch-icon.png` (180 px). Linked from every page except admin.html.
+- Every page except admin.html now has a meta description (rewritten to mention service times and address where useful), a canonical link, Open Graph tags (type, site name, title, description, url, image, locale) and Twitter card tags. The share image is the 180 px icon.
+- New `sitemap.xml` and `robots.txt` using https://tbc-website.jacobreese95.workers.dev/ as the base URL. This will change when the main domain moves in July 2027. robots.txt disallows admin.html.
+- Ministry bar (`js/ministry-bar.js`) now loads on every page. Before, only index.html and about.html had it.
+- About page: the footer now has the full three-column footer (address and phone, service times, quick links) like the other pages, instead of only the copyright line.
+
 ## 2026-12-21 - Homepage editor save status
 - `js/site-content.js`: the editor now shows "Saved" only when every Firestore write succeeds (shared homepage `website/home` and, when signed in, the user's personal copy). If any write fails it shows "Not saved" naming which write failed and the error code, and logs details to the console. Previously it showed "Saved" if either write succeeded.
 

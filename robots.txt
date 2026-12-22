@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://tbc-website.jacobreese95.workers.dev/sitemap.xml
