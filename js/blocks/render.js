@@ -30,7 +30,7 @@
     var pal = TBCBlocks.PALETTES[site];
     Object.keys(pal).forEach(function (k) { if (!ALL_PALETTE[k]) ALL_PALETTE[k] = pal[k]; });
   });
-  var SCHOOL_SEAL = { src: "img/logo/tba-seal-256.png", alt: "Temple Baptist Academy seal", size: 128 };
+  var SCHOOL_SEAL = { src: "img/logo/tba-seal-256.png", alt: "Temple Baptist Academy", size: 128 };
 
   function str(v) { return v == null ? "" : String(v); }
 

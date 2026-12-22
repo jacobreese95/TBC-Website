@@ -116,7 +116,7 @@
       var img = document.createElement("img");
       img.className = "school-seal";
       img.src = "img/logo/tba-seal-256.png";
-      img.alt = "Temple Baptist Academy seal";
+      img.alt = "Temple Baptist Academy";
       img.width = 128;
       img.height = 128;
       img.loading = "lazy";
