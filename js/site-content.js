@@ -320,10 +320,9 @@
       data.features = readBlocks("features");
       data.steps = readBlocks("steps");
       var msg = document.getElementById("cmsMsg");
-      var user = firebase.auth().currentUser;
+      // The shared website/home doc is the only source; per-user websiteHome copies were removed (Firestore rules now deny them).
       var writes = [firebase.firestore().collection("website").doc("home").set(data)];
-      if (user) writes.push(firebase.firestore().collection("users").doc(user.uid).set({ websiteHome: data }, { merge: true }));
-      var labels = ["shared homepage", "your personal copy"];
+      var labels = ["shared homepage"];
       msg.textContent = "Saving...";
       Promise.allSettled(writes).then(function (results) {
         var failed = [];
@@ -348,13 +347,6 @@
     firebase.firestore().collection("website").doc("home").get().then(function (doc) {
       if (doc.exists) apply(doc.data());
     }).catch(function () {});
-    firebase.auth().onAuthStateChanged(function (user) {
-      if (!user) return;
-      firebase.firestore().collection("users").doc(user.uid).get().then(function (doc) {
-        var saved = doc.exists && doc.data() && doc.data().websiteHome;
-        if (saved) apply(saved);
-      }).catch(function () {});
-    });
     firebase.auth().onAuthStateChanged(function (user) {
       if (user) ensureCropper(enableEditing);
     });
