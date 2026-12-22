@@ -82,7 +82,8 @@
     });
 
     var closeBtn = h("button", { type: "button", id: "pickerClose", "aria-label": "Close image picker" }, ["Close"]);
-    var uploadBtn = h("button", { type: "button", id: "pickerUpload", "aria-disabled": "true" }, ["Add a new photo"]);
+    // Uploads are off until image hosting is decided, so the "Add a new photo"
+    // button is not shown at all. Only the note is shown.
     var uploadNote = h("p", { id: "pickerUploadNote", role: "status" }, [UPLOADS_DISABLED_MSG]);
 
     // Hosted URL input section
@@ -112,7 +113,7 @@
       : LOCAL_SITE_IMAGES;
     items.forEach(function (item) {
       var thumb = h("img", { src: item.src, alt: "", loading: "lazy" });
-      var btn = h("button", { type: "button", "aria-label": "Select " + item.label }, [
+      var btn = h("button", { type: "button", class: item.kind === "logo" ? "picker-logo-tile" : "picker-photo-tile", "aria-label": "Select " + item.label }, [
         thumb,
         h("small", {}, [item.label])
       ]);
@@ -161,7 +162,6 @@
         closeBtn
       ]),
       h("p", {}, ["Pick a local site image, a church app photo, or paste a hosted image URL."]),
-      uploadBtn,
       uploadNote,
       h("h3", { class: "tbc-picker-sub" }, ["Site images & logos"]),
       localGrid,
@@ -176,7 +176,6 @@
     document.body.appendChild(modal);
 
     closeBtn.onclick = function () { modal.remove(); };
-    uploadBtn.onclick = function () { uploadNote.textContent = UPLOADS_DISABLED_MSG; };
     modal.addEventListener("keydown", function (e) {
       if (e.key === "Escape") modal.remove();
     });
@@ -209,7 +208,7 @@
     var undoBtn = h("button", { type: "button", id: "tbcUndo", "aria-label": "Undo", title: "Undo (Ctrl+Z)", disabled: true }, ["Undo"]);
     var redoBtn = h("button", { type: "button", id: "tbcRedo", "aria-label": "Redo", title: "Redo (Ctrl+Y)", disabled: true }, ["Redo"]);
     var panelBtn = h("button", { type: "button", id: "tbcTogglePanel", "aria-label": "Toggle block panel", "aria-expanded": "true", "aria-controls": "tbcEditorPanel" }, ["Panel"]);
-    var saveBtn = h("button", { type: "button", id: "cmsSave", "aria-label": "Save page changes" }, ["Save"]);
+    var saveBtn = h("button", { type: "button", id: "cmsSave", "aria-label": "Save and publish page changes", title: "Saves and publishes to the live homepage" }, ["Save & Publish"]);
     var logoutBtn = h("button", { type: "button", id: "cmsLogout", "aria-label": "Log out of editor" }, ["Log out"]);
     var msgEl = h("span", { id: "cmsMsg", role: "status", "aria-live": "polite" }, [""]);
 
@@ -685,6 +684,8 @@
       ], curLayout.align || "left", function (v) { updateLayout({ align: v }); }));
       layoutSec.appendChild(makePalettePicker("tbcLayoutBg", "Slot background", curLayout.bg || "none", function (k) { updateLayout({ bg: k }); }));
       panelBody.appendChild(layoutSec);
+
+      panelBody.appendChild(h("p", { class: "tbc-help-note", id: "tbcTemplatePartsNote" }, ["Ministry bar & footer are locked site-wide template parts."]));
     }
 
     function refreshAll() {

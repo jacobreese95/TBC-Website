@@ -353,13 +353,11 @@
       modal.appendChild(h("div", { class: "photo-picker" }, [
         h("div", { class: "picker-top" }, [h("h2", {}, ["Choose a photo"]), h("button", { type: "button", id: "pickerClose" }, ["Close"])]),
         h("p", {}, ["Photos from the church app. Pick one, or add a new photo."]),
-        h("button", { type: "button", id: "pickerUpload", "aria-disabled": "true" }, ["Add a new photo"]),
         h("p", { id: "pickerUploadNote", role: "status" }, [UPLOADS_DISABLED_MSG]),
         h("div", { id: "pickerGrid", class: "picker-grid" }, ["Loading app photos..."])
       ]));
       document.body.appendChild(modal);
       document.getElementById("pickerClose").onclick = function () { modal.remove(); };
-      document.getElementById("pickerUpload").onclick = uploadNewPhoto;
       var grid = document.getElementById("pickerGrid");
       firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
         while (grid.firstChild) grid.removeChild(grid.firstChild);

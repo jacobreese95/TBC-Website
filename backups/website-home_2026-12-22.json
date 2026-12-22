@@ -1,0 +1,76 @@
+{
+  "name": "projects/tbc-app-60125/databases/(default)/documents/website/home",
+  "fields": {
+    "step1Text": {
+      "stringValue": "Come as you are. We would love to meet you at the door."
+    },
+    "feature3Title": {
+      "stringValue": "Christian School"
+    },
+    "feature3Text": {
+      "stringValue": "Temple Baptist supports Christian education as part of discipling the next generation."
+    },
+    "featurePhoto": {
+      "stringValue": "https://firebasestorage.googleapis.com/v0/b/tbc-app-60125.firebasestorage.app/o/church-photos%2FS5z1eQklnqWb9wpleGxNf9G3vZO2%2F1785977001554-jyhyk0.jpg?alt=media&token=200144bd-0f8a-4e9f-92cf-d5b53266efe6"
+    },
+    "feature4Title": {
+      "stringValue": "Outreach"
+    },
+    "step4Title": {
+      "stringValue": "Worship with us"
+    },
+    "step4Text": {
+      "stringValue": "Come and worship with us. Christ-honoring music and Bible preaching from the King James Bible."
+    },
+    "feature2Text": {
+      "stringValue": "Nursery, children’s ministries, youth, and opportunities for the whole family to serve together."
+    },
+    "feature2Title": {
+      "stringValue": "Family Ministries"
+    },
+    "step2Title": {
+      "stringValue": "Kids are welcome"
+    },
+    "featureCrop": {
+      "mapValue": {
+        "fields": {
+          "x": {
+            "doubleValue": 0.28456577034883718
+          },
+          "w": {
+            "doubleValue": 0.48172919694767447
+          },
+          "h": {
+            "doubleValue": 0.89189619740971438
+          },
+          "y": {
+            "doubleValue": 0.0699345259904736
+          }
+        }
+      }
+    },
+    "step3Text": {
+      "stringValue": "Get a cup of coffee and let us get to know you. We are glad you are here."
+    },
+    "step2Text": {
+      "stringValue": "We provide care and teaching for children so parents can worship with confidence."
+    },
+    "feature1Text": {
+      "stringValue": "We preach and teach from the King James Bible with a desire to exalt Christ and equip believers."
+    },
+    "feature4Text": {
+      "stringValue": "We desire to show the love of Christ to our community in and around Wichita, KS."
+    },
+    "feature1Title": {
+      "stringValue": "Bible Preaching"
+    },
+    "step1Title": {
+      "stringValue": "Pull in and park"
+    },
+    "step3Title": {
+      "stringValue": "Grab a coffee"
+    }
+  },
+  "createTime": "2026-10-13T22:10:01.220941Z",
+  "updateTime": "2026-10-13T22:15:22.039072Z"
+}

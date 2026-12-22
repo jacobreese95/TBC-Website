@@ -522,3 +522,60 @@ test("P2: renderFeatureCards renders mixed block types + hidden blocks in editor
   assert.equal(nodes[2].getAttribute("data-block-hidden"), "true");
   assert.ok(nodes[2].className.includes("btn-ghost"));
 });
+
+// ------------------------------------------ Security lows on editor P2
+test("L-1: text marks keep only bold/italic/link with valid integer ranges; link hrefs pass safeUrl", () => {
+  const text = "Hello world";
+  const marks = [
+    { type: "bold", start: 0, end: 5 },
+    { type: "italic", start: 6, end: 11, evil: true },
+    { type: "link", start: 0, end: 5, href: "javascript:alert(1)" },
+    { type: "link", start: 6, end: 11, href: "https://example.org/" },
+    { type: "evil", start: 0, end: 2 },
+    { type: "bold", start: 1.5, end: 3 },
+    { type: "bold", start: "0", end: 3 },
+    { type: "bold", start: 4, end: 4 },
+    { type: "bold", start: 5, end: 2 },
+    { type: "bold", start: -1, end: 3 },
+    { type: "bold", start: 0, end: 12 },
+    null, "bold"
+  ];
+  assert.deepEqual(B.sanitizeMarks(marks, text), [
+    { type: "bold", start: 0, end: 5 },
+    { type: "italic", start: 6, end: 11 },
+    { type: "link", start: 6, end: 11, href: "https://example.org/" }
+  ]);
+  const doc = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", lists: { "main.home.features": { blocks: [
+    { id: "t1", type: "text", props: { text, marks } }
+  ] } } });
+  assert.deepEqual(doc.lists["main.home.features"].blocks[0].props.marks, B.sanitizeMarks(marks, text));
+  const none = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", lists: { "main.home.features": { blocks: [
+    { id: "t2", type: "text", props: { text, marks: [{ type: "link", start: 0, end: 3, href: "data:text/html,x" }] } }
+  ] } } });
+  assert.equal("marks" in none.lists["main.home.features"].blocks[0].props, false);
+});
+
+test("L-2: disallowed block types are dropped (locked templateParts kept); ids limited to [A-Za-z0-9._-]{1,64}", () => {
+  const doc = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", lists: { "main.home.features": { blocks: [
+    { id: "ok-1", type: "card", props: { title: "A", text: "B" } },
+    { id: "x", type: "script", props: {} },
+    { id: "e", type: "embed", props: { provider: "youtube", url: "https://www.youtube.com/embed/abc" } },
+    { id: "tp-unlocked", type: "templatePart", locked: false, props: { part: "footer" } },
+    { id: "tp", type: "templatePart", locked: true, props: { part: "ministryBar" } },
+    { id: 'bad" id', type: "card", props: { title: "C", text: "D" } },
+    { id: "a".repeat(65), type: "card", props: { title: "E", text: "F" } },
+    { id: "ok-1", type: "card", props: { title: "dup", text: "dup" } }
+  ] } } });
+  const blocks = doc.lists["main.home.features"].blocks;
+  assert.deepEqual(blocks.map((b) => b.type), ["card", "templatePart", "card", "card", "card"]);
+  assert.equal(blocks[1].locked, true);
+  for (const b of blocks) assert.match(b.id, /^[A-Za-z0-9._-]{1,64}$/);
+  assert.equal(new Set(blocks.map((b) => b.id)).size, blocks.length, "ids unique");
+  assert.equal(blocks[0].id, "ok-1");
+  assert.deepEqual(blocks.map((b) => b.order), [0, 1, 2, 3, 4]);
+  assert.equal(B.isValidBlockId("main.home.features-1"), true);
+  assert.equal(B.isValidBlockId("a b"), false);
+  assert.equal(B.isKnownBlockType({ type: "script" }), false);
+  assert.equal(B.isKnownBlockType({ type: "templatePart", locked: true }), true);
+  assert.equal(B.isKnownBlockType({ type: "templatePart" }), false);
+});

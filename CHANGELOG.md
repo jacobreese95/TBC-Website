@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-22 - Visual editor P2 review fixes (branch `feature/editor-p2`)
+
+- Merged `origin/main` `e213f7b` (Academy link, accessibility, QA per-run test port). The merge commit had left conflict markers in `CHANGELOG.md` and `css/styles.css`; both sides are kept and the markers removed.
+- Design 1: picker thumbnails use `object-fit: contain` with 10px padding; logo tiles use a #4a5a72 background with white captions.
+- Design 2: Save & Publish, Add photo and Crop Apply use #4f7394; `.photo-picker p` is #516077; disabled toolbar buttons use #c9d0da on #525252 (5.0:1) instead of opacity .45. Design's example #b8c0cc on #525252 measured 4.26:1, so a slightly lighter text was used.
+- Design 3: at 900px and below, `.tbc-panel-body` has `padding-bottom: 8.5rem`, so the toolbar no longer covers the bottom of the panel.
+- Design 4: at 900px and below, the panel Close button, swatches, Up/Down/Hide/Remove and block list items (plus tabs and panel buttons) are at least 44x44px.
+- Design 5: editor controls get a 3px #8845a5 `:focus-visible` outline with a 2px offset; toolbar controls get a white outline.
+- Design 6: Save is labelled "Save & Publish"; the panel ends with "Ministry bar & footer are locked site-wide template parts."; the "Add a new photo" button is removed while uploads are off (the note stays).
+- Security L-1: `text` block marks keep only bold, italic and link; start/end must be integers with 0 <= start < end <= text length; link marks whose href fails `safeUrl` are dropped; extra keys are dropped.
+- Security L-2: blocks whose type is not allowed in the slot are dropped, except locked `templatePart` blocks; block ids must match `^[A-Za-z0-9._-]{1,64}, otherwise a fresh id is generated (duplicates too). `sanitize.js` exports `isValidBlockId` and `isKnownBlockType`.
+- Security L-3: read-only export of the live `website/home` doc saved at `backups/website-home_2026-12-22.json` (Firestore REST format). No Firestore writes.
+- Tests: unit tests for L-1 and L-2; Playwright checks for contrast, 44px targets, toolbar overlap, focus ring, hidden upload button and the new labels.
+
 ## 2026-12-22 - Visual editor Phase P2 (branch `feature/editor-p2`)
 
 ### Added

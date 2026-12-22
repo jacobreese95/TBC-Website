@@ -125,6 +125,49 @@
     return safeImageSrc(src);
   }
 
+  // L-1: rich-text marks. Only bold/italic/link; start/end must be integers with
+  // 0 <= start < end <= text length (invalid ranges are dropped, not clamped);
+  // link marks need an href that passes safeUrl, otherwise the mark is dropped.
+  // Output keeps only type, start, end (and href for links), so extra keys go.
+  var ALLOWED_MARKS = ["bold", "italic", "link"];
+  function sanitizeMarks(marks, text) {
+    if (!Array.isArray(marks)) return [];
+    var len = str(text).length;
+    var out = [];
+    marks.forEach(function (m) {
+      if (!m || typeof m !== "object" || ALLOWED_MARKS.indexOf(m.type) === -1) return;
+      var st = m.start, en = m.end;
+      if (typeof st !== "number" || typeof en !== "number" || !Number.isInteger(st) || !Number.isInteger(en)) return;
+      if (!(st >= 0 && st < en && en <= len)) return;
+      var clean = { type: m.type, start: st, end: en };
+      if (m.type === "link") {
+        var href = safeUrl ? safeUrl(m.href) : null;
+        if (!href) return;
+        clean.href = href;
+      }
+      out.push(clean);
+    });
+    return out;
+  }
+
+  // L-2: block ids must match ^[A-Za-z0-9._-]+$ and be at most 64 characters.
+  var BLOCK_ID = /^[A-Za-z0-9._-]{1,64}$/;
+  function isValidBlockId(id) { return typeof id === "string" && BLOCK_ID.test(id); }
+  function freshBlockId(slotKey, idx, used) {
+    var base = String(slotKey).replace(/[^A-Za-z0-9._-]/g, "-");
+    var n = idx + 1;
+    while (used[base + "-" + n]) n++;
+    return base + "-" + n;
+  }
+
+  // L-2: a block type is kept only if the slot allows it. A locked templatePart
+  // (ministryBar, footer) is kept in any slot. Unknown slots use the content types.
+  function isBlockTypeAllowed(slotKey, b) {
+    if (!b || typeof b.type !== "string") return false;
+    if (b.type === "templatePart") return b.locked === true;
+    return allowedTypesForSlot(slotKey).indexOf(b.type) > -1;
+  }
+
   function sanitizeBlockProps(type, props) {
     props = (props && typeof props === "object") ? props : {};
     if (type === "card") {
@@ -146,7 +189,8 @@
     }
     if (type === "text") {
       var t = { text: str(props.text) };
-      if (Array.isArray(props.marks) && props.marks.length) t.marks = props.marks;
+      var marks = sanitizeMarks(props.marks, t.text);
+      if (marks.length) t.marks = marks;
       return t;
     }
     if (type === "button") {
@@ -211,7 +255,7 @@
   }
 
   function createBlock(type, id) {
-    var cleanId = str(id).replace(/[^a-zA-Z0-9._-]/g, "-") || ("block-" + Date.now());
+    var cleanId = str(id).replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 64) || ("block-" + Date.now());
     var defaults = {
       card: { title: "New card", text: "Add a short description." },
       heading: { text: "New heading", level: 3, visualSize: "h3" },
@@ -295,11 +339,15 @@
         var list = src.lists[slotKey];
         var rawBlocks = (list && Array.isArray(list.blocks)) ? sortBlocksByOrder(list.blocks) : [];
         var cleanBlocks = [];
+        var usedIds = {};
         rawBlocks.forEach(function (b, idx) {
           if (!b || typeof b !== "object" || typeof b.type !== "string") return;
+          if (!isBlockTypeAllowed(slotKey, b)) return;
           var locked = b.type === "templatePart" ? true : (b.locked === true);
+          var id = isValidBlockId(b.id) && !usedIds[b.id] ? b.id : freshBlockId(slotKey, idx, usedIds);
+          usedIds[id] = true;
           var clean = {
-            id: (typeof b.id === "string" && b.id.trim()) ? b.id.trim() : (slotKey + "-" + (idx + 1)),
+            id: id,
             type: b.type,
             order: cleanBlocks.length,
             hidden: b.hidden === true,
@@ -507,6 +555,9 @@
     sanitizeStyle: sanitizeStyle,
     sanitizeLayout: sanitizeLayout,
     sanitizeBlockProps: sanitizeBlockProps,
+    sanitizeMarks: sanitizeMarks,
+    isValidBlockId: isValidBlockId,
+    isBlockTypeAllowed: isBlockTypeAllowed,
     createBlock: createBlock,
     normalizeV1Doc: normalizeV1Doc,
     createEditorSession: createEditorSession

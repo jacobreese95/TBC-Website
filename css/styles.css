@@ -184,7 +184,7 @@ section { padding: 3.25rem 0; width: 100%; }
 
 .edit-bar{position:fixed;right:1rem;bottom:1rem;z-index:80;display:flex;gap:.45rem;align-items:center;background:#404040;color:#fff;border-radius:999px;padding:.4rem .5rem .4rem .8rem;font-size:.8rem}
 .edit-bar button{border:0;border-radius:999px;padding:.45rem .7rem;font-weight:700;cursor:pointer}
-.edit-bar #cmsSave{background:#7bafdd;color:#fff}
+.edit-bar #cmsSave{background:#4f7394;color:#fff}
 .edit-bar #cmsLogout{background:#fff;color:#404040}
 body.editing .editable{cursor:text;outline:1px dashed transparent;outline-offset:4px;border-radius:8px}
 body.editing .editable:hover{outline-color:#7bafdd;background:rgba(123,175,221,.12)}
@@ -203,28 +203,30 @@ body.editing #cms-feature-photo{cursor:pointer}
 #loginError{color:#a33;font-size:.85rem}
 
 .feature-photo-wrap{position:relative;min-height:280px;border-radius:22px;background:#e7e8e8;overflow:hidden}
-.add-photo-btn{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;background:#7bafdd;color:#fff;border-radius:999px;padding:.8rem 1.1rem;font-weight:700;cursor:pointer;z-index:3}
+.add-photo-btn{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;background:#4f7394;color:#fff;border-radius:999px;padding:.8rem 1.1rem;font-weight:700;cursor:pointer;z-index:3}
 .add-photo-btn.show{display:inline-flex}
 
 #photoPicker{position:fixed;inset:0;background:rgba(64,64,64,.5);z-index:95;display:grid;place-items:center;padding:1rem}
 .photo-picker{width:min(860px,100%);max-height:86vh;overflow:auto;background:#fff;border-radius:18px;padding:1rem 1rem 1.2rem;color:#404040}
 .picker-top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .photo-picker h2{margin:.2rem 0}
-.photo-picker p{color:#7a8fac;margin:.2rem 0 .7rem}
+.photo-picker p{color:#516077;margin:.2rem 0 .7rem}
 #pickerUpload,#pickerClose{border:0;border-radius:999px;padding:.65rem .9rem;font-weight:700;cursor:pointer}
 #pickerUpload{background:#7bafdd;color:#fff;margin-bottom:.8rem}
 #pickerClose{background:#eee;color:#404040}
 .picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
 .picker-grid button{padding:0;border:2px solid transparent;background:#f3f3f3;border-radius:12px;overflow:hidden;text-align:left;cursor:pointer}
 .picker-grid button:hover{border-color:#7bafdd}
-.picker-grid img{width:100%;height:110px;object-fit:cover;display:block}
+.picker-grid img{width:100%;height:110px;object-fit:contain;padding:10px;display:block}
+.picker-grid button.picker-logo-tile{background:#4a5a72}
+.picker-grid button.picker-logo-tile small{color:#fff}
 .picker-grid small{display:block;padding:.35rem .45rem .5rem;color:#404040}
 
 #cropModal{position:fixed;inset:0;background:rgba(64,64,64,.55);z-index:96;display:grid;place-items:center;padding:1rem}
 .crop-card{width:min(720px,100%);background:#fff;border-radius:18px;padding:1rem;color:#404040}
 .crop-stage{max-height:62vh;background:#111;border-radius:12px;overflow:hidden}
 .crop-stage img{max-width:100%;display:block}
-#cropApply{background:#7bafdd;color:#fff;border:0;border-radius:999px;padding:.7rem 1rem;font-weight:700;cursor:pointer}
+#cropApply{background:#4f7394;color:#fff;border:0;border-radius:999px;padding:.7rem 1rem;font-weight:700;cursor:pointer}
 
 .crop-stage{position:relative;height:62vh;background:#111;border-radius:12px;overflow:hidden;touch-action:none}
 .crop-stage img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
@@ -278,7 +280,7 @@ body.editing .editable-block:hover{outline:2px solid #7bafdd;outline-offset:3px}
 
 /* Phase P2 admin-only visual editor UI (only present when body.editing is active) */
 body.editing .edit-bar{flex-wrap:wrap;gap:.4rem;padding:.45rem .65rem;box-shadow:0 12px 30px rgba(0,0,0,.28)}
-body.editing .edit-bar button:disabled{opacity:.45;cursor:not-allowed}
+body.editing .edit-bar button:disabled{opacity:1;background:#525252;color:#c9d0da;cursor:not-allowed}
 .tbc-bar-title{font-weight:700;margin-right:.2rem}
 .tbc-dirty-badge{font-size:.72rem;font-weight:600;padding:.2rem .55rem;border-radius:999px;background:rgba(255,255,255,.15);color:#dcdcdc}
 .tbc-dirty-badge.is-dirty{background:#f5c542;color:#222}
@@ -341,3 +343,21 @@ main:focus { outline: none; }
 .card .card-title { margin: 0 0 0.45rem; color: var(--charcoal); font-size: 1.17em; }
 .tiny-login { opacity: 1; color: var(--link-on-dark); }
 main p a:not(.btn):not(.text-link), main li a:not(.btn), .content-block a:not(.btn), .card a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Design review of feature/editor-p2 (section D): picker tiles, contrast, mobile panel, targets, focus */
+@media (max-width:900px){
+  body.editing .tbc-panel-body{padding-bottom:8.5rem}
+  .tbc-panel-close{width:44px;height:44px}
+  .tbc-swatch{min-width:44px;height:44px}
+  .tbc-action-row button{min-height:44px;min-width:44px}
+  .tbc-block-item{min-height:44px}
+  .tbc-slot-tab,.tbc-ed-btn-primary,.tbc-ed-btn-sec,#pickerClose{min-height:44px}
+}
+.tbc-editor-panel :focus-visible,
+#photoPicker :focus-visible,
+#cropModal :focus-visible,
+#loginModal :focus-visible,
+#blockEditor :focus-visible,
+body.editing .editable-block:focus-visible,
+.add-photo-btn:focus-visible{outline:3px solid #8845a5;outline-offset:2px}
+.edit-bar :focus-visible,body.editing .edit-bar :focus-visible{outline:3px solid #fff;outline-offset:2px}
