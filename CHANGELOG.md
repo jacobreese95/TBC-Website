@@ -6,6 +6,13 @@
 - Each added doctrine uses the existing accordion markup (`<details><summary>…</summary>` inside `.doctrine`), the old site's heading and wording verbatim (its lead line and body paragraphs as separate `<p>` elements), and the old site's scripture references as written, joined with " · " in a `<p class="verses">` line.
 - The 7 existing doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) are unchanged.
 - The about page beliefs are static HTML; they are not editor-driven (about.html has no `data-cms` keys and does not load `site-content.js`).
+## 2026-12-22 - ux/hero-fullbleed
+
+- `css/styles.css`, `index.html`: rebuilt the homepage hero (`.hero-full`) to match Victory Baptist Church's full-bleed pattern across all viewports (1280, 860, 800, 390): `min-height: 100svh; height: 100dvh` (with `100vh` fallback), `object-fit: cover` full-bleed background video over an always-present `fetchpriority="high"` poster (`img/hero-poster.webp`) with `START_OFFSET = 3.6s` and `.hero-video-seeking` no-white-flash reveal.
+- iOS/Android autoplay reliability: explicitly sets `video.muted = true`, `video.defaultMuted = true`, `video.playsInline = true`, and `playsinline`/`webkit-playsinline` attributes in JS.
+- Contrast & scrim: two-layer scrim (`.hero-shade` vertical gradient + `.hero-copy::before` radial scrim, plus darkened `.site-header.overlay` top gradient and `.hero-actions .btn-ghost` tint) keeps white overlay copy, eyebrow (`#f0f2f5`), ghost buttons, and header nav >= 4.5:1 even against the brightest frames of `welcome.mp4`.
+- `prefers-reduced-motion: reduce` hides the video and sound button and shows the static poster only; `preload="metadata"` on the hero video and `loading="lazy"` on below-the-fold images preserved.
+- Updated `tests/__screenshots__/visual.spec.js/home-mobile.png` for the intentional mobile full-bleed hero change (`home-desktop.png` passed unchanged).
 
 ## 2026-12-22 - fix/hero-video-start
 
