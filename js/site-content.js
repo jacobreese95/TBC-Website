@@ -8,29 +8,90 @@
     appId: "1:813699285807:web:50216bcc58355a49ca97da"
   };
   var data = {};
+  // Text of the cards as written in index.html, captured before any saved data
+  // is applied. Used as defaults when migrating the flat keys to block schema v1.
+  var staticCards = {};
+  var staticPhoto = "";
+  function snapshotStatic() {
+    ["features", "steps"].forEach(function (group) {
+      var grid = document.querySelector('[data-block-group="' + group + '"]');
+      if (!grid) return;
+      staticCards[group] = Array.prototype.map.call(grid.querySelectorAll(".feature-card"), function (card) {
+        return { title: (card.querySelector("h3") || {}).textContent || "", text: (card.querySelector("p") || {}).textContent || "" };
+      });
+    });
+    var img = document.getElementById("cms-feature-photo");
+    if (img) staticPhoto = img.getAttribute("src") || "";
+  }
+  var B = window.TBCBlocks || null;
+  // Text slots are marked with data-cms (main site) or data-edit-key (app
+  // convention). Both map to the same key.
+  function editKey(el) {
+    if (B && B.editKey) return B.editKey(el);
+    var k = el.getAttribute("data-edit-key");
+    if (k == null || k === "") k = el.getAttribute("data-cms");
+    return k == null || k === "" ? null : k;
+  }
+  function editElements() {
+    return Array.prototype.slice.call(document.querySelectorAll("[data-cms], [data-edit-key]"));
+  }
+  function safeImage(src) {
+    if (B && B.safeImageSrc) return B.safeImageSrc(src);
+    return typeof src === "string" && !/^[\s]*javascript:/i.test(src) ? src : null;
+  }
+  // Accepts the legacy flat homepage shape, or a v1 document (schemaVersion 1),
+  // which is converted back to the flat shape first.
   function apply(next) {
     if (!next) return;
+    if (B && B.isV1Document && B.isV1Document(next)) next = B.legacyFromV1(next);
     data = Object.assign({}, data, next);
     Object.keys(data).forEach(function (key) {
       if (key === "featurePhoto") {
         var img = document.getElementById("cms-feature-photo");
-        if (img && data[key]) img.src = data[key];
+        var safe = data[key] ? safeImage(data[key]) : null;
+        if (img && safe) img.src = safe;
         return;
       }
       if (key === "featureCrop") return;
-      var el = document.querySelector('[data-cms="' + key + '"]');
-      if (el && data[key]) el.textContent = data[key];
+      if (typeof data[key] !== "string" || !data[key]) return;
+      editElements().forEach(function (el) {
+        if (editKey(el) === key) el.textContent = data[key];
+      });
     });
     var img = document.getElementById("cms-feature-photo");
     if (img && data.featureCrop && window.applyFeatureCrop) window.applyFeatureCrop(img, data.featureCrop);
+    // Card groups are rendered through the block schema v1 renderer
+    // (js/blocks/), which builds nodes with createElement/textContent only.
+    var v1 = window.TBCBlocks ? window.TBCBlocks.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto }) : null;
+    window.tbcHomeBlocks = v1;
     ["features","steps"].forEach(function (group) {
-      if (!data[group] || !data[group].length) return;
       var grid = document.querySelector('[data-block-group="' + group + '"]');
       if (!grid) return;
-      grid.innerHTML = data[group].map(function (block, i) {
-        return '<article class="feature-card"><span>' + String(i + 1).padStart(2, "0") + '</span><h3>' + (block.title || "") + '</h3><p>' + (block.text || "") + '</p></article>';
-      }).join("");
-      if (group === "features") addSchoolSeal(grid);
+      if (data[group] && data[group].length) {
+        if (v1) {
+          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists["site.home." + group] || { blocks: [] }), { schoolSeal: group === "features" }));
+        } else {
+          renderGroupFallback(grid, data[group]);
+        }
+        if (group === "features") addSchoolSeal(grid);
+      }
+    });
+  }
+  // Only used if js/blocks/ failed to load. Still avoids innerHTML with data.
+  function renderGroupFallback(grid, list) {
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    list.forEach(function (block, i) {
+      block = block || {};
+      var card = document.createElement("article");
+      card.className = "feature-card";
+      var n = document.createElement("span");
+      n.textContent = String(i + 1).padStart(2, "0");
+      var h = document.createElement("h3");
+      h.textContent = block.title || "";
+      var p = document.createElement("p");
+      p.textContent = block.text || "";
+      card.appendChild(n); card.appendChild(h); card.appendChild(p);
+      grid.appendChild(card);
     });
   }
   // Keep the Temple Baptist Academy seal on the "Christian School" card when saved blocks replace the feature cards.
@@ -89,7 +150,7 @@
     bar.className = "edit-bar";
     bar.innerHTML = '<span>Editing</span><button type="button" id="cmsSave">Save</button><button type="button" id="cmsLogout">Log out</button><span id="cmsMsg"></span>';
     document.body.appendChild(bar);
-    document.querySelectorAll("[data-cms]").forEach(function (el) {
+    editElements().forEach(function (el) {
       el.classList.add("editable");
       el.title = "Click to edit";
       el.addEventListener("click", function () {
@@ -99,7 +160,8 @@
       });
       el.addEventListener("blur", function () {
         el.removeAttribute("contenteditable");
-        data[el.getAttribute("data-cms")] = el.textContent.trim();
+        var k = editKey(el);
+        if (k) data[k] = el.textContent.trim();
       });
     });
     var addBtn = document.getElementById("addPhotoBtn");
@@ -227,7 +289,7 @@
       document.getElementById("pickerUpload").onclick = uploadNewPhoto;
       var grid = document.getElementById("pickerGrid");
       firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
-        grid.innerHTML = "";
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
         if (snap.empty) { grid.textContent = "No photos in the app yet."; return; }
         snap.forEach(function (doc) {
           var d = doc.data() || {};
@@ -235,8 +297,18 @@
           var btn = document.createElement("button");
           btn.type = "button";
           var when = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleDateString() : "";
-          btn.innerHTML = '<img src="' + d.url + '" alt=""><small>' + (d.caption || "Photo") + (when ? " · " + when : "") + '</small>';
-          btn.onclick = function () { prepareAndCrop(d.url); };
+          // Built with DOM methods so photo URLs and captions are never parsed as HTML.
+          var src = safeImage(d.url);
+          if (!src) return;
+          var thumb = document.createElement("img");
+          thumb.setAttribute("src", src);
+          thumb.alt = "";
+          thumb.loading = "lazy";
+          var small = document.createElement("small");
+          small.textContent = String(d.caption || "Photo") + (when ? " · " + when : "");
+          btn.appendChild(thumb);
+          btn.appendChild(small);
+          btn.onclick = function () { prepareAndCrop(src); };
           grid.appendChild(btn);
         });
       }).catch(function (e) {
@@ -301,7 +373,13 @@
       add.onclick = function () {
         var card = document.createElement("article");
         card.className = "feature-card editable-block";
-        card.innerHTML = "<span>00</span><h3>New block</h3><p>Click the block to edit these words.</p>";
+        var nSpan = document.createElement("span");
+        nSpan.textContent = "00";
+        var nH3 = document.createElement("h3");
+        nH3.textContent = "New block";
+        var nP = document.createElement("p");
+        nP.textContent = "Click the block to edit these words.";
+        card.appendChild(nSpan); card.appendChild(nH3); card.appendChild(nP);
         card.addEventListener("click", function (e) {
           if (e.target.closest("h3, p")) return;
           openBlockEditor(card);
@@ -314,16 +392,17 @@
     });
 
     document.getElementById("cmsSave").onclick = function () {
-      document.querySelectorAll("[data-cms]").forEach(function (el) {
-        data[el.getAttribute("data-cms")] = el.textContent.trim();
+      editElements().forEach(function (el) {
+        var k = editKey(el);
+        if (k) data[k] = el.textContent.trim();
       });
       data.features = readBlocks("features");
       data.steps = readBlocks("steps");
       var msg = document.getElementById("cmsMsg");
-      var user = firebase.auth().currentUser;
+      // Saves only the shared homepage. The personal copy users/{uid}.websiteHome
+      // is no longer written (it used to override the shared homepage for that user).
       var writes = [firebase.firestore().collection("website").doc("home").set(data)];
-      if (user) writes.push(firebase.firestore().collection("users").doc(user.uid).set({ websiteHome: data }, { merge: true }));
-      var labels = ["shared homepage", "your personal copy"];
+      var labels = ["shared homepage"];
       msg.textContent = "Saving...";
       Promise.allSettled(writes).then(function (results) {
         var failed = [];
@@ -342,21 +421,43 @@
       firebase.auth().signOut().then(function () { location.reload(); });
     };
   }
-  fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
+  snapshotStatic();
+  // Defaults: content.json for now. loadContent can also try GET /api/content/site_home
+  // (the cached Worker route) first, but that route is not built yet, so
+  // the homepage loads the repo's content.json only (useApi: false). Swappable via TBCBlocks.loadContent.
+  if (B && B.loadContent) {
+    B.loadContent("site_home", { useApi: false, migrate: { staticCards: staticCards, staticPhoto: staticPhoto } }).then(function (res) {
+      if (!res) return;
+      apply(res.format === "v1" ? res.doc : res.legacy);
+    }).catch(function () {});
+  } else {
+    fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
+  }
   loadScripts(function () {
     if (!firebase.apps.length) firebase.initializeApp(config);
     firebase.firestore().collection("website").doc("home").get().then(function (doc) {
       if (doc.exists) apply(doc.data());
     }).catch(function () {});
+    // Edit mode is admin-only, matching isAdmin() in TBC-APP firestore.rules:
+    // the custom claim admin == true, or users/{uid}.role == 'admin' && approved == true.
+    // The personal override users/{uid}.websiteHome is no longer read.
+    function checkAdmin(user) {
+      return user.getIdTokenResult().catch(function () { return null; }).then(function (token) {
+        if (token && token.claims && token.claims.admin === true) return true;
+        return firebase.firestore().collection("users").doc(user.uid).get().then(function (doc) {
+          var p = doc.exists ? (doc.data() || {}) : {};
+          return p.role === "admin" && p.approved === true;
+        });
+      }).catch(function () { return false; });
+    }
+    var editingStarted = false;
     firebase.auth().onAuthStateChanged(function (user) {
-      if (!user) return;
-      firebase.firestore().collection("users").doc(user.uid).get().then(function (doc) {
-        var saved = doc.exists && doc.data() && doc.data().websiteHome;
-        if (saved) apply(saved);
-      }).catch(function () {});
-    });
-    firebase.auth().onAuthStateChanged(function (user) {
-      if (user) ensureCropper(enableEditing);
+      if (!user || editingStarted) return;
+      checkAdmin(user).then(function (isAdmin) {
+        if (!isAdmin || editingStarted) return;
+        editingStarted = true;
+        ensureCropper(enableEditing);
+      });
     });
 
   function showLogin() {
