@@ -4,6 +4,15 @@
 
 - `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) via `welcome.mp4#t=3.6` on `<source>` plus `currentTime = 3.6` on `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
 
+## 2026-12-22 - content/home-numbering
+
+- `index.html`: in "We would love to get to know you." the Temple Baptist Academy seal (`img.school-seal` on the "Christian School" card) is removed, and the card numbers in that section and in "Here's what your first Sunday looks like." change from 01, 02, 03, 04 to 1, 2, 3, 4. The `data-cms` keys `feature1-4Title/Text` and `step1-4Title/Text` are unchanged. The seal had no `data-cms` key. The feature photo (`#cms-feature-photo`, `featurePhoto` / `featureCrop`) is a different image and is untouched.
+- `js/blocks/render.js` `renderFeatureCards`: numbers are plain (`String(index + 1)` instead of `pad2`); the seal is no longer inserted. `options.schoolSeal` is still accepted but ignored, so older callers (for example the editor branch) keep working.
+- `js/site-content.js`: the no-blocks fallback renderer and the editor `renumber()` now write plain numbers; the `addSchoolSeal()` helper and the `schoolSeal` option are removed, so saved Firestore `features` / `steps` arrays also render without the seal.
+- `css/styles.css`: removed the now-unused `.feature-card .school-seal` rule.
+- `tests/blocks.test.mjs`: renderer test now expects plain numbers and no seal (still passes `schoolSeal: true` to prove it is ignored). `schema/README.md` updated.
+- Visual baselines `tests/__screenshots__/visual.spec.js/home-desktop.png` and `home-mobile.png` regenerated. Checked: content above the first section is pixel-identical, everything below the "first Sunday" section is identical shifted up 140px, and the changes in between are only the seal, the numbers, and the resulting reflow/photo crop.
+
 ## 2026-12-22 - fix/bar-860
 
 - Ministry bar: logo boxes switch to 180x60 at 860px and below (was 760px), keeping the 2.5rem gap down to 761px, so the three logos stay on one row between 761 and 860px (Design measured a wrap at 761-831px). At 760px and below nothing changes. `docs/ministry-bar.md` updated to match the live code (labels 1.2rem bold).
