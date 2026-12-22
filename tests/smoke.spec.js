@@ -4,7 +4,7 @@ require("./smoke-pages");
 
 const NAV = [
   ["index.html", /Home \| Temple Baptist Church Wichita/],
-  ["visit.html", /Plan a Visit/],
+  ["visit.html", /Plan Your Visit/],
   ["about.html", /About/],
   ["sermons.html", /Sermons/],
   ["give.html", /Give/],

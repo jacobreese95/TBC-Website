@@ -33,7 +33,7 @@ test.describe("Plan Your Visit slide-in card", () => {
     await expect(card).toBeVisible();
     await expect(card).toHaveAttribute("aria-live", "polite");
     await expect(card).toContainText("First time at Temple Baptist?");
-    await expect(card).toContainText("Plan your visit: service times, what to expect, where to park.");
+    await expect(card).toContainText("Plan your visit: service times, what to expect, and more.");
     await expect(card.getByRole("link", { name: "Plan My Visit" })).toHaveAttribute("href", "visit.html");
     await expect(card.getByRole("button", { name: "No thanks" })).toBeVisible();
     // Non-modal: focus is not moved into the card and the page is still usable.
