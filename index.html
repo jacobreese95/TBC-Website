@@ -51,7 +51,7 @@
 </header>
 <main id="main" tabindex="-1">
   <section class="hero-full" id="heroVideoWrap">
-    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
+    <video id="heroVideo" class="hero-video-seeking" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
       <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
     </video>
     <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" decoding="async">
@@ -142,17 +142,66 @@
       video.removeAttribute('autoplay');
       video.pause();
       video.preload = 'none';
+      video.classList.remove('hero-video-seeking');
       video.classList.add('hero-video-off');
       var u = document.getElementById('heroUnmute');
       if (u) u.hidden = true;
     }
     if (reduceMotion && reduceMotion.matches) { showPosterOnly(); return; }
     if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', function (e) { if (e.matches) showPosterOnly(); });
-    function tryPlay(){ if (video.classList.contains('hero-video-off')) return; var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+    var START_OFFSET = 3.6;
+    var revealed = false;
+    function revealVideo(){
+      if (revealed) return;
+      revealed = true;
+      video.classList.remove('hero-video-seeking');
+    }
+    function maybeReveal(){
+      if (revealed || video.classList.contains('hero-video-off')) return;
+      if (video.readyState >= 2 && video.currentTime >= START_OFFSET - 0.05) {
+        revealVideo();
+      }
+    }
+    function seekPastIntro(){
+      if (video.classList.contains('hero-video-off')) return;
+      if (video.readyState >= 1 && video.currentTime < START_OFFSET) {
+        try { video.currentTime = START_OFFSET; } catch (e) {}
+      }
+      maybeReveal();
+    }
+    function tryPlay(){
+      if (video.classList.contains('hero-video-off')) return;
+      seekPastIntro();
+      var p = video.play();
+      if (p && p.catch) p.catch(function(){});
+    }
     video.muted = true;
+    seekPastIntro();
     if (video.readyState >= 2) tryPlay();
+    video.addEventListener('loadedmetadata', seekPastIntro);
+    video.addEventListener('seeked', maybeReveal);
+    video.addEventListener('play', seekPastIntro);
+    video.addEventListener('playing', seekPastIntro);
     video.addEventListener('canplay', tryPlay);
     video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('timeupdate', function () {
+      if (video.classList.contains('hero-video-off')) return;
+      if (video.currentTime < START_OFFSET) {
+        seekPastIntro();
+      } else {
+        maybeReveal();
+        if (video.duration && video.duration > START_OFFSET + 1 && video.currentTime >= video.duration - 0.15) {
+          try { video.currentTime = START_OFFSET; } catch (e) {}
+        }
+      }
+    });
+    video.addEventListener('ended', function () { seekPastIntro(); tryPlay(); });
+    setTimeout(function () {
+      if (!revealed && !video.classList.contains('hero-video-off') && video.readyState >= 2) {
+        seekPastIntro();
+        revealVideo();
+      }
+    }, 2500);
     document.addEventListener('click', tryPlay, { once: true });
     var unmute = document.getElementById('heroUnmute');
     if (unmute) unmute.addEventListener('click', function (e) {

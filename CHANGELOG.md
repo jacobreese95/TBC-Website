@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 - fix/hero-video-start
+
+- `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) by setting `video.currentTime = 3.6` on init (when metadata is already loaded), `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
+- No white flash on initial load: `video#heroVideo` starts with `.hero-video-seeking` (`opacity: 0`) over `img/hero-poster.webp` (1280x720 dark indoor frame) until the seek to `3.6s` lands (`seeked`/`timeupdate`/`playing` with `readyState >= 2` and `currentTime >= 3.55`, plus a 2.5s fallback so it never stays hidden). Merged `origin/main` (`ce6d96b`).
+
 ## 2026-12-22 - ux/bar-navy
 
 - Ministry bar labels (`js/ministry-bar.js`): changed from white (3.31:1 on #7a8fac) to navy #0D1B40 (5.09:1), bold, uppercase, letter-spacing .04em, 15.2px (14px at 860px wide and below). The bar and logo box background stays #7a8fac; boxes, sizes and white silhouettes are unchanged. Hover underlines the link (3px offset, 2px thickness). Keyboard focus shows a 2px white outline with 2px offset and 4px radius. Scoped to `.ministry-bar a` (and `.ministry-bar a .label`), so other `.label` elements are not affected.
