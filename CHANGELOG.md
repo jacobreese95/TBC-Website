@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 - content/home-numbering
+
+- `index.html`: in "We would love to get to know you." the Temple Baptist Academy seal (`img.school-seal` on the "Christian School" card) is removed, and the card numbers in that section and in "Here's what your first Sunday looks like." change from 01, 02, 03, 04 to 1, 2, 3, 4. The `data-cms` keys `feature1-4Title/Text` and `step1-4Title/Text` are unchanged. The seal had no `data-cms` key. The feature photo (`#cms-feature-photo`, `featurePhoto` / `featureCrop`) is a different image and is untouched.
+- `js/blocks/render.js` `renderFeatureCards`: numbers are plain (`String(index + 1)` instead of `pad2`); the seal is no longer inserted. `options.schoolSeal` is still accepted but ignored, so older callers (for example the editor branch) keep working.
+- `js/site-content.js`: the no-blocks fallback renderer and the editor `renumber()` now write plain numbers; the `addSchoolSeal()` helper and the `schoolSeal` option are removed, so saved Firestore `features` / `steps` arrays also render without the seal.
+- `css/styles.css`: removed the now-unused `.feature-card .school-seal` rule.
+- `tests/blocks.test.mjs`: renderer test now expects plain numbers and no seal (still passes `schoolSeal: true` to prove it is ignored). `schema/README.md` updated.
+- Visual baselines `tests/__screenshots__/visual.spec.js/home-desktop.png` and `home-mobile.png` regenerated. Checked: content above the first section is pixel-identical, everything below the "first Sunday" section is identical shifted up 140px, and the changes in between are only the seal, the numbers, and the resulting reflow/photo crop.
+
 ## 2026-12-22 - fix/img-refallback
 
 - `js/blocks/render.js` `attachImageFallback`: falls back whenever the image fails and its src is not already the fallback, so a later direct `src` change to another broken URL falls back again (before, the one-time `data-fallback-applied` flag blocked it). If the fallback image itself fails, it stops, so there is no loop. New unit test.
