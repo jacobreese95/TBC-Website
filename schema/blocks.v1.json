@@ -1,0 +1,949 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jacobreese95/TBC-Website/schema/blocks.v1.json",
+  "title": "TBC page document, block schema v1",
+  "description": "Shared page-content format for the TBC Wichita main website and the TBC church app. Text is always plain text, never HTML. See schema/README.md.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "site",
+    "page"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "Always 1 for this schema."
+    },
+    "page": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "Page id, e.g. \"home\"."
+    },
+    "updatedAt": {
+      "type": "string",
+      "description": "Time of the last save (server timestamp on write)."
+    },
+    "updatedBy": {
+      "type": "string",
+      "description": "Uid of the admin who saved. Drafts (contentDrafts) and history only. Never stored in published content/*, which is public and must not expose admin uids, names or emails."
+    },
+    "site": {
+      "enum": [
+        "main",
+        "app",
+        "academy",
+        "gen1"
+      ],
+      "description": "Site id: \"main\" (main website), \"app\" (church app), \"academy\" (Temple Baptist Academy), \"gen1\" (Generation One). The storage doc id is \"{site}_{page}\", e.g. \"main_home\"."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Published version. Every write to the published doc increments it by exactly 1."
+    },
+    "fields": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-zA-Z0-9.-]*$"
+      },
+      "description": "Single text slots. Key is a slot key such as \"app.home.title\"; value is plain text.",
+      "additionalProperties": {
+        "$ref": "#/$defs/plainText"
+      },
+      "maxProperties": 100
+    },
+    "images": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-zA-Z0-9.-]*$"
+      },
+      "description": "Image slots. Key is a slot key such as \"site.home.featurePhoto\".",
+      "additionalProperties": {
+        "$ref": "#/$defs/imageSlot"
+      },
+      "maxProperties": 30
+    },
+    "lists": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-zA-Z0-9.-]*$"
+      },
+      "description": "Ordered block lists. Key is a slot key such as \"site.home.features\".",
+      "additionalProperties": {
+        "$ref": "#/$defs/list"
+      },
+      "maxProperties": 20
+    },
+    "layout": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-zA-Z0-9.-]*$"
+      },
+      "description": "Layout options per slot key.",
+      "additionalProperties": {
+        "$ref": "#/$defs/layout"
+      },
+      "maxProperties": 30
+    },
+    "baseVersion": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Drafts only (contentDrafts): the published version the draft was based on."
+    }
+  },
+  "$defs": {
+    "plainText": {
+      "type": "string",
+      "description": "Plain text. Never HTML; renderers must escape it."
+    },
+    "url": {
+      "type": "string",
+      "description": "https:, mailto:, tel:, or a relative URL (path, ./, ../, #, ?). http:, javascript:, data: and protocol-relative URLs are dropped by renderers."
+    },
+    "imageSrc": {
+      "type": "string",
+      "description": "Relative path, or https: URL on an allowed image host: the site's own origin, firebasestorage.googleapis.com, or the configured R2 public host. data:, http: and other hosts are dropped by renderers."
+    },
+    "bg": {
+      "description": "Palette token or \"none\". Tokens must match ^[a-z0-9_-]{1,40}$. Per site: main/app: slate #7a8fac, teal #4cb8b9, blue #7bafdd, lilac #ac8ce6, lime #b0dc77, plum #8845a5, charcoal #404040, silver #dcdcdc. academy: academyTeal #004c54. gen1: gen1Navy #0D1B40, gen1Cyan #1EC4E8.",
+      "enum": [
+        "none",
+        "slate",
+        "teal",
+        "blue",
+        "lilac",
+        "lime",
+        "plum",
+        "charcoal",
+        "silver",
+        "academyTeal",
+        "gen1Navy",
+        "gen1Cyan"
+      ]
+    },
+    "align": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ]
+    },
+    "spacing": {
+      "description": "Spacing token: none 0, sm 16px, md 32px, lg 64px.",
+      "enum": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Columns on desktop. Mobile stacks to 1."
+        },
+        "align": {
+          "$ref": "#/$defs/align"
+        },
+        "spacing": {
+          "$ref": "#/$defs/spacing"
+        },
+        "bg": {
+          "$ref": "#/$defs/bg"
+        },
+        "preset": {
+          "$ref": "#/$defs/layoutToken",
+          "description": "Optional named layout preset. Token only, never CSS."
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "align": {
+          "$ref": "#/$defs/align"
+        },
+        "bg": {
+          "$ref": "#/$defs/bg"
+        },
+        "hideMobile": {
+          "type": "boolean",
+          "description": "Hide this block on narrow (mobile) screens."
+        }
+      }
+    },
+    "crop": {
+      "type": "object",
+      "description": "Crop rectangle as fractions of the source image (0..1), same shape as the legacy featureCrop.",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "description": "Inline formatting over a range of the plain text. start inclusive, end exclusive, offsets in UTF-16 code units.",
+      "required": [
+        "type",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "bold",
+            "italic",
+            "link"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "href": {
+          "$ref": "#/$defs/url",
+          "description": "Required for type \"link\"."
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "link"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "href"
+        ]
+      }
+    },
+    "cardProps": {
+      "type": "object",
+      "required": [
+        "title",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/plainText"
+        },
+        "text": {
+          "$ref": "#/$defs/plainText"
+        },
+        "image": {
+          "type": "object",
+          "required": [
+            "src"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "src": {
+              "$ref": "#/$defs/imageSrc"
+            },
+            "alt": {
+              "$ref": "#/$defs/plainText"
+            }
+          }
+        },
+        "href": {
+          "$ref": "#/$defs/url"
+        }
+      }
+    },
+    "blockBase": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique within the page. Stable across edits."
+        },
+        "type": {
+          "enum": [
+            "heading",
+            "text",
+            "image",
+            "logo",
+            "button",
+            "card",
+            "cardGrid",
+            "serviceTime",
+            "tile",
+            "divider",
+            "spacer",
+            "embed",
+            "templatePart"
+          ]
+        },
+        "props": {
+          "type": "object"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort position within the region. Blocks without order keep their array position, after ordered ones."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Hidden blocks are kept in the document but not shown to visitors."
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Locked blocks cannot be deleted or moved in the editor (e.g. the app's Admin tile)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "block": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/blockBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "heading"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "text",
+                  "level"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6,
+                    "description": "Heading level 1-6. Each level maps to the type scale in $defs.typeScale."
+                  },
+                  "visualSize": {
+                    "enum": [
+                      "h1",
+                      "h2",
+                      "h3",
+                      "h4",
+                      "h5",
+                      "h6"
+                    ],
+                    "description": "Optional visual size from the type scale ($defs.typeScale), independent of the semantic level. Defaults to the level's size."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "marks": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/mark"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "src": {
+                    "$ref": "#/$defs/imageSrc"
+                  },
+                  "alt": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "crop": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/crop"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Display width in CSS pixels."
+                  },
+                  "fallbackImage": {
+                    "$ref": "#/$defs/imageSrc",
+                    "description": "Shown if src fails to load (img error). The crop is not applied to the fallback."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "logo"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "src": {
+                    "$ref": "#/$defs/imageSrc"
+                  },
+                  "alt": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "href": {
+                    "$ref": "#/$defs/url"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 8,
+                    "maximum": 640,
+                    "description": "Rendered logo height in CSS pixels."
+                  },
+                  "treatment": {
+                    "enum": [
+                      "white",
+                      "original"
+                    ],
+                    "description": "white = white silhouette (filter brightness(0) invert(1)); original = unchanged colours. Logos whose src contains \"tba-seal\" are always rendered as original."
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "src": {
+                          "type": "string",
+                          "pattern": "tba-seal"
+                        }
+                      },
+                      "required": [
+                        "src"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "treatment": {
+                          "const": "original"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "button"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "href"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "href": {
+                    "$ref": "#/$defs/url"
+                  },
+                  "variant": {
+                    "enum": [
+                      "primary",
+                      "secondary",
+                      "ghost",
+                      "text"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "card"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/cardProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cardGrid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "cards"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cards": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/cardProps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "serviceTime"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Either one row ({label, time}) or several ({rows: [{label, time}]}).",
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "time": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "time"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "label": {
+                          "$ref": "#/$defs/plainText"
+                        },
+                        "time": {
+                          "$ref": "#/$defs/plainText"
+                        }
+                      }
+                    }
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "label",
+                      "time"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "rows"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "spacer"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "size": {
+                    "$ref": "#/$defs/spacing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "embed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "provider",
+                  "url"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "provider": {
+                    "enum": [
+                      "youtube",
+                      "vimeo",
+                      "googleMaps"
+                    ],
+                    "description": "Allow-list. Renderers refuse any other provider."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "https URL on the provider's own host."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tile"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/plainText",
+                    "description": "Short icon text, e.g. an emoji."
+                  },
+                  "href": {
+                    "$ref": "#/$defs/url"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "divider"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "style": {
+                    "enum": [
+                      "line",
+                      "space"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "templatePart"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "locked"
+            ],
+            "properties": {
+              "locked": {
+                "const": true
+              },
+              "props": {
+                "type": "object",
+                "required": [
+                  "part"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "part": {
+                    "enum": [
+                      "ministryBar",
+                      "footer"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "imageSlot": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/imageSrc"
+        },
+        "path": {
+          "type": "string",
+          "description": "Optional storage path, e.g. site-assets/site/feature-7f3a.webp."
+        },
+        "alt": {
+          "$ref": "#/$defs/plainText"
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "crop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/crop"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fallbackImage": {
+          "$ref": "#/$defs/imageSrc",
+          "description": "Shown if url fails to load. The crop is not applied to the fallback."
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "required": [
+        "blocks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      }
+    },
+    "palettes": {
+      "description": "Palette tokens per site, with hex values.",
+      "const": {
+        "main": {
+          "slate": "#7a8fac",
+          "teal": "#4cb8b9",
+          "blue": "#7bafdd",
+          "lilac": "#ac8ce6",
+          "lime": "#b0dc77",
+          "plum": "#8845a5",
+          "charcoal": "#404040",
+          "silver": "#dcdcdc"
+        },
+        "app": {
+          "slate": "#7a8fac",
+          "teal": "#4cb8b9",
+          "blue": "#7bafdd",
+          "lilac": "#ac8ce6",
+          "lime": "#b0dc77",
+          "plum": "#8845a5",
+          "charcoal": "#404040",
+          "silver": "#dcdcdc"
+        },
+        "academy": {
+          "academyTeal": "#004c54"
+        },
+        "gen1": {
+          "gen1Navy": "#0D1B40",
+          "gen1Cyan": "#1EC4E8"
+        }
+      }
+    },
+    "layoutToken": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]{1,40}$"
+    },
+    "typeScale": {
+      "description": "Heading level to type scale, matching css/styles.css on the main site.",
+      "const": {
+        "1": {
+          "desktop": "clamp(3.4rem, 9vw, 7rem)",
+          "mobile": "clamp(2.2rem, 9vw, 3.4rem)",
+          "use": "Home hero headline"
+        },
+        "2": {
+          "desktop": "clamp(2rem, 4vw, 3rem)",
+          "use": "Section title (.section-title)"
+        },
+        "3": {
+          "desktop": "1.7rem",
+          "use": "Card title (.feature-card h3)"
+        },
+        "4": {
+          "desktop": "1.25rem",
+          "use": "Sub-heading"
+        },
+        "5": {
+          "desktop": "1rem",
+          "use": "Small heading"
+        },
+        "6": {
+          "desktop": "0.78rem",
+          "use": "Eyebrow / label, uppercase"
+        }
+      }
+    }
+  }
+}
