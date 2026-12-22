@@ -134,7 +134,8 @@
     heading: function (doc, b) {
       var level = parseInt(b.props.level, 10);
       if (!(level >= 1 && level <= 6)) level = 2;
-      return el(doc, "h" + level, "tb-heading tb-heading-" + level, b.props.text);
+      var vs = /^h[1-6]$/.test(b.props.visualSize || "") ? b.props.visualSize : "h" + level;
+      return el(doc, "h" + level, "tb-heading tb-heading-" + level + " tb-size-" + vs, b.props.text);
     },
     text: function (doc, b) {
       var p = el(doc, "p", "tb-text");

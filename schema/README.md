@@ -396,3 +396,7 @@ The web renderer adds class `tb-heading-<level>`.
   tokens, allowed block types) before writing.
 - Caps recommended by the Security review: `fields` <= 100, `images` <= 30,
   `lists` <= 20, `layout` <= 30 keys.
+
+### Heading visual size and seal lock
+- `heading.props.visualSize` (optional, `h1`–`h6`) picks the type-scale size independently of the semantic `level`; the renderer adds class `tb-size-<visualSize>`.
+- The schema enforces `treatment: "original"` for any logo whose `src` contains `tba-seal`, and the renderer forces it too.

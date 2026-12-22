@@ -371,6 +371,17 @@
                     "minimum": 1,
                     "maximum": 6,
                     "description": "Heading level 1-6. Each level maps to the type scale in $defs.typeScale."
+                  },
+                  "visualSize": {
+                    "enum": [
+                      "h1",
+                      "h2",
+                      "h3",
+                      "h4",
+                      "h5",
+                      "h6"
+                    ],
+                    "description": "Optional visual size from the type scale ($defs.typeScale), independent of the semantic level. Defaults to the level's size."
                   }
                 }
               }
@@ -496,7 +507,29 @@
                     ],
                     "description": "white = white silhouette (filter brightness(0) invert(1)); original = unchanged colours. Logos whose src contains \"tba-seal\" are always rendered as original."
                   }
-                }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "src": {
+                          "type": "string",
+                          "pattern": "tba-seal"
+                        }
+                      },
+                      "required": [
+                        "src"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "treatment": {
+                          "const": "original"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
