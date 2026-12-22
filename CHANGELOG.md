@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - fix/save-timeout
+
+- Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.
+
 ## 2026-12-22 - Crop hardening (branch `feature/visual-editor`)
 
 - `js/site-content.js` `applyFeatureCrop` and the editor's `applyCrop` now share `cropPosition()`: Number() + isFinite, values clamped to 0..1 (same rule as `js/blocks/render.js`, which now also clamps).
