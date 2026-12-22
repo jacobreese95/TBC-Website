@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-22 - Visual editor Phase P2 (branch `feature/editor-p2`)
+
+### Added
+- `js/blocks/editor-state.js`: pure editor session state, slot rules (`main.home.features`, `main.home.steps`), schema-validated block factory, style/layout sanitizers, locked-block & `templatePart` guards, local site image/logo catalog, and in-session undo/redo with dirty tracking.
+- `js/blocks/editor-ui.js`: admin-only editor toolbar (`role="toolbar"`), collapsible block inspector side panel (`role="complementary"`), drag-to-reorder and keyboard reorder (`Alt+ArrowUp/Down`), local/hosted image & logo picker (with uploads disabled and the note "Photo uploads are turned off until image hosting is set up."), and `beforeunload` dirty-state warning. Built with `createElement`/`textContent` only (no `innerHTML`).
+- `tests/editor.spec.js`: Playwright tests with stubbed Firebase verifying non-admins see no editor UI and admins can add, edit, style, reorder, pick local logos, undo/redo, and save a schema-v1 document to `website/home`.
+- `tests/blocks.test.mjs`: unit tests for P2 session state, slot type allowlists, locked blocks & `templatePart` guards, TBA seal lock, style/layout token sanitization, and mixed-block slot rendering.
+
+### Changed
+- `js/blocks/render.js`: `renderFeatureCards()` now supports mixed schema-allowed block types inside homepage slots, `includeHidden` for editor mode, and `applySlotLayout()` for validated `cols`/`align`/`spacing`/`bg` tokens while keeping default public slots identical to the visual baselines.
+- `js/site-content.js`: preserves full v1 documents in `apply()`, wires the admin-only P2 editor UI inside `enableEditing()`, keeps the 15s save timeout from `fix/save-timeout`, and saves normalized v1 documents to `website/home` without `updatedBy`.
+- `index.html` and `css/styles.css`: load `editor-state.js` and `editor-ui.js` before `site-content.js`; add styles for v1 block types and the admin-only editor panel/toolbar without altering public page styles.
+
 ## 2026-12-22 - fix/save-timeout
 
 - Homepage editor save gives up after 15s and shows "Not saved – connection timed out" instead of staying on "Saving..." forever. The changes stay on the page so the admin can retry.

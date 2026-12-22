@@ -288,18 +288,42 @@
   // plus the TBA seal on the "Christian School" card of the features group.
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
+  function sortedBlocks(region, includeHidden) {
+    var all = region && Array.isArray(region.blocks) ? region.blocks : [];
+    if (!includeHidden) return orderedVisible(all);
+    return all.map(function (b, i) { return { b: b, i: i }; })
+      .sort(function (a, c) {
+        var ao = a.b && typeof a.b.order === "number" ? a.b.order : Infinity;
+        var co = c.b && typeof c.b.order === "number" ? c.b.order : Infinity;
+        return ao === co ? a.i - c.i : ao - co;
+      })
+      .map(function (x) { return x.b; });
+  }
+
   // options.schoolSeal: true for the default TBA seal, or { src, alt, size }.
-  // Blocks are sorted by "order"; hidden blocks are skipped.
+  // options.includeHidden: render hidden blocks too (for editor mode).
+  // Card blocks keep the legacy .feature-card markup; other schema-allowed
+  // block types in the slot render via renderBlock().
   function renderFeatureCards(region, options) {
     options = options || {};
     var doc = options.document || document;
     var frag = doc.createDocumentFragment();
-    var blocks = orderedVisible(region && Array.isArray(region.blocks) ? region.blocks : []);
+    var blocks = sortedBlocks(region, !!options.includeHidden);
     var seal = options.schoolSeal === true ? SCHOOL_SEAL : (options.schoolSeal && typeof options.schoolSeal === "object" ? options.schoolSeal : null);
     var sealDone = false;
     var index = 0;
     blocks.forEach(function (b) {
-      if (!b || b.type !== "card") return;
+      if (!b || typeof b !== "object") return;
+      if (b.type !== "card") {
+        var node = renderBlock(b, doc, options);
+        if (!node) return;
+        node.classList.add("tb-slot-item");
+        if (b.type === "heading" || b.type === "divider" || b.type === "spacer" || b.type === "text") {
+          node.classList.add("tb-slot-full");
+        }
+        frag.appendChild(node);
+        return;
+      }
       var props = b.props || {};
       var card = el(doc, "article", "feature-card");
       card.appendChild(el(doc, "span", null, pad2(index + 1)));
@@ -313,15 +337,57 @@
         img.setAttribute("loading", "lazy");
         card.appendChild(img);
         sealDone = true;
+      } else if (props.image && props.image.src) {
+        var cimg = el(doc, "img", "tb-card-image");
+        if (setImageSrc(cimg, props.image.src)) {
+          cimg.setAttribute("alt", str(props.image.alt));
+          cimg.setAttribute("loading", "lazy");
+          card.appendChild(cimg);
+        }
       }
       card.appendChild(h3);
       var p = el(doc, "p", null, props.text);
       card.appendChild(p);
       if (b.id != null) card.setAttribute("data-block-id", str(b.id));
-      frag.appendChild(card);
+      if (options.includeHidden) card.setAttribute("data-block-type", "card");
+      if (b.locked === true) card.setAttribute("data-block-locked", "true");
+      if (b.hidden === true) card.setAttribute("data-block-hidden", "true");
+      applyStyle(card, b.style);
+      frag.appendChild(linked(doc, props.href, card));
       index++;
     });
     return frag;
+  }
+
+  // Apply validated layout tokens (cols, align, spacing, bg) to a slot container.
+  // Default values leave inline styles empty so untouched slots match static CSS.
+  function applySlotLayout(container, layout, defaults) {
+    if (!container || !container.style) return;
+    layout = (layout && typeof layout === "object") ? layout : {};
+    defaults = defaults || {};
+    var cols = parseInt(layout.cols, 10);
+    if (isFinite(cols) && cols >= 1 && cols <= 6 && cols !== defaults.cols) {
+      container.setAttribute("data-layout-cols", String(cols));
+    } else if (container.removeAttribute) {
+      container.removeAttribute("data-layout-cols");
+    }
+    if (layout.align === "left" || layout.align === "center" || layout.align === "right") {
+      container.style.textAlign = layout.align === (defaults.align || "left") ? "" : layout.align;
+    } else {
+      container.style.textAlign = "";
+    }
+    if (layout.spacing && Object.prototype.hasOwnProperty.call(SPACING, layout.spacing) && layout.spacing !== (defaults.spacing || "md")) {
+      container.style.gap = SPACING[layout.spacing];
+    } else {
+      container.style.gap = "";
+    }
+    if (isLayoutToken(layout.bg) && layout.bg !== "none" && ALL_PALETTE[layout.bg]) {
+      container.style.backgroundColor = ALL_PALETTE[layout.bg];
+      if (container.classList && container.classList.add) container.classList.add("tb-slot-tinted");
+    } else {
+      container.style.backgroundColor = "";
+      if (container.classList && container.classList.remove) container.classList.remove("tb-slot-tinted");
+    }
   }
 
   function isSeal(src) {
@@ -380,6 +446,7 @@
     renderBlock: renderBlock,
     renderRegion: renderRegion,
     renderFeatureCards: renderFeatureCards,
+    applySlotLayout: applySlotLayout,
     replaceChildren: replaceChildren,
     editKey: editKey,
     findEditElements: findEditElements,
