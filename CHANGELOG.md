@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 - Statement of Faith completed from the live church site (branch `content/statement-of-faith`)
+
+- About page (`about.html`), Statement of Faith: added the 8 doctrines from the "Our Beliefs" page of the current live church site (https://www.tbcwichita.com/about/our-beliefs--7, linked from /about) that were missing: Satan; Creation; Fall of Mankind; Atonement for Sin; Of Justification; Resurrection of Jesus; Tithes, Offerings Spiritual Gifts; Marriage and Family. The accordion now has 15 doctrines, in the old site's order.
+- Each added doctrine uses the existing accordion markup (`<details><summary>…</summary>` inside `.doctrine`), the old site's heading and wording verbatim (its lead line and body paragraphs as separate `<p>` elements), and the old site's scripture references as written, joined with " · " in a `<p class="verses">` line.
+- The 7 existing doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) are unchanged.
+- The about page beliefs are static HTML; they are not editor-driven (about.html has no `data-cms` keys and does not load `site-content.js`).
+
+
 ## 2026-12-22 - ux/bar-navy
 
 - Ministry bar labels (`js/ministry-bar.js`): changed from white (3.31:1 on #7a8fac) to navy #0D1B40 (5.09:1), bold, uppercase, letter-spacing .04em, 15.2px (14px at 860px wide and below). The bar and logo box background stays #7a8fac; boxes, sizes and white silhouettes are unchanged. Hover underlines the link (3px offset, 2px thickness). Keyboard focus shows a 2px white outline with 2px offset and 4px radius. Scoped to `.ministry-bar a` (and `.ministry-bar a .label`), so other `.label` elements are not affected.
