@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 - Visual editor P2: merge main e65a0a2, backup kept on the box only (branch `feature/editor-p2`)
+
+- Merged `origin/main` `e65a0a2` (fix/img-refallback PR #16, fix/bar-860 PR #17). Conflicts in `CHANGELOG.md` and `tests/blocks.test.mjs` resolved by keeping both sides; `render.js` keeps main's re-fallback logic.
+- Removed `backups/website-home_2026-12-22.json` from the repo (`git rm`); the L-3 backup is kept on the box only. `backups/` added to `.gitignore`.
+
 ## 2026-12-22 - Visual editor P2 review fixes (branch `feature/editor-p2`)
 
 - Merged `origin/main` `e213f7b` (Academy link, accessibility, QA per-run test port). The merge commit had left conflict markers in `CHANGELOG.md` and `css/styles.css`; both sides are kept and the markers removed.
@@ -11,7 +16,7 @@
 - Design 6: Save is labelled "Save & Publish"; the panel ends with "Ministry bar & footer are locked site-wide template parts."; the "Add a new photo" button is removed while uploads are off (the note stays).
 - Security L-1: `text` block marks keep only bold, italic and link; start/end must be integers with 0 <= start < end <= text length; link marks whose href fails `safeUrl` are dropped; extra keys are dropped.
 - Security L-2: blocks whose type is not allowed in the slot are dropped, except locked `templatePart` blocks; block ids must match `^[A-Za-z0-9._-]{1,64}$`, otherwise a fresh id is generated (duplicates too). `sanitize.js` exports `isValidBlockId` and `isKnownBlockType`.
-- Security L-3: read-only export of the live `website/home` doc saved at `backups/website-home_2026-12-22.json` (Firestore REST format). No Firestore writes.
+- Security L-3: read-only export of the live `website/home` doc saved on the box only at `/workspace/tbc-main-site/backups/website-home_2026-12-22.json` (Firestore REST format), not in this public repo. No Firestore writes.
 - Tests: unit tests for L-1 and L-2; Playwright checks for contrast, 44px targets, toolbar overlap, focus ring, hidden upload button and the new labels.
 
 ## 2026-12-22 - Visual editor Phase P2 (branch `feature/editor-p2`)
@@ -26,6 +31,15 @@
 - `js/blocks/render.js`: `renderFeatureCards()` now supports mixed schema-allowed block types inside homepage slots, `includeHidden` for editor mode, and `applySlotLayout()` for validated `cols`/`align`/`spacing`/`bg` tokens while keeping default public slots identical to the visual baselines.
 - `js/site-content.js`: preserves full v1 documents in `apply()`, wires the admin-only P2 editor UI inside `enableEditing()`, keeps the 15s save timeout from `fix/save-timeout`, and saves normalized v1 documents to `website/home` without `updatedBy`.
 - `index.html` and `css/styles.css`: load `editor-state.js` and `editor-ui.js` before `site-content.js`; add styles for v1 block types and the admin-only editor panel/toolbar without altering public page styles.
+
+## 2026-12-22 - fix/bar-860
+
+- Ministry bar: logo boxes switch to 180x60 at 860px and below (was 760px), keeping the 2.5rem gap down to 761px, so the three logos stay on one row between 761 and 860px (Design measured a wrap at 761-831px). At 760px and below nothing changes. `docs/ministry-bar.md` updated to match the live code (labels 1.2rem bold).
+
+## 2026-12-22 - fix/img-refallback
+
+- `js/blocks/render.js` `attachImageFallback`: falls back whenever the image fails and its src is not already the fallback, so a later direct `src` change to another broken URL falls back again (before, the one-time `data-fallback-applied` flag blocked it). If the fallback image itself fails, it stops, so there is no loop. New unit test.
+
 ## Unreleased - Hero media performance (`perf/hero-media`)
 - `welcome.mp4`: re-encoded with ffmpeg to H.264 1280x720, CRF 28, preset slow, `+faststart`. Same 25.6 s length, and the AAC audio track is kept because the hero has a "Tap for sound" button. Size went from about 5.25 MB to about 1.08 MB (SSIM about 0.983 against the original).
 - New poster frame `img/hero-poster.webp` (1280x720, about 42 KB), taken at 6 s into the video. It replaces `tbc-logo-clear.png` as the video `poster`. The video now has `preload="metadata"`, `muted`, `playsinline`, and width/height.

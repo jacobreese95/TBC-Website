@@ -579,3 +579,19 @@ test("L-2: disallowed block types are dropped (locked templateParts kept); ids l
   assert.equal(B.isKnownBlockType({ type: "templatePart", locked: true }), true);
   assert.equal(B.isKnownBlockType({ type: "templatePart" }), false);
 });
+
+test("image fallback: a later src change to another broken URL falls back again; a failing fallback does not loop", () => {
+  const listeners = {};
+  const attrs = { src: "https://firebasestorage.googleapis.com/broken-1.jpg" };
+  const img = { style: { objectPosition: "10% 20%" }, complete: false, addEventListener: (t, f) => { listeners[t] = f; }, setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: (k) => (k in attrs ? attrs[k] : null) };
+  assert.equal(B.attachImageFallback(img, "people-of-tbc.jpg"), true);
+  listeners.error();
+  assert.equal(attrs.src, "people-of-tbc.jpg");
+  attrs.src = "https://firebasestorage.googleapis.com/broken-2.jpg";
+  img.style.objectPosition = "30% 40%";
+  listeners.error();
+  assert.equal(attrs.src, "people-of-tbc.jpg");
+  assert.equal(img.style.objectPosition, "");
+  listeners.error();
+  assert.equal(attrs.src, "people-of-tbc.jpg");
+});
