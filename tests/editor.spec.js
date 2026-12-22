@@ -215,4 +215,27 @@ test.describe("Phase P2 design review fixes", () => {
     const b = await page.locator("#cmsSave").evaluate((el) => getComputedStyle(el).outlineColor);
     expect(b).toBe("rgb(255, 255, 255)");
   });
+
+  test("login button #loginGo uses #4f7394 with readable white text (>= 4.5:1)", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    await page.locator("#openLogin").click();
+    const go = page.locator("#loginGo");
+    await expect(go).toBeVisible();
+    await expect(go).toHaveCSS("background-color", "rgb(79, 115, 148)");
+    const c = await go.evaluate((el) => { const s = getComputedStyle(el); return { fg: s.color, bg: s.backgroundColor }; });
+    expect(c.fg).toBe("rgb(255, 255, 255)");
+    expect(contrast(rgb(c.fg), rgb(c.bg))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  for (const width of [390, 900]) {
+    test(`at ${width}px editor toolbar buttons are >= 44px tall`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.addInitScript(makeFirebaseStub({ signedIn: true, isAdmin: true, initialDoc: null }), { signedIn: true, isAdmin: true, initialDoc: null });
+      await page.goto("/", { waitUntil: "load" });
+      await expect(page.locator("#tbcEditBar")).toBeVisible();
+      const hs = await page.locator(".edit-bar button").evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => [e.id || e.className, e.getBoundingClientRect().height]));
+      expect(hs.length).toBeGreaterThan(0);
+      for (const [id, h] of hs) expect(h, id + " height").toBeGreaterThanOrEqual(44);
+    });
+  }
 });

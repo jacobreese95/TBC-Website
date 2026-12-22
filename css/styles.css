@@ -201,7 +201,7 @@ body.editing #cms-feature-photo{cursor:pointer}
 .login-card input{width:100%;border:0;background:#f3f3f3;border-radius:12px;padding:.75rem;font:500 1rem Outfit,sans-serif}
 .login-actions{display:flex;gap:.5rem;margin-top:1rem}
 .login-actions button{border:0;border-radius:999px;padding:.7rem 1rem;font-weight:700;cursor:pointer}
-#loginGo{background:#7bafdd;color:#fff}
+#loginGo{background:#4f7394;color:#fff}
 #loginClose{background:#eee;color:#404040}
 #loginError{color:#a33;font-size:.85rem}
 
@@ -448,6 +448,8 @@ main p a:not(.btn):not(.text-link), main li a:not(.btn), .content-block a:not(.b
   .tbc-action-row button{min-height:44px;min-width:44px}
   .tbc-block-item{min-height:44px}
   .tbc-slot-tab,.tbc-ed-btn-primary,.tbc-ed-btn-sec,#pickerClose{min-height:44px}
+  /* Design follow-up: editor toolbar buttons at least 44px tall on small screens */
+  .edit-bar button,body.editing .edit-bar button{min-height:44px}
 }
 .tbc-editor-panel :focus-visible,
 #photoPicker :focus-visible,

@@ -93,7 +93,7 @@
       var slotKey = "main.home." + group;
       if (isV1 || (data[group] && data[group].length)) {
         if (v1) {
-          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists[slotKey] || { blocks: [] }));
+          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists[slotKey] || { blocks: [] })));
           if (window.TBCBlocks.applySlotLayout && v1.layout && v1.layout[slotKey]) {
             window.TBCBlocks.applySlotLayout(grid, v1.layout[slotKey], { cols: group === "features" ? 2 : 4, align: "left", spacing: "md", bg: "none" });
           }

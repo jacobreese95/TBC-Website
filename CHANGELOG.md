@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 - Visual editor P2: merge main a52ec2c, Design follow-ups, deploy exclusions (branch `feature/editor-p2`)
+
+- Merged `origin/main` `a52ec2c` (includes content/home-numbering, PR #18). Conflicts in `CHANGELOG.md`, `js/blocks/render.js` and `js/site-content.js` resolved by keeping both sides' entries and the editor's mixed-block/layout rendering, with main's plain numbering and no seal.
+- Editor: the editor no longer adds the TBA seal or pads numbers. Removed `SCHOOL_SEAL`, `pad2` and the seal insertion from `render.js` (keeps `includeHidden`, mixed block types and card images); removed `addSchoolSeal()` and the `schoolSeal` option from `site-content.js`; the editor's `renumber()` and fallback renderer write plain 1-4; `editor-ui.js` no longer passes `schoolSeal`.
+- Design: the editor login button `#loginGo` uses #4f7394 with white text (about 5.0:1) instead of #7bafdd (2.33:1). At 900px and below, `.edit-bar` buttons have `min-height: 44px`. Playwright checks added for both.
+- Deploy: added `.assetsignore` at the repo root (the deploy root) excluding `backups/`, `tests/`, `node_modules/`, `.git/`, `.github/`, `scripts/`, `schema/`, `docs/`, `CHANGELOG.md`, `README.md`, `TESTING.md`, package files and test configs. The L-3 backup remains on the box only, at `/workspace/tbc-main-site/backups/website-home_2026-12-22.json`.
+- Home visual baselines are main's regenerated ones from content/home-numbering.
+
 ## 2026-12-22 - Visual editor P2: merge main e65a0a2, backup kept on the box only (branch `feature/editor-p2`)
 
 - Merged `origin/main` `e65a0a2` (fix/img-refallback PR #16, fix/bar-860 PR #17). Conflicts in `CHANGELOG.md` and `tests/blocks.test.mjs` resolved by keeping both sides; `render.js` keeps main's re-fallback logic.
