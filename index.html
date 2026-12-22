@@ -36,7 +36,7 @@
       
     </a>
     <div class="header-actions">
-      <a class="btn btn-primary header-visit" href="visit.html">Plan a Visit</a>
+      <a class="btn btn-primary header-visit" href="visit.html">Plan Your Visit</a>
       <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav" onclick="var n=document.getElementById('mainNav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false')">Menu</button>
     </div>
     <nav class="nav" id="mainNav" aria-label="Main">
@@ -51,16 +51,16 @@
 </header>
 <main id="main" tabindex="-1">
   <section class="hero-full" id="heroVideoWrap">
-    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720">
+    <video id="heroVideo" class="hero-video-seeking" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720" tabindex="-1">
       <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
     </video>
-    <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" decoding="async">
+    <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
     <div class="hero-shade"></div>
     <div class="hero-copy">
       <p class="eyebrow" data-cms="heroEyebrow">Temple Baptist Church · Wichita</p>
       <h1><span data-cms="heroTitleLine1">Welcome</span><br><span data-cms="heroTitleLine2">Home.</span></h1>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="visit.html"><span data-cms="heroCtaVisit">Plan a Visit →</span></a>
+        <a class="btn btn-primary" href="visit.html"><span data-cms="heroCtaVisit">Plan Your Visit →</span></a>
         <a class="btn btn-ghost" href="sermons.html"><span data-cms="heroCtaSermons">Watch Sermons →</span></a>
         <a class="btn btn-ghost" href="#service-times"><span data-cms="heroCtaTimes">Service Times →</span></a>
       </div>
@@ -112,7 +112,7 @@
         <article class="feature-card"><span>3</span><h3 data-cms="step3Title">Grab a coffee</h3><p data-cms="step3Text">Get a cup of coffee and let us get to know you. We are glad you are here.</p></article>
         <article class="feature-card"><span>4</span><h3 data-cms="step4Title">Worship with us</h3><p data-cms="step4Text">Come and worship with us. Christ-honoring music and Bible preaching from the King James Bible.</p></article>
       </div>
-      <p style="margin-top:1.5rem;"><a class="btn btn-primary" href="visit.html"><span data-cms="stepsCtaVisit">Plan a Visit</span></a> <a class="btn btn-secondary" href="contact.html"><span data-cms="stepsCtaContact">Contact Us</span></a></p>
+      <p style="margin-top:1.5rem;"><a class="btn btn-primary" href="visit.html"><span data-cms="stepsCtaVisit">Plan Your Visit</span></a> <a class="btn btn-secondary" href="contact.html"><span data-cms="stepsCtaContact">Contact Us</span></a></p>
     </div>
   </section>
 </main>
@@ -120,11 +120,12 @@
   <div class="container footer-grid">
     <div><h3>Temple Baptist Church</h3><p>11801 E Lincoln St<br>Wichita, KS 67207</p><p><a href="tel:+13163480260">(316) 348-0260</a><br><a href="mailto:tbcwichita@gmail.com">tbcwichita@gmail.com</a></p></div>
     <div><h3>Service Times</h3><p>Sunday School — 9:45 AM<br>Sunday Morning — 11:00 AM<br>Sunday Evening — 5:00 PM<br>Wednesday — 7:00 PM</p></div>
-    <div><h3>Quick Links</h3><p><a href="visit.html">Plan a Visit</a><br><a href="about.html">What We Believe</a><br><a href="sermons.html">Sermons &amp; Live</a><br><a href="give.html">Give</a><br><a href="privacy.html">Privacy Policy</a></p></div>
+    <div><h3>Quick Links</h3><p><a href="visit.html">Plan Your Visit</a><br><a href="about.html">What We Believe</a><br><a href="sermons.html">Sermons &amp; Live</a><br><a href="give.html">Give</a><br><a href="privacy.html">Privacy Policy</a></p></div>
   </div>
   <div class="container footer-bottom"><p>© <span id="year"></span> Temple Baptist Church · Wichita, Kansas · Independent Baptist <a class="tiny-login" href="#" id="openLogin">Login</a></p></div>
 </footer>
 <script src="js/ministry-bar.js"></script>
+<script src="js/plan-visit.js" defer></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
   (function () {
@@ -142,17 +143,103 @@
       video.removeAttribute('autoplay');
       video.pause();
       video.preload = 'none';
+      video.classList.remove('hero-video-seeking');
       video.classList.add('hero-video-off');
       var u = document.getElementById('heroUnmute');
       if (u) u.hidden = true;
     }
     if (reduceMotion && reduceMotion.matches) { showPosterOnly(); return; }
     if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', function (e) { if (e.matches) showPosterOnly(); });
-    function tryPlay(){ if (video.classList.contains('hero-video-off')) return; var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+    var START_OFFSET = 3.6;
+    var revealed = false;
+    function revealVideo(){
+      if (revealed) return;
+      revealed = true;
+      video.classList.remove('hero-video-seeking');
+    }
+    function maybeReveal(){
+      if (revealed || video.classList.contains('hero-video-off')) return;
+      if (video.readyState >= 2 && video.currentTime >= START_OFFSET - 0.05) {
+        revealVideo();
+      }
+    }
+    function seekPastIntro(){
+      if (video.classList.contains('hero-video-off')) return;
+      if (video.readyState >= 1 && video.currentTime < START_OFFSET) {
+        try { video.currentTime = START_OFFSET; } catch (e) {}
+      }
+      maybeReveal();
+    }
+    function tryPlay(){
+      if (video.classList.contains('hero-video-off')) return;
+      seekPastIntro();
+      var p = video.play();
+      if (p && p.catch) p.catch(function(){});
+    }
     video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    seekPastIntro();
     if (video.readyState >= 2) tryPlay();
+    video.addEventListener('loadedmetadata', seekPastIntro);
+    video.addEventListener('seeked', maybeReveal);
+    video.addEventListener('play', seekPastIntro);
+    video.addEventListener('playing', seekPastIntro);
     video.addEventListener('canplay', tryPlay);
     video.addEventListener('loadeddata', tryPlay);
+    // Loop before the white outro card. Frame sampling of welcome.mp4: the last content
+    // frame is at 21.000s and the first pure-white frame (a keyframe) is at 21.033s.
+    // LOOP_END = 20.5 leaves ~0.53s for a late timeupdate (~250ms cadence) on browsers
+    // without requestVideoFrameCallback.
+    var LOOP_END = 20.5;
+    function loopEnd(){
+      var end = LOOP_END;
+      if (video.duration && isFinite(video.duration) && video.duration - 0.05 < end) end = video.duration - 0.05;
+      return end;
+    }
+    function wrapLoop(){
+      if (video.classList.contains('hero-video-off')) return;
+      var end = loopEnd();
+      if (end > START_OFFSET + 0.5 && video.currentTime >= end) {
+        try { video.currentTime = START_OFFSET; } catch (e) {}
+      }
+    }
+    video.addEventListener('timeupdate', function () {
+      if (video.classList.contains('hero-video-off')) return;
+      if (video.currentTime < START_OFFSET) {
+        seekPastIntro();
+      } else {
+        maybeReveal();
+        wrapLoop();
+      }
+    });
+    if (video.requestVideoFrameCallback) {
+      (function watchFrames(){
+        video.requestVideoFrameCallback(function (now, meta) {
+          if (meta && typeof meta.mediaTime === 'number' && !video.classList.contains('hero-video-off')) {
+            var end = loopEnd();
+            if (end > START_OFFSET + 0.5 && meta.mediaTime >= end && video.currentTime >= START_OFFSET) {
+              try { video.currentTime = START_OFFSET; } catch (e) {}
+            }
+          }
+          watchFrames();
+        });
+      })();
+    }
+    video.addEventListener('ended', function () {
+      if (video.classList.contains('hero-video-off')) return;
+      try { video.currentTime = START_OFFSET; } catch (e) {}
+      tryPlay();
+    });
+    setTimeout(function () {
+      if (!revealed && !video.classList.contains('hero-video-off') && video.readyState >= 2) {
+        seekPastIntro();
+        revealVideo();
+      }
+    }, 2500);
     document.addEventListener('click', tryPlay, { once: true });
     var unmute = document.getElementById('heroUnmute');
     if (unmute) unmute.addEventListener('click', function (e) {

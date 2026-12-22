@@ -66,7 +66,7 @@
     { key: "heroEyebrow", group: "Hero", label: "Eyebrow" },
     { key: "heroTitleLine1", group: "Hero", label: "Title, line 1" },
     { key: "heroTitleLine2", group: "Hero", label: "Title, line 2" },
-    { key: "heroCtaVisit", group: "Hero", label: "Button: Plan a Visit" },
+    { key: "heroCtaVisit", group: "Hero", label: "Button: Plan Your Visit" },
     { key: "heroCtaSermons", group: "Hero", label: "Button: Watch Sermons" },
     { key: "heroCtaTimes", group: "Hero", label: "Button: Service Times" },
     { key: "timesEyebrow", group: "Service times & location", label: "Eyebrow" },
@@ -86,7 +86,7 @@
     { key: "appCta", group: "Church app band", label: "Button: Open Church App" },
     { key: "stepsEyebrow", group: "First Sunday intro", label: "Eyebrow" },
     { key: "stepsTitle", group: "First Sunday intro", label: "Heading" },
-    { key: "stepsCtaVisit", group: "First Sunday intro", label: "Button: Plan a Visit" },
+    { key: "stepsCtaVisit", group: "First Sunday intro", label: "Button: Plan Your Visit" },
     { key: "stepsCtaContact", group: "First Sunday intro", label: "Button: Contact Us" }
   ];
   var HOME_TEXT_KEYS = {};

@@ -9,7 +9,62 @@
 - `js/site-content.js`: saved homepage text is applied with `textContent`. Admins can edit it inline (click, then type; Enter finishes). A label inside a link does not navigate while editing.
 - `js/blocks/editor-ui.js`: new "Page text" section in the panel, grouped by section, with undo/redo. Saved to the same `website/home` document by "Save & Publish".
 - Header, ministry bar and footer text: plan only. They stay locked site-wide template parts.
+- Merged `origin/main` `5f5835e` (navy ministry bar, full-bleed hero, hero start and loop fixes, Statement of Faith, Plan Your Visit prompt and copy). Conflicts in `CHANGELOG.md`, `css/styles.css` and `index.html` resolved by keeping both sides. In `index.html`, main's hero markup and the renamed "Plan Your Visit" button labels are kept, with the P3 `data-cms` spans inside them; the panel labels for `heroCtaVisit` and `stepsCtaVisit` now say "Plan Your Visit".
 - Tests: 5 unit tests and 4 Playwright tests for P3.
+
+## 2026-12-22 - Plan Your Visit copy (branch polish/plan-visit-copy)
+
+- visit.html: the H1 and the page title now say "Plan Your Visit" (title: "Plan Your Visit | Temple Baptist Church Wichita") to match the renamed buttons and links. The nav item stays "Visit".
+- Slide-in card (js/plan-visit.js): copy changed from "Plan your visit: service times, what to expect, where to park." to "Plan your visit: service times, what to expect, and more." until parking and door details are available.
+- Tests: tests/plan-visit.spec.js checks the new card copy; tests/smoke.spec.js expects the new visit.html title.
+
+
+## 2026-12-22 - Plan Your Visit prompt (branch ux/plan-visit)
+
+- Entry points consolidated. Every Plan Your Visit link already pointed to visit.html, but the labels said "Plan a Visit". They now all say "Plan Your Visit": the header button on every page, the homepage hero primary button (keeps its arrow), the homepage button under "Here's what your first Sunday looks like.", and the footer Quick Links on every page. The main nav item stays "Visit" (short nav label), and the visit page h1 and title stay "Plan a Visit".
+- Header button: still the existing #4f7394 pill, now with a 2px white ring so it stands out on every header, including the transparent homepage header. On visit.html it shows as the current page (white fill, #4f7394 ring, #3d5a75 text, aria-current="page"). It fits at 320, 360 and 390px next to the logo and the 44px Menu button.
+- New js/plan-visit.js (loaded with defer after js/ministry-bar.js on all public pages):
+  - Mobile (760px and below): a sticky bottom bar with one "Plan Your Visit" button, on every public page except visit.html. It slides away while the ministry bar or footer is on screen, and on the homepage while the hero's own "Plan Your Visit" button is on screen, so it never covers the buttons of the full-viewport hero (IntersectionObserver), and the ministry bar (the last element) gets extra bottom padding on those pages so the bar never covers the end of the content. Not shown on desktop, where the header button is always visible.
+  - Slide-in card: bottom-right on desktop, a bottom sheet on phones, sitting above the sticky bar while that bar is showing. Appears after 40% of the page is scrolled or 20 seconds, whichever comes first. Copy: "First time at Temple Baptist?" / "Plan your visit: service times, what to expect, where to park." Buttons: "Plan My Visit" (visit.html), "No thanks", and a close button.
+  - Shown once per visit (sessionStorage). After "No thanks", the close button, Esc, or "Plan My Visit" it stays hidden for 14 days (localStorage timestamp). Every storage access is in try/catch. Never shown on visit.html. ?pv=off turns it off for tests and previews.
+  - Accessibility: non-modal role="region" with aria-live="polite", no focus trap, focus is not moved when it appears, Esc closes it, and if focus was inside it, focus returns to where it was. 44px targets, visible focus rings. No slide animation with prefers-reduced-motion: reduce.
+  - No layout shift: the bar and card are position: fixed and injected by script after load; the header button is in the static HTML.
+- Tests: tests/plan-visit.spec.js (Playwright: trigger by time and scroll, dismiss, 14-day suppression and expiry, Esc, close button, once per session, not on visit.html, blocked storage, ?pv=off, sticky bar hiding over the ministry bar and footer, header fit at 320/360/390, consistent labels) and tests/plan-visit.test.mjs (unit checks), added to npm test. tests/visual.spec.js suppresses the card through localStorage so the baselines cannot pick it up.
+- Home visual baselines (home-desktop.png, home-mobile.png) updated for the intended changes: the renamed header button with its white ring, the renamed hero and lower buttons, the renamed footer link, and the mobile sticky bar.
+
+## 2026-12-22 - Statement of Faith: the 7 original doctrines now use the live site's exact wording (branch `content/sof-verbatim-7`)
+
+- About page (`about.html`), Statement of Faith: replaced the 7 original doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) with the live site's exact wording and verse lines from https://www.tbcwichita.com/about/our-beliefs--7. "God the Son — Jesus Christ" is now "God the Son Jesus Christ" and "Last Things" is now "The End Times". Verse lines match the live site exactly, quirks included (for example "Psalm 156"); verses the live site doesn't list (Psalm 12:6-7, Isaiah 7:14, Acts 1:9-11) are gone. Same accordion markup, with the lead line and body paragraphs as separate `<p>` elements. All 15 doctrines now match the live site verbatim, in its order.
+
+
+## 2026-12-22 - Statement of Faith completed from the live church site (branch `content/statement-of-faith`)
+
+- About page (`about.html`), Statement of Faith: added the 8 doctrines from the "Our Beliefs" page of the current live church site (https://www.tbcwichita.com/about/our-beliefs--7, linked from /about) that were missing: Satan; Creation; Fall of Mankind; Atonement for Sin; Of Justification; Resurrection of Jesus; Tithes, Offerings Spiritual Gifts; Marriage and Family. The accordion now has 15 doctrines, in the old site's order.
+- Each added doctrine uses the existing accordion markup (`<details><summary>…</summary>` inside `.doctrine`), the old site's heading and wording verbatim (its lead line and body paragraphs as separate `<p>` elements), and the old site's scripture references as written, joined with " · " in a `<p class="verses">` line.
+- The 7 existing doctrines (The Bible; God the Father; God the Son — Jesus Christ; God the Holy Spirit; Salvation; The Church; Last Things) are unchanged.
+- The about page beliefs are static HTML; they are not editor-driven (about.html has no `data-cms` keys and does not load `site-content.js`).
+
+## 2026-12-22 - fix/hero-loop-end
+
+- `index.html`: the homepage hero video now loops back to `START_OFFSET` (3.6s) at `LOOP_END = 20.5s`, before the white outro card (last content frame 21.000s, first pure-white frame 21.033s), so the white card never shows. Checked per presented frame with `requestVideoFrameCallback` where supported, with `timeupdate` as the fallback; `ended` also seeks back to 3.6s and replays. If the video is shorter than expected, the loop point is capped at `duration - 0.05s`.
+
+## 2026-12-22 - ux/hero-fullbleed
+
+- `css/styles.css`, `index.html`: rebuilt the homepage hero (`.hero-full`) to match Victory Baptist Church's full-bleed pattern across all viewports (1280, 860, 800, 390): `min-height: 100svh; height: 100dvh` (with `100vh` fallback), `object-fit: cover` full-bleed background video over an always-present `fetchpriority="high"` poster (`img/hero-poster.webp`) with `START_OFFSET = 3.6s` and `.hero-video-seeking` no-white-flash reveal.
+- iOS/Android autoplay reliability: explicitly sets `video.muted = true`, `video.defaultMuted = true`, `video.playsInline = true`, and `playsinline`/`webkit-playsinline` attributes in JS.
+- Contrast & scrim: two-layer scrim (`.hero-shade` vertical gradient + `.hero-copy::before` radial scrim, plus darkened `.site-header.overlay` top gradient and `.hero-actions .btn-ghost` tint) keeps white overlay copy, eyebrow (`#f0f2f5`), ghost buttons, and header nav >= 4.5:1 even against the brightest frames of `welcome.mp4`.
+- `prefers-reduced-motion: reduce` hides the video and sound button and shows the static poster only; `preload="metadata"` on the hero video and `loading="lazy"` on below-the-fold images preserved.
+- Updated `tests/__screenshots__/visual.spec.js/home-mobile.png` for the intentional mobile full-bleed hero change (`home-desktop.png` passed unchanged).
+
+## 2026-12-22 - fix/hero-video-start
+
+- `index.html`: start `welcome.mp4` at `3.6s` (the first non-white frame and an exact H.264 keyframe, past the white "One word that describes" intro) by setting `video.currentTime = 3.6` on init (when metadata is already loaded), `loadedmetadata`, `play`, `playing`, `timeupdate` (including loop wraparound), and `ended`. Keeps `preload="metadata"`, reduced-motion poster behaviour, and "Tap for sound" unchanged.
+- No white flash on initial load: `video#heroVideo` starts with `.hero-video-seeking` (`opacity: 0`) over `img/hero-poster.webp` (1280x720 dark indoor frame) until the seek to `3.6s` lands (`seeked`/`timeupdate`/`playing` with `readyState >= 2` and `currentTime >= 3.55`, plus a 2.5s fallback so it never stays hidden). Merged `origin/main` (`ce6d96b`).
+
+## 2026-12-22 - ux/bar-navy
+
+- Ministry bar labels (`js/ministry-bar.js`): changed from white (3.31:1 on #7a8fac) to navy #0D1B40 (5.09:1), bold, uppercase, letter-spacing .04em, 15.2px (14px at 860px wide and below). The bar and logo box background stays #7a8fac; boxes, sizes and white silhouettes are unchanged. Hover underlines the link (3px offset, 2px thickness). Keyboard focus shows a 2px white outline with 2px offset and 4px radius. Scoped to `.ministry-bar a` (and `.ministry-bar a .label`), so other `.label` elements are not affected.
+- Footer links checked: links #8cc0ec 5.36:1, bottom text #a9b6c9 5.05:1, body text #dcdcdc 7.56:1, headings #fff 10.37:1, all on #404040. All pass 4.5:1, so no footer colour changed.
 
 ## 2026-12-22 - Visual editor P2: merge main a52ec2c, Design follow-ups, deploy exclusions (branch `feature/editor-p2`)
 
