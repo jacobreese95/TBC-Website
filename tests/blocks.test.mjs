@@ -13,7 +13,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 require(path.join(root, "js/blocks/sanitize.js"));
 require(path.join(root, "js/blocks/migrate.js"));
 require(path.join(root, "js/blocks/render.js"));
-const B = require(path.join(root, "js/blocks/load.js"));
+require(path.join(root, "js/blocks/load.js"));
+const B = require(path.join(root, "js/blocks/editor-state.js"));
 const schema = JSON.parse(fs.readFileSync(path.join(root, "schema/blocks.v1.json"), "utf8"));
 const contentJson = JSON.parse(fs.readFileSync(path.join(root, "content.json"), "utf8"));
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -358,7 +359,7 @@ test("image fallback: failed image swaps to fallback and drops the crop", () => 
 });
 
 test("no innerHTML anywhere in site-content.js or js/blocks/", () => {
-  for (const f of ["js/site-content.js", "js/blocks/sanitize.js", "js/blocks/migrate.js", "js/blocks/render.js", "js/blocks/load.js"]) {
+  for (const f of ["js/site-content.js", "js/blocks/sanitize.js", "js/blocks/migrate.js", "js/blocks/render.js", "js/blocks/load.js", "js/blocks/editor-state.js", "js/blocks/editor-ui.js"]) {
     const src = fs.readFileSync(path.join(root, f), "utf8").replace(/\/\/.*$/gm, "");
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(src), f);
   }
@@ -403,6 +404,180 @@ test("info: render.js header comment matches the URL policy", () => {
   const src = fs.readFileSync(path.join(root, "js/blocks/render.js"), "utf8");
   assert.ok(!/Image sources may\s*\n\s*\*\s*also be data:/.test(src));
   assert.ok(!/URLs must be http:/.test(src));
+});
+
+// ------------------------------------------ Phase P2: editor state & session
+test("P2: add, edit, move, drag-reorder, remove, undo/redo, dirty state and schema validity", () => {
+  const initial = B.migrateLegacyHome(contentJson);
+  const session = B.createEditorSession(initial);
+  assert.equal(session.isDirty(), false);
+  assert.equal(session.canUndo(), false);
+
+  // Add a heading with visualSize and a ghost button to main.home.features
+  const hId = session.addBlock("main.home.features", "heading");
+  assert.ok(hId);
+  assert.equal(session.isDirty(), true);
+  assert.equal(session.canUndo(), true);
+  assert.equal(session.updateBlock("main.home.features", hId, {
+    props: { text: "Our Ministries", level: 2, visualSize: "h3" },
+    style: { align: "center", bg: "teal" }
+  }), true);
+
+  const btnId = session.addBlock("main.home.features", "button", hId);
+  assert.ok(btnId);
+  assert.equal(session.updateBlock("main.home.features", btnId, {
+    props: { label: "Plan a Visit", href: "visit.html", variant: "ghost" }
+  }), true);
+
+  // Slot layout tokens
+  assert.equal(session.updateSlotLayout("main.home.features", { cols: 3, spacing: "lg", align: "center", bg: "silver" }), true);
+
+  // Reject disallowed block type in slot
+  assert.equal(session.addBlock("main.home.features", "templatePart"), null);
+  assert.equal(session.addBlock("main.home.features", "unknownType"), null);
+
+  // Move up & drag-reorder
+  const beforeOrder = session.getDoc().lists["main.home.features"].blocks.map((b) => b.id);
+  assert.equal(session.moveBlock("main.home.features", btnId, -1), true);
+  const afterMove = session.getDoc().lists["main.home.features"].blocks.map((b) => b.id);
+  assert.equal(afterMove.indexOf(btnId), beforeOrder.indexOf(btnId) - 1);
+
+  const firstId = afterMove[0];
+  assert.equal(session.reorderBlock("main.home.features", btnId, firstId), true);
+  assert.equal(session.getDoc().lists["main.home.features"].blocks[0].id, btnId);
+
+  // Full document validates against schema/blocks.v1.json and has no updatedBy
+  const docOut = session.getDoc();
+  assert.deepEqual(validate(schema, docOut), []);
+  assert.equal("updatedBy" in docOut, false);
+
+  // Undo & redo
+  assert.equal(session.undo(), true);
+  assert.equal(session.getDoc().lists["main.home.features"].blocks[0].id, firstId);
+  assert.equal(session.canRedo(), true);
+  assert.equal(session.redo(), true);
+  assert.equal(session.getDoc().lists["main.home.features"].blocks[0].id, btnId);
+
+  // Mark saved clears dirty
+  session.markSaved();
+  assert.equal(session.isDirty(), false);
+  assert.equal(session.removeBlock("main.home.features", btnId), true);
+  assert.equal(session.isDirty(), true);
+});
+
+test("P2: locked blocks and templateParts cannot be edited, moved, reordered, or deleted", () => {
+  const initial = B.migrateLegacyHome(contentJson);
+  initial.lists["main.home.features"].blocks.push({
+    id: "locked-bar",
+    type: "templatePart",
+    order: 4,
+    hidden: false,
+    locked: true,
+    props: { part: "ministryBar" }
+  });
+  initial.lists["main.home.features"].blocks[0].locked = true;
+  const session = B.createEditorSession(initial);
+  const firstId = initial.lists["main.home.features"].blocks[0].id;
+
+  assert.equal(session.updateBlock("main.home.features", "locked-bar", { hidden: true }), false);
+  assert.equal(session.removeBlock("main.home.features", "locked-bar"), false);
+  assert.equal(session.moveBlock("main.home.features", "locked-bar", -1), false);
+  assert.equal(session.reorderBlock("main.home.features", initial.lists["main.home.features"].blocks[1].id, "locked-bar"), false);
+  assert.equal(session.removeBlock("main.home.features", firstId), false);
+  assert.equal(session.updateBlock("main.home.features", firstId, { props: { title: "Hacked" } }), false);
+});
+
+test("P2: sanitization enforces safe URLs, layout tokens, no data: images, and TBA seal lock", () => {
+  const session = B.createEditorSession(B.migrateLegacyHome(contentJson));
+  const logoId = session.addBlock("main.home.features", "logo");
+  session.updateBlock("main.home.features", logoId, {
+    props: { src: "img/logo/tba-seal-256.png", alt: "TBA", treatment: "white", href: "javascript:alert(1)" },
+    style: { bg: "red; background:url(x)", align: "justify" }
+  });
+  const logo = session.getDoc().lists["main.home.features"].blocks.find((b) => b.id === logoId);
+  assert.equal(logo.props.treatment, "original", "TBA seal stays original");
+  assert.equal(logo.props.href, undefined, "javascript: href dropped");
+  assert.equal(logo.style, undefined, "invalid style tokens dropped");
+
+  // Feature photo rejects data: and disallowed hosts
+  assert.equal(session.setFeaturePhoto("data:image/png;base64,AAAA", null), false);
+  assert.equal(session.setFeaturePhoto("https://evil.example/a.jpg", null), false);
+  assert.equal(session.setFeaturePhoto("people-of-tbc.jpg", { x: 0.1, y: 0.2, w: 0.5, h: 0.5 }), true);
+});
+
+test("P2: renderFeatureCards renders mixed block types + hidden blocks in editor mode", () => {
+  const region = {
+    blocks: [
+      { id: "c1", type: "card", order: 0, hidden: false, locked: false, props: { title: "One", text: "Body" } },
+      { id: "h1", type: "heading", order: 1, hidden: false, locked: false, props: { text: "Title", level: 2, visualSize: "h4" } },
+      { id: "b1", type: "button", order: 2, hidden: true, locked: false, props: { label: "Ghost", href: "visit.html", variant: "ghost" } }
+    ]
+  };
+  const pubFrag = B.renderFeatureCards(region, { document: doc });
+  assert.equal(allElements(pubFrag).filter((e) => e.getAttribute("data-block-id")).length, 2, "hidden skipped publicly");
+
+  const edFrag = B.renderFeatureCards(region, { document: doc, includeHidden: true });
+  const nodes = allElements(edFrag).filter((e) => e.getAttribute("data-block-id"));
+  assert.equal(nodes.length, 3, "hidden included in editor mode");
+  assert.equal(nodes[2].getAttribute("data-block-hidden"), "true");
+  assert.ok(nodes[2].className.includes("btn-ghost"));
+});
+
+// ------------------------------------------ Security lows on editor P2
+test("L-1: text marks keep only bold/italic/link with valid integer ranges; link hrefs pass safeUrl", () => {
+  const text = "Hello world";
+  const marks = [
+    { type: "bold", start: 0, end: 5 },
+    { type: "italic", start: 6, end: 11, evil: true },
+    { type: "link", start: 0, end: 5, href: "javascript:alert(1)" },
+    { type: "link", start: 6, end: 11, href: "https://example.org/" },
+    { type: "evil", start: 0, end: 2 },
+    { type: "bold", start: 1.5, end: 3 },
+    { type: "bold", start: "0", end: 3 },
+    { type: "bold", start: 4, end: 4 },
+    { type: "bold", start: 5, end: 2 },
+    { type: "bold", start: -1, end: 3 },
+    { type: "bold", start: 0, end: 12 },
+    null, "bold"
+  ];
+  assert.deepEqual(B.sanitizeMarks(marks, text), [
+    { type: "bold", start: 0, end: 5 },
+    { type: "italic", start: 6, end: 11 },
+    { type: "link", start: 6, end: 11, href: "https://example.org/" }
+  ]);
+  const doc = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", lists: { "main.home.features": { blocks: [
+    { id: "t1", type: "text", props: { text, marks } }
+  ] } } });
+  assert.deepEqual(doc.lists["main.home.features"].blocks[0].props.marks, B.sanitizeMarks(marks, text));
+  const none = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", lists: { "main.home.features": { blocks: [
+    { id: "t2", type: "text", props: { text, marks: [{ type: "link", start: 0, end: 3, href: "data:text/html,x" }] } }
+  ] } } });
+  assert.equal("marks" in none.lists["main.home.features"].blocks[0].props, false);
+});
+
+test("L-2: disallowed block types are dropped (locked templateParts kept); ids limited to [A-Za-z0-9._-]{1,64}", () => {
+  const doc = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", lists: { "main.home.features": { blocks: [
+    { id: "ok-1", type: "card", props: { title: "A", text: "B" } },
+    { id: "x", type: "script", props: {} },
+    { id: "e", type: "embed", props: { provider: "youtube", url: "https://www.youtube.com/embed/abc" } },
+    { id: "tp-unlocked", type: "templatePart", locked: false, props: { part: "footer" } },
+    { id: "tp", type: "templatePart", locked: true, props: { part: "ministryBar" } },
+    { id: 'bad" id', type: "card", props: { title: "C", text: "D" } },
+    { id: "a".repeat(65), type: "card", props: { title: "E", text: "F" } },
+    { id: "ok-1", type: "card", props: { title: "dup", text: "dup" } }
+  ] } } });
+  const blocks = doc.lists["main.home.features"].blocks;
+  assert.deepEqual(blocks.map((b) => b.type), ["card", "templatePart", "card", "card", "card"]);
+  assert.equal(blocks[1].locked, true);
+  for (const b of blocks) assert.match(b.id, /^[A-Za-z0-9._-]{1,64}$/);
+  assert.equal(new Set(blocks.map((b) => b.id)).size, blocks.length, "ids unique");
+  assert.equal(blocks[0].id, "ok-1");
+  assert.deepEqual(blocks.map((b) => b.order), [0, 1, 2, 3, 4]);
+  assert.equal(B.isValidBlockId("main.home.features-1"), true);
+  assert.equal(B.isValidBlockId("a b"), false);
+  assert.equal(B.isKnownBlockType({ type: "script" }), false);
+  assert.equal(B.isKnownBlockType({ type: "templatePart", locked: true }), true);
+  assert.equal(B.isKnownBlockType({ type: "templatePart" }), false);
 });
 
 test("image fallback: a later src change to another broken URL falls back again; a failing fallback does not loop", () => {

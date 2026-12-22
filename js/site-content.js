@@ -52,12 +52,18 @@
     if (!u || u.slice(0, 2) === "//" || /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(u)) return null;
     return u;
   }
-  // Accepts the legacy flat homepage shape, or a v1 document (schemaVersion 1),
-  // which is converted back to the flat shape first.
+  var currentV1 = null;
+  // Accepts the legacy flat homepage shape, or a v1 document (schemaVersion 1).
   function apply(next) {
     if (!next) return;
-    if (B && B.isV1Document && B.isV1Document(next)) next = B.legacyFromV1(next);
-    data = Object.assign({}, data, next);
+    var isV1 = !!(B && B.isV1Document && B.isV1Document(next));
+    if (isV1) {
+      currentV1 = B.normalizeV1Doc ? B.normalizeV1Doc(next) : next;
+      var fromV1 = B.legacyFromV1(currentV1);
+      data = Object.assign({}, data, fromV1, currentV1.fields || {});
+    } else {
+      data = Object.assign({}, data, next);
+    }
     Object.keys(data).forEach(function (key) {
       if (key === "featurePhoto") {
         var img = document.getElementById("cms-feature-photo");
@@ -78,14 +84,19 @@
     if (img && data.featureCrop && window.applyFeatureCrop && img.getAttribute("data-fallback-applied") !== "true") window.applyFeatureCrop(img, data.featureCrop);
     // Card groups are rendered through the block schema v1 renderer
     // (js/blocks/), which builds nodes with createElement/textContent only.
-    var v1 = window.TBCBlocks ? window.TBCBlocks.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto }) : null;
+    var v1 = isV1 ? currentV1 : (window.TBCBlocks ? window.TBCBlocks.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto }) : null);
+    currentV1 = v1;
     window.tbcHomeBlocks = v1;
     ["features","steps"].forEach(function (group) {
       var grid = document.querySelector('[data-block-group="' + group + '"]');
       if (!grid) return;
-      if (data[group] && data[group].length) {
+      var slotKey = "main.home." + group;
+      if (isV1 || (data[group] && data[group].length)) {
         if (v1) {
-          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists["main.home." + group] || { blocks: [] })));
+          window.TBCBlocks.replaceChildren(grid, window.TBCBlocks.renderFeatureCards((v1.lists[slotKey] || { blocks: [] })));
+          if (window.TBCBlocks.applySlotLayout && v1.layout && v1.layout[slotKey]) {
+            window.TBCBlocks.applySlotLayout(grid, v1.layout[slotKey], { cols: group === "features" ? 2 : 4, align: "left", spacing: "md", bg: "none" });
+          }
         } else {
           renderGroupFallback(grid, data[group]);
         }
@@ -126,6 +137,7 @@
     img.style.objectPosition = pos;
   };
   function loadScripts(done) {
+    if (window.firebase && window.firebase.auth && window.firebase.firestore) return done();
     var s = document.createElement("script");
     s.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js";
     s.onload = function () {
@@ -142,7 +154,7 @@
     document.head.appendChild(s);
   }
   function ensureCropper(done) {
-    if (window.Cropper) return done();
+    if (window.Cropper || (window.firebase && window.firebase.__stub)) return done();
     var link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css";
@@ -150,15 +162,19 @@
     var s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js";
     s.onload = done;
+    s.onerror = done;
     document.head.appendChild(s);
   }
   function enableEditing() {
     document.body.classList.add("editing");
-    var bar = document.createElement("div");
-    bar.className = "edit-bar";
-    [h("span", {}, ["Editing"]), h("button", { type: "button", id: "cmsSave" }, ["Save"]),
-     h("button", { type: "button", id: "cmsLogout" }, ["Log out"]), h("span", { id: "cmsMsg" })].forEach(function (n) { bar.appendChild(n); });
-    document.body.appendChild(bar);
+    var p2Editor = null;
+    if (!(B && B.initEditor)) {
+      var bar = document.createElement("div");
+      bar.className = "edit-bar";
+      [h("span", {}, ["Editing"]), h("button", { type: "button", id: "cmsSave" }, ["Save"]),
+       h("button", { type: "button", id: "cmsLogout" }, ["Log out"]), h("span", { id: "cmsMsg" })].forEach(function (n) { bar.appendChild(n); });
+      document.body.appendChild(bar);
+    }
     editElements().forEach(function (el) {
       el.classList.add("editable");
       el.title = "Click to edit";
@@ -170,7 +186,11 @@
       el.addEventListener("blur", function () {
         el.removeAttribute("contenteditable");
         var k = editKey(el);
-        if (k) data[k] = el.textContent.trim();
+        if (k) {
+          var val = el.textContent.trim();
+          data[k] = val;
+          if (p2Editor) p2Editor.setField(k, val);
+        }
       });
     });
     var addBtn = document.getElementById("addPhotoBtn");
@@ -188,6 +208,7 @@
         photo.src = safe;
         applyCrop(photo, crop);
       }
+      if (p2Editor) p2Editor.setFeaturePhoto(safe, crop);
       return true;
     }
     function applyCrop(img, crop) {
@@ -313,13 +334,11 @@
       modal.appendChild(h("div", { class: "photo-picker" }, [
         h("div", { class: "picker-top" }, [h("h2", {}, ["Choose a photo"]), h("button", { type: "button", id: "pickerClose" }, ["Close"])]),
         h("p", {}, ["Photos from the church app. Pick one, or add a new photo."]),
-        h("button", { type: "button", id: "pickerUpload", "aria-disabled": "true" }, ["Add a new photo"]),
         h("p", { id: "pickerUploadNote", role: "status" }, [UPLOADS_DISABLED_MSG]),
         h("div", { id: "pickerGrid", class: "picker-grid" }, ["Loading app photos..."])
       ]));
       document.body.appendChild(modal);
       document.getElementById("pickerClose").onclick = function () { modal.remove(); };
-      document.getElementById("pickerUpload").onclick = uploadNewPhoto;
       var grid = document.getElementById("pickerGrid");
       firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
         while (grid.firstChild) grid.removeChild(grid.firstChild);
@@ -348,7 +367,92 @@
         grid.textContent = "Could not load app photos: " + e.message;
       });
     }
+    function loadAppPhotos() {
+      return firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
+        var outList = [];
+        snap.forEach(function (doc) {
+          var d = doc.data() || {};
+          if (!d.url) return;
+          var safe = safeImage(d.url);
+          if (!safe) return;
+          var when = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleDateString() : "";
+          outList.push({ url: safe, caption: d.caption || "Photo", when: when });
+        });
+        return outList;
+      });
+    }
+    // Shared save helper: writes website/home with the 15s timeout (from fix/save-timeout).
+    function writeHomeDoc(payload, msg, onSuccess) {
+      // Saves only the shared homepage. The personal copy users/{uid}.websiteHome
+      // is no longer written (it used to override the shared homepage for that user).
+      // A hung write (offline, blocked network) would leave "Saving..." forever, so give up after 15s.
+      var SAVE_TIMEOUT_MS = 15000;
+      var saveTimer = null;
+      var timeout = new Promise(function (resolve, reject) {
+        saveTimer = setTimeout(function () { reject({ code: "timeout" }); }, SAVE_TIMEOUT_MS);
+      });
+      var writes = [Promise.race([firebase.firestore().collection("website").doc("home").set(payload), timeout])];
+      var labels = ["shared homepage"];
+      msg.textContent = "Saving...";
+      Promise.allSettled(writes).then(function (results) {
+        clearTimeout(saveTimer);
+        var timedOut = results.some(function (r) { return r.status !== "fulfilled" && r.reason && r.reason.code === "timeout"; });
+        if (timedOut) {
+          msg.textContent = "Not saved \u2013 connection timed out. Your changes are still on this page; please check your connection and try again.";
+          if (window.console) console.error("Homepage save timed out after " + SAVE_TIMEOUT_MS + "ms");
+          return;
+        }
+        var failed = [];
+        results.forEach(function (r, i) {
+          if (r.status !== "fulfilled") failed.push(labels[i] + " (" + ((r.reason && (r.reason.code || r.reason.message)) || "unknown error") + ")");
+        });
+        if (failed.length === 0) {
+          msg.textContent = "Saved";
+          if (typeof onSuccess === "function") onSuccess();
+        } else {
+          msg.textContent = "Not saved. Failed to save " + failed.join(" and ") + ". Your changes are still on this page; please try again or contact an admin.";
+          if (window.console) console.error("Homepage save failed", results);
+        }
+      });
+    }
     var photo = document.getElementById("cms-feature-photo");
+    if (B && B.initEditor) {
+      var initialDoc = currentV1 || B.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto });
+      p2Editor = B.initEditor({
+        initialDoc: initialDoc,
+        loadAppPhotos: loadAppPhotos,
+        onSave: function (v1Doc, msg, onSuccess) {
+          var clean = B.normalizeV1Doc ? B.normalizeV1Doc(v1Doc) : v1Doc;
+          var photoSlot = (clean.images || {})["main.home.featurePhoto"];
+          if (photoSlot && photoSlot.url) {
+            var safePhoto = /^\s*(data|blob):/i.test(String(photoSlot.url)) ? null : safeImage(photoSlot.url);
+            if (safePhoto) photoSlot.url = safePhoto;
+            else { photoSlot.url = ""; delete photoSlot.crop; }
+          }
+          writeHomeDoc(clean, msg, onSuccess);
+        },
+        onLogout: function () {
+          firebase.auth().signOut().then(function () { location.reload(); });
+        }
+      });
+      var openFeaturePicker = function () {
+        p2Editor.openAssetPicker({
+          title: "Choose feature photo",
+          loadAppPhotos: loadAppPhotos,
+          onPick: function (src, alt, meta) {
+            if (meta && meta.fromApp) prepareAndCrop(src);
+            else usePhoto(src, null);
+          }
+        });
+      };
+      if (photo) {
+        photo.classList.add("editable");
+        photo.title = "Click to change photo";
+        photo.addEventListener("click", openFeaturePicker);
+        if (addBtn) addBtn.addEventListener("click", openFeaturePicker);
+      }
+      return;
+    }
     if (photo) {
       photo.classList.add("editable");
       photo.title = "Click to change photo";

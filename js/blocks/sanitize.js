@@ -132,6 +132,16 @@
     return hosts.indexOf(p.url.hostname.toLowerCase()) > -1 ? url.trim() : null;
   }
 
+  // L-2 (editor P2): block ids are limited to [A-Za-z0-9._-], 1-64 characters.
+  function isValidBlockId(id) { return typeof id === "string" && /^[A-Za-z0-9._-]{1,64}$/.test(id); }
+
+  // L-2: known block types from schema/blocks.v1.json. A templatePart is only kept when locked.
+  var BLOCK_TYPES = ["heading", "text", "image", "logo", "button", "card", "cardGrid", "serviceTime", "spacer", "embed", "tile", "divider", "templatePart"];
+  function isKnownBlockType(b) {
+    if (!b || typeof b !== "object" || BLOCK_TYPES.indexOf(b.type) === -1) return false;
+    return b.type !== "templatePart" || b.locked === true;
+  }
+
   function isLayoutToken(v) { return typeof v === "string" && LAYOUT_TOKEN.test(v); }
 
   // CSS.escape with a small fallback for environments without it.
@@ -161,6 +171,8 @@
     isRelativePath: isRelativePath,
     isDataUrl: isDataUrl,
     isLayoutToken: isLayoutToken,
+    isValidBlockId: isValidBlockId,
+    isKnownBlockType: isKnownBlockType,
     cssEscape: cssEscape,
     escapeHtml: escapeHtml
   };
