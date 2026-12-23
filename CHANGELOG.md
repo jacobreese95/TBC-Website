@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 - Firebase Auth on the modular SDK, no apis.google.com (branch fix/auth-modular-no-apijs)
+
+- On the homepage, the compat Firebase Auth SDK loaded `https://apis.google.com/js/api.js` for its popup/redirect helper. The CSP blocks that script, so WebKit logged a CSP error on every homepage visit. Security's ruling: keep the CSP strict and do not add apis.google.com.
+- `js/site-content.js` now loads the modular Firebase SDK (`firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`) from the same `www.gstatic.com/firebasejs/10.14.1/` folder, which the CSP already allows. Auth is started with `initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })` and no popup/redirect resolver, so api.js and the auth helper iframe are never requested. No inline scripts.
+- The modular and compat builds keep separate app registries, so Firestore also moved to the modular SDK on the same app as Auth. That keeps signed-in Firestore reads and writes carrying the user's credentials. The page uses the same small surface as before: sign-in with email and password, sign-out, `onAuthStateChanged`, the admin check (`getIdTokenResult` and `users/{uid}`), the `website/home` read, the photo list and the homepage save. The editor test stubs (`window.firebase.__stub`) still use the compat-shaped stub unchanged.
+- Removed `https://tbc-app-60125.firebaseapp.com` from `frame-src` in `_headers`, `src/worker.mjs` and `CHANGES-security-headers.md`. Nothing else in the CSP changed.
+- Tests: new `tests/auth-modular.spec.js`.
+
 ## 2026-12-23 - Large social share image (branch seo/share-image)
 
 - Every page (the 8 public pages and 404) set og:image and twitter:image to the 180x180 apple-touch icon, and twitter:card to `summary`, so a link shared on Facebook, iMessage, X, Slack or similar showed only a small square logo.
