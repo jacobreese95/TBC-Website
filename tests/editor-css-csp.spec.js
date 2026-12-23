@@ -82,7 +82,7 @@ async function applyCsp(page, baseURL) {
 }
 
 const editorCssLoaded = (page) => page.evaluate(() =>
-  [...document.styleSheets].some((s) => s.href && s.href.endsWith("/css/editor.css") && s.cssRules.length > 0));
+  [...document.styleSheets].some((s) => s.href && /\/css\/editor(\.min)?\.css$/.test(s.href) && s.cssRules.length > 0));
 
 test.describe("editor under the _headers CSP", () => {
   for (const width of [1280, 390]) {
@@ -90,7 +90,7 @@ test.describe("editor under the _headers CSP", () => {
       await page.setViewportSize({ width, height: 844 });
       const { extra, consoleViolations } = await applyCsp(page, baseURL);
       const editorCssResponses = [];
-      page.on("response", (r) => { if (r.url().endsWith("/css/editor.css")) editorCssResponses.push(r.status()); });
+      page.on("response", (r) => { if (/\/css\/editor\.min\.css$/.test(r.url())) editorCssResponses.push(r.status()); });
       await page.addInitScript(makeFirebaseStub({ signedIn: true, isAdmin: true, initialDoc: null }), { signedIn: true, isAdmin: true, initialDoc: null });
       const resp = await page.goto("/", { waitUntil: "load" });
       expect(resp.headers()["content-security-policy"]).toBe(extra["content-security-policy"]);

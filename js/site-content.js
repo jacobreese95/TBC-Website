@@ -199,7 +199,7 @@
     editorCssPromise = new Promise(function (resolve) {
       var link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "css/editor.css";
+      link.href = "css/editor.min.css";
       link.setAttribute("data-editor-css", "");
       link.onload = function () { resolve(); };
       link.onerror = function () { resolve(); };
