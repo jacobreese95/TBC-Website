@@ -101,6 +101,16 @@
     docOut.images[site + ".home.featurePhoto"] = photo;
     if (typeof options.version === "number") docOut.version = options.version;
     if (legacy.updatedAt) docOut.updatedAt = str(legacy.updatedAt);
+    // P3: a legacy flat document may carry homepage text keys (short key or
+    // "main.home.<key>"). Copy them into fields; otherwise fields stays empty.
+    if (TBCBlocks.HOME_TEXT_FIELDS && TBCBlocks.sanitizeHomeText) {
+      TBCBlocks.HOME_TEXT_FIELDS.forEach(function (f) {
+        var full = site + ".home." + f.key;
+        var v = typeof legacy[full] === "string" ? legacy[full] : legacy[f.key];
+        var clean = TBCBlocks.sanitizeHomeText(v);
+        if (clean) docOut.fields[full] = clean;
+      });
+    }
     return docOut;
   }
 

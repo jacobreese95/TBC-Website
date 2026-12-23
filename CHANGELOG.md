@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-22 - Visual editor P3: homepage text sections (branch `feature/editor-p3`)
+
+- Plan: `docs/editor-p3-plan.md` inventories every homepage section, proposes the schema approach, and covers shared header/footer text, including a proposed optional rules hardening. Nothing is deployed.
+- `index.html`: 25 plain-text homepage elements are marked with `data-cms`: hero eyebrow, title lines and button labels; service times labels and notes; features intro; church app band; first Sunday intro and buttons. Line breaks stay in the HTML. The big service times, the address, button links, header, ministry bar and footer are not marked.
+- `js/blocks/editor-state.js`: adds `HOME_TEXT_FIELDS` and `sanitizeHomeText` (plain single-line text, control and bidi characters removed, max 300 characters). `normalizeV1Doc` and session `setField` sanitize the `fields["main.home.<key>"]` values; an empty value removes the key so the static default shows.
+- `js/blocks/migrate.js`: legacy flat documents that carry homepage text keys copy them into `fields`; otherwise `fields` stays empty as before.
+- `js/site-content.js`: saved homepage text is applied with `textContent`. Admins can edit it inline (click, then type; Enter finishes). A label inside a link does not navigate while editing.
+- `js/blocks/editor-ui.js`: new "Page text" section in the panel, grouped by section, with undo/redo. Saved to the same `website/home` document by "Save & Publish".
+- Header, ministry bar and footer text: plan only. They stay locked site-wide template parts.
+- Merged `origin/main` `5f5835e` (navy ministry bar, full-bleed hero, hero start and loop fixes, Statement of Faith, Plan Your Visit prompt and copy). Conflicts in `CHANGELOG.md`, `css/styles.css` and `index.html` resolved by keeping both sides. In `index.html`, main's hero markup and the renamed "Plan Your Visit" button labels are kept, with the P3 `data-cms` spans inside them; the panel labels for `heroCtaVisit` and `stepsCtaVisit` now say "Plan Your Visit".
+- Tests: 5 unit tests and 4 Playwright tests for P3.
+
 ## 2026-12-22 - Plan Your Visit copy (branch polish/plan-visit-copy)
 
 - visit.html: the H1 and the page title now say "Plan Your Visit" (title: "Plan Your Visit | Temple Baptist Church Wichita") to match the renamed buttons and links. The nav item stays "Visit".

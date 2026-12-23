@@ -595,3 +595,65 @@ test("image fallback: a later src change to another broken URL falls back again;
   listeners.error();
   assert.equal(attrs.src, "people-of-tbc.jpg");
 });
+
+// ------------------------------------------ P3: homepage text fields
+test("P3: homepage text fields are declared, unique, and each has a data-cms element in index.html", () => {
+  assert.equal(B.HOME_TEXT_FIELDS.length, 25);
+  const keys = B.HOME_TEXT_FIELDS.map((f) => f.key);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const k of keys) {
+    assert.match(k, /^[a-z][a-zA-Z0-9]*$/);
+    assert.ok(indexHtml.includes('data-cms="' + k + '"'), "index.html marks " + k);
+    assert.equal(B.homeFieldKey(k), "main.home." + k);
+  }
+  // canonical facts and header/footer stay unmarked
+  assert.ok(!/class="big-time"[^>]*data-cms/.test(indexHtml));
+  assert.ok(!/<[^>]*class="addr"[^>]*data-cms/.test(indexHtml));
+  const footer = indexHtml.slice(indexHtml.indexOf("<footer"), indexHtml.indexOf("</footer>"));
+  const header = indexHtml.slice(indexHtml.indexOf("<header"), indexHtml.indexOf("</header>"));
+  assert.ok(!footer.includes("data-cms"));
+  assert.ok(!header.includes("data-cms"));
+});
+
+test("P3: sanitizeHomeText keeps plain single-line text, strips control/bidi chars, caps length", () => {
+  assert.equal(B.sanitizeHomeText("  Welcome\n\n Home.\t"), "Welcome Home.");
+  assert.equal(B.sanitizeHomeText("a\u0000b\u202Ec\u200Bd"), "a b c d");
+  assert.equal(B.sanitizeHomeText("<b>Bold</b>"), "<b>Bold</b>", "kept as literal text; rendered with textContent");
+  assert.equal(B.sanitizeHomeText(42), "");
+  assert.equal(B.sanitizeHomeText(null), "");
+  assert.equal(B.sanitizeHomeText("x".repeat(400)).length, B.HOME_TEXT_MAX);
+});
+
+test("P3: normalizeV1Doc sanitizes known homepage text fields, drops empty ones, leaves other fields alone", () => {
+  const doc = B.normalizeV1Doc({ schemaVersion: 1, site: "main", page: "home", fields: {
+    "main.home.heroTitleLine1": "  Hello\nthere  ",
+    "main.home.featuresSub": "   ",
+    "main.home.heroEyebrow": 7,
+    "main.home.customNote": "  keep   spacing  ",
+    "app.home.title": "Other site"
+  } });
+  assert.equal(doc.fields["main.home.heroTitleLine1"], "Hello there");
+  assert.equal("main.home.featuresSub" in doc.fields, false);
+  assert.equal("main.home.heroEyebrow" in doc.fields, false);
+  assert.equal(doc.fields["main.home.customNote"], "  keep   spacing  ");
+  assert.equal(doc.fields["app.home.title"], "Other site");
+});
+
+test("P3: session setField sanitizes homepage text, empty restores default, undo works", () => {
+  const s = B.createEditorSession({ schemaVersion: 1, site: "main", page: "home" });
+  assert.equal(s.setField("main.home.stepsTitle", "  First   Sunday  "), true);
+  assert.equal(s.getDoc().fields["main.home.stepsTitle"], "First Sunday");
+  s.setField("main.home.stepsTitle", "");
+  assert.equal("main.home.stepsTitle" in s.getDoc().fields, false);
+  assert.equal(s.undo(), true);
+  assert.equal(s.getDoc().fields["main.home.stepsTitle"], "First Sunday");
+  s.setField("legacyKey", " raw value ");
+  assert.equal(s.getDoc().fields.legacyKey, " raw value ");
+});
+
+test("P3: legacy migration keeps fields empty unless legacy carries homepage text keys", () => {
+  assert.deepEqual(B.migrateLegacyHome(contentJson).fields, {});
+  const m = B.migrateLegacyHome(Object.assign({}, contentJson, { heroEyebrow: " Hi\nthere ", "main.home.appCta": "Open App" }));
+  assert.deepEqual(m.fields, { "main.home.heroEyebrow": "Hi there", "main.home.appCta": "Open App" });
+  assert.equal(m.lists["main.home.features"].blocks.length, 4);
+});

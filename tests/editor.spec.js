@@ -239,3 +239,101 @@ test.describe("Phase P2 design review fixes", () => {
     });
   }
 });
+
+test.describe("Phase P3 homepage text sections", () => {
+  const admin = { signedIn: true, isAdmin: true };
+  async function openAdmin(page, initialDoc) {
+    await page.addInitScript(makeFirebaseStub({ ...admin, initialDoc }), { ...admin, initialDoc });
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator("#tbcEditBar")).toBeVisible();
+  }
+
+  test("saved homepage text renders for visitors as plain text; missing keys keep static defaults", async ({ page }) => {
+    const doc = {
+      schemaVersion: 1, site: "main", page: "home",
+      fields: {
+        "main.home.heroTitleLine1": "Glad You're",
+        "main.home.featuresSub": "<img src=x onerror=alert(1)> Plain sub",
+        "main.home.stepsCtaContact": "Reach Us"
+      }
+    };
+    await page.addInitScript(makeFirebaseStub({ signedIn: false, isAdmin: false, initialDoc: doc }), { signedIn: false, isAdmin: false, initialDoc: doc });
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator('[data-cms="heroTitleLine1"]')).toHaveText("Glad You're");
+    await expect(page.locator('[data-cms="heroTitleLine2"]')).toHaveText("Home.");
+    await expect(page.locator('[data-cms="featuresSub"]')).toHaveText("<img src=x onerror=alert(1)> Plain sub");
+    await expect(page.locator('[data-cms="featuresSub"] img')).toHaveCount(0);
+    await expect(page.locator('[data-cms="stepsCtaContact"]')).toHaveText("Reach Us");
+    await expect(page.locator('[data-cms="stepsCtaContact"]').locator("xpath=..")).toHaveAttribute("href", "contact.html");
+    await expect(page.locator("#tbcEditBar")).toHaveCount(0);
+  });
+
+  test("admin edits hero, times labels and CTA text inline and from the panel; save writes fields to website/home", async ({ page }) => {
+    await openAdmin(page, null);
+    // inline edit on the hero title
+    const line1 = page.locator('[data-cms="heroTitleLine1"]');
+    await line1.click();
+    await expect(line1).toHaveAttribute("contenteditable", "true");
+    await page.keyboard.press("Control+A");
+    await page.keyboard.type("Glad You're");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#tbcDirtyBadge")).toHaveText("Unsaved changes");
+    await expect(line1.locator("xpath=..").locator("br")).toHaveCount(1);
+
+    // clicking an editable button label does not navigate
+    const cta = page.locator('[data-cms="heroCtaSermons"]');
+    await cta.click();
+    await expect(page).toHaveURL(/\/(index\.html)?$/);
+    await page.keyboard.press("Control+A");
+    await page.keyboard.type("Watch Messages");
+    await page.keyboard.press("Enter");
+    await expect(cta.locator("xpath=..")).toHaveAttribute("href", "sermons.html");
+
+    // panel edit
+    const group = page.locator('#tbcPageText details[data-group="Church app band"]');
+    await group.locator("summary").click();
+    const appTitle = page.locator("#tbcText-appTitle");
+    await appTitle.fill("Stay connected with TBC.");
+    await appTitle.press("Tab");
+    await expect(page.locator('[data-cms="appTitle"]')).toHaveText("Stay connected with TBC.");
+
+    // undo reverts the panel edit
+    await page.click("#tbcUndo");
+    await expect(page.locator('[data-cms="appTitle"]')).toHaveText("Stay connected in the church app.");
+    await page.click("#tbcRedo");
+    await expect(page.locator('[data-cms="appTitle"]')).toHaveText("Stay connected with TBC.");
+
+    await page.click("#cmsSave");
+    await expect(page.locator("#cmsMsg")).toHaveText("Saved");
+    const writes = await page.evaluate(() => window.__savedWrites);
+    expect(writes.length).toBe(1);
+    expect(writes[0].col).toBe("website");
+    expect(writes[0].docId).toBe("home");
+    const f = writes[0].payload.fields;
+    expect(writes[0].payload.schemaVersion).toBe(1);
+    expect(f["main.home.heroTitleLine1"]).toBe("Glad You're");
+    expect(f["main.home.heroCtaSermons"]).toBe("Watch Messages");
+    expect(f["main.home.stepsCtaContact"]).toBeUndefined();
+    expect(f["main.home.appTitle"]).toBe("Stay connected with TBC.");
+    expect(writes[0].payload.lists["main.home.features"].blocks.length).toBe(4);
+  });
+
+  test("canonical facts and header/footer are not editable", async ({ page }) => {
+    await openAdmin(page, null);
+    await expect(page.locator(".times-band .big-time[contenteditable], .times-band .addr[contenteditable]")).toHaveCount(0);
+    await expect(page.locator("header [data-cms], footer [data-cms], .ministry-bar [data-cms]")).toHaveCount(0);
+    await expect(page.locator("#tbcTemplatePartsNote")).toHaveText("Ministry bar & footer are locked site-wide template parts.");
+    await expect(page.locator("#tbcPageText input, #tbcPageText textarea")).toHaveCount(25);
+  });
+
+  test("non-admin sees homepage text but no editor controls", async ({ page }) => {
+    const doc = { schemaVersion: 1, site: "main", page: "home", fields: { "main.home.appTitle": "Member view" } };
+    await page.addInitScript(makeFirebaseStub({ signedIn: true, isAdmin: false, initialDoc: doc }), { signedIn: true, isAdmin: false, initialDoc: doc });
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator('[data-cms="appTitle"]')).toHaveText("Member view");
+    await page.locator('[data-cms="appTitle"]').click();
+    await expect(page.locator('[contenteditable="true"]')).toHaveCount(0);
+    await expect(page.locator("#tbcEditBar")).toHaveCount(0);
+    await expect(page.locator("#tbcEditorPanel")).toHaveCount(0);
+  });
+});
