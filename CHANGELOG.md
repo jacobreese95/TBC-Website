@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 - Header nav on one line at tablet widths (branch fix/nav-nowrap)
+
+- `css/styles.css`: from 861px wide, the header nav no longer wraps, and its links stay on one line (`white-space: nowrap`; the Plan Your Visit button already had it). Between 861 and 960px the nav gap is 0.6rem instead of 1rem, and the header gap is 0.9rem instead of 1.25rem. The homepage logo is larger, so there the nav gap is 0.45rem and the header gap 0.75rem.
+- Before, "Church App" dropped to a second line on every public page from 861 to about 930px (the homepage still wrapped at 930px). Now all 8 links fit on one line from 861px on every public page, with no horizontal overflow.
+- 761-860px is unchanged. The nav still shows there (the Menu button only appears at 760px and below), and a single row does not fit at those widths, so it wraps as before. The mobile menu is unchanged.
+- Tests: new `tests/nav-nowrap.spec.js` checks all 8 public pages at 861, 930 and 1100px for one row, no wrapped link text, no horizontal overflow, and no overlap with the logo, the Plan Your Visit button or neighboring links.
+- Visual baselines unchanged.
+
+
 ## 2026-12-22 - Give page note and consistent navigation (branch fix/give-nav-consistency)
 
 - `give.html`: removed the visible developer note under the Give with Tithely button ("If your church has a specific Tithely link, we can replace this button with your exact giving page."). The button still links to `https://tithe.ly/give` until the church's own giving link is confirmed.
