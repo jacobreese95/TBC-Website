@@ -83,7 +83,7 @@
 <main id="main" tabindex="-1">
   <section class="hero-full" id="heroVideoWrap">
     <video id="heroVideo" class="hero-video-seeking" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" width="1280" height="720" tabindex="-1">
-      <source src="welcome.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+      <source src="welcome-v2.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
     </video>
     <img class="hero-poster" src="img/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
     <div class="hero-shade"></div>
@@ -183,7 +183,9 @@
     }
     if (reduceMotion && reduceMotion.matches) { showPosterOnly(); return; }
     if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', function (e) { if (e.matches) showPosterOnly(); });
-    var START_OFFSET = 3.6;
+    // perf/hero-video: welcome-v2.mp4 is welcome.mp4 with the 3.6 s intro and the white
+    // outro removed, so playback starts on the first content frame and no seek is needed.
+    // It loops back to the start before the end (the old loop point 20.5 s is 16.9 s here).
     var revealed = false;
     function revealVideo(){
       if (revealed) return;
@@ -192,22 +194,15 @@
     }
     function maybeReveal(){
       if (revealed || video.classList.contains('hero-video-off')) return;
-      if (video.readyState >= 2 && video.currentTime >= START_OFFSET - 0.05) {
+      if (video.readyState >= 2) {
         revealVideo();
       }
     }
-    function seekPastIntro(){
-      if (video.classList.contains('hero-video-off')) return;
-      if (video.readyState >= 1 && video.currentTime < START_OFFSET) {
-        try { video.currentTime = START_OFFSET; } catch (e) {}
-      }
-      maybeReveal();
-    }
     function tryPlay(){
       if (video.classList.contains('hero-video-off')) return;
-      seekPastIntro();
       var p = video.play();
       if (p && p.catch) p.catch(function(){});
+      maybeReveal();
     }
     video.muted = true;
     video.defaultMuted = true;
@@ -215,48 +210,35 @@
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
     video.setAttribute('webkit-playsinline', '');
-    seekPastIntro();
     if (video.readyState >= 2) tryPlay();
-    video.addEventListener('loadedmetadata', seekPastIntro);
-    video.addEventListener('seeked', maybeReveal);
-    video.addEventListener('play', seekPastIntro);
-    video.addEventListener('playing', seekPastIntro);
     video.addEventListener('canplay', tryPlay);
     video.addEventListener('loadeddata', tryPlay);
-    // Loop before the white outro card. Frame sampling of welcome.mp4: the last content
-    // frame is at 21.000s and the first pure-white frame (a keyframe) is at 21.033s.
-    // LOOP_END = 20.5 leaves ~0.53s for a late timeupdate (~250ms cadence) on browsers
-    // without requestVideoFrameCallback.
-    var LOOP_END = 20.5;
+    video.addEventListener('playing', maybeReveal);
+    // LOOP_END = 16.9 leaves ~0.1s before the file ends at 17.0s, and ~0.53s of margin
+    // was not needed here because the outro is already cut off.
+    var LOOP_END = 16.9;
     function loopEnd(){
       var end = LOOP_END;
       if (video.duration && isFinite(video.duration) && video.duration - 0.05 < end) end = video.duration - 0.05;
       return end;
     }
+    function restart(){
+      try { video.currentTime = 0; } catch (e) {}
+    }
     function wrapLoop(){
       if (video.classList.contains('hero-video-off')) return;
-      var end = loopEnd();
-      if (end > START_OFFSET + 0.5 && video.currentTime >= end) {
-        try { video.currentTime = START_OFFSET; } catch (e) {}
-      }
+      if (video.currentTime >= loopEnd()) restart();
     }
     video.addEventListener('timeupdate', function () {
       if (video.classList.contains('hero-video-off')) return;
-      if (video.currentTime < START_OFFSET) {
-        seekPastIntro();
-      } else {
-        maybeReveal();
-        wrapLoop();
-      }
+      maybeReveal();
+      wrapLoop();
     });
     if (video.requestVideoFrameCallback) {
       (function watchFrames(){
         video.requestVideoFrameCallback(function (now, meta) {
           if (meta && typeof meta.mediaTime === 'number' && !video.classList.contains('hero-video-off')) {
-            var end = loopEnd();
-            if (end > START_OFFSET + 0.5 && meta.mediaTime >= end && video.currentTime >= START_OFFSET) {
-              try { video.currentTime = START_OFFSET; } catch (e) {}
-            }
+            if (meta.mediaTime >= loopEnd()) restart();
           }
           watchFrames();
         });
@@ -264,12 +246,12 @@
     }
     video.addEventListener('ended', function () {
       if (video.classList.contains('hero-video-off')) return;
-      try { video.currentTime = START_OFFSET; } catch (e) {}
+      restart();
       tryPlay();
     });
     setTimeout(function () {
       if (!revealed && !video.classList.contains('hero-video-off') && video.readyState >= 2) {
-        seekPastIntro();
+        revealVideo();
         revealVideo();
       }
     }, 2500);

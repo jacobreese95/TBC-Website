@@ -240,8 +240,8 @@ test.describe("Older-reader accessibility (app PR #71 standard)", () => {
       // The test static server ignores Range requests, so Chromium cannot seek the hero video
       // (it stays hidden behind the poster). Serve welcome.mp4 with Range support here so the
       // video frames are actually rendered and sampled.
-      await page.route("**/welcome.mp4", (route) => {
-        const buf = fs.readFileSync(path.join(ROOT, "welcome.mp4"));
+      await page.route("**/welcome-v2.mp4", (route) => {
+        const buf = fs.readFileSync(path.join(ROOT, "welcome-v2.mp4"));
         const range = route.request().headers()["range"];
         const m = range && /bytes=(\d+)-(\d*)/.exec(range);
         if (!m) return route.fulfill({ status: 200, headers: { "Content-Type": "video/mp4", "Accept-Ranges": "bytes" }, body: buf });
@@ -260,7 +260,7 @@ test.describe("Older-reader accessibility (app PR #71 standard)", () => {
         return v.duration || 0;
       });
       const times = [null];
-      for (let t = 3.6; t < Math.min(dur, 20.5); t += (Math.min(dur, 20.5) - 3.6) / 6) times.push(t); // content runs 3.6 s to 20.5 s (intro skipped, loops before the outro)
+      for (let t = 0; t < Math.min(dur, 16.9); t += Math.min(dur, 16.9) / 6) times.push(t); // welcome-v2.mp4 content runs 0 s to 16.9 s (intro and outro already cut)
       for (const t of times) {
         if (t !== null) {
           const at = await page.evaluate((t) => new Promise((res) => { const v = document.querySelector(".hero-full video"); const onSeeked = () => { if (Math.abs(v.currentTime - t) < 0.1) { v.removeEventListener("seeked", onSeeked); res(v.currentTime); } }; v.addEventListener("seeked", onSeeked); v.currentTime = t; setTimeout(() => res(-1), 5000); }), t);

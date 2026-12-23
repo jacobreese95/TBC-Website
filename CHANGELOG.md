@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23 - Smaller hero video, no intro seek (branch perf/hero-video)
+
+- The homepage hero loaded welcome.mp4 (1,077,904 bytes), including a 3.6 s intro and a white outro that visitors never see. The inline script sought to 3.6 s before revealing the video, which costs extra range requests and delays playback on slow connections.
+- New welcome-v2.mp4 (824,931 bytes, 23% smaller): welcome.mp4 cut to 3.6 s - 20.6 s and re-encoded with H.264 High at CRF 28 (SSIM 0.991 against the original frames), with the original AAC audio kept for "Tap for sound" and the moov atom at the front. Same 1280x720 framing and poster.
+- The homepage now plays welcome-v2.mp4 from the start. The inline hero script no longer seeks to 3.6 s, and it loops back to 0 at 16.9 s (the old 20.5 s loop point). Reduced-motion behaviour, muted autoplay, playsinline and the unmute button are unchanged.
+- The old welcome.mp4 stays in place so cached copies of the old homepage keep working. _headers gives welcome-v2.mp4 the same 1-day cache as welcome.mp4.
+- CSP: the homepage inline script changed, so its hash in script-src was replaced in _headers, src/worker.mjs and CHANGES-security-headers.md. No sources were added.
+- Login modal race fix: the #openLogin click handler in js/site-content.js was registered inside loadScripts(), so when the smaller hero video let window.load finish before the async Firebase modules arrived, an early click on Login did nothing. The handler is now registered synchronously and sign-in waits for loadScripts().
+- Tests: new tests/hero-video-perf.spec.js; smoke, older-readers and media-cache tests updated for the new file.
+
 ## 2026-12-23 - theme-color on the Events and About pages (branch polish/theme-color-events-about)
 
 - events.html and about.html were the only public pages without a theme-color meta tag, so mobile browsers used their default toolbar colour there. Both now set theme-color #4cb8b9, the same value the Sermons, Give, Contact, Privacy and 404 pages already use. No page colours changed.
