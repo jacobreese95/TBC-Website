@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 - Events page: collapse duplicate upcoming events (branch fix/events-dedupe)
+
+- `js/events.js`: before sorting and taking the next 5, the Upcoming list now drops entries with the same title (trimmed), date and time, keeping the first one. A null, missing or empty time counts as the same time. This runs before the list is cut to 5, so it can still show 5 different events. Nothing is filtered by title.
+- An event with no time already shows just its date, with no separator or time. A new test confirms this.
+- Tests: `tests/events.spec.js` adds two tests, one for duplicate entries collapsing and one for a missing time showing the date only.
+
+
 ## 2026-12-22 - Events page (branch content/events-overview)
 
 - New `events.html`: "Events | Temple Baptist Church Wichita" (matching og/twitter meta and canonical). "Upcoming" list loads the church app's public events feed (`https://tbc-app.jacobreese95.workers.dev/api/public-events`, CORS allows any origin) in the browser, sorts it by date and time, and shows the next 5 with `textContent`. After 5 seconds, or on an error or empty list, it shows the weekly schedule instead. The "Full calendar" button goes to `https://tbc-app.jacobreese95.workers.dev/events`. The page also has the weekly schedule with the address and phone, and ministry cards for Generation One, Temple Baptist Academy and the church app.

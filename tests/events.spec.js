@@ -78,6 +78,54 @@ test.describe("Events page", () => {
     await expect(page.getByText("Sixth Event Not Shown")).toHaveCount(0);
   });
 
+  test("Upcoming: duplicate title + date + time entries collapse, before taking 5", async ({ page }) => {
+    const dup = (id, title, date, time) => ({ id, title, date, time, ministry: "Whole Church", description: "" });
+    const feed = {
+      ok: true,
+      events: [
+        dup("d1", "Monthly Fellowship", "2027-01-12", null),
+        dup("d2", "Monthly Fellowship", "2027-01-12", null),
+        dup("d3", " Monthly Fellowship ", "2027-01-12", ""),
+        dup("d4", "Daily Prayer", "2027-01-20", null),
+        dup("d5", "Daily Prayer", "2027-01-20", null),
+        dup("d6", "Youth Night", "2027-02-05", "19:00"),
+        dup("d7", "Youth Night", "2027-02-05", "19:00"),
+        dup("d8", "Youth Night", "2027-02-05", "20:00"),
+        dup("d9", "Academy Program", "2027-03-01", null),
+        dup("d10", "Choir Practice", "2027-03-10", "18:30"),
+        dup("d11", "LOADTEST-looking Name Stays", "2027-03-20", null),
+      ],
+    };
+    await page.route(API, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(feed) }));
+    await page.goto("/events.html");
+    const items = page.locator("#upcomingList .events-item");
+    await expect(items).toHaveCount(5);
+    const titles = await items.locator(".events-title").allTextContents();
+    // Same title on the same day but a different time is not a duplicate. No title-based filtering.
+    expect(titles).toEqual(["Monthly Fellowship", "Daily Prayer", "Youth Night", "Youth Night", "Academy Program"]);
+    await expect(items.nth(2).locator(".events-when")).toHaveText("Fri, Feb 5, 2027 · 7:00 PM");
+    await expect(items.nth(3).locator(".events-when")).toHaveText("Fri, Feb 5, 2027 · 8:00 PM");
+  });
+
+  test("Upcoming: an entry with no time shows just the date", async ({ page }) => {
+    const feed = {
+      ok: true,
+      events: [
+        { id: "n1", title: "Null Time", date: "2027-01-12", time: null },
+        { id: "n2", title: "Empty Time", date: "2027-01-13", time: "" },
+        { id: "n3", title: "Missing Time", date: "2027-01-14" },
+        { id: "n4", title: "Timed", date: "2027-01-15", time: "18:00" },
+      ],
+    };
+    await page.route(API, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(feed) }));
+    await page.goto("/events.html");
+    const whens = page.locator("#upcomingList .events-when");
+    await expect(whens).toHaveCount(4);
+    expect(await whens.allTextContents()).toEqual(["Tue, Jan 12, 2027", "Wed, Jan 13, 2027", "Thu, Jan 14, 2027", "Fri, Jan 15, 2027 · 6:00 PM"]);
+    const text = await page.locator("#upcomingList").innerText();
+    expect(text).not.toMatch(/null|undefined|12:00 AM|·\s*$/m);
+  });
+
   for (const [name, handler] of [
     ["HTTP 500", (route) => route.fulfill({ status: 500, body: "error" })],
     ["network error", (route) => route.abort()],
