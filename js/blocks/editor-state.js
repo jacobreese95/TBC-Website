@@ -162,7 +162,9 @@
     if (!crop || typeof crop !== "object") return null;
     var x = Number(crop.x), y = Number(crop.y), w = Number(crop.w), h = Number(crop.h);
     if (![x, y, w, h].every(isFinite)) return null;
-    var clamp = function (n) { return Math.round(Math.min(1, Math.max(0, n)) * 10000) / 10000; };
+    // Full precision (fix/editor-dirty-save-crop-precision): clamp to 0..1 only, no rounding,
+    // so a stored crop round-trips exactly through the flat-to-v1 conversion and saves.
+    var clamp = function (n) { return Math.min(1, Math.max(0, n)); };
     w = clamp(w); h = clamp(h);
     if (w <= 0 || h <= 0) return null;
     return { x: clamp(x), y: clamp(y), w: w, h: h };
@@ -439,10 +441,36 @@
     var doc = normalizeV1Doc(initialDoc);
     var undoStack = [];
     var redoStack = [];
-    var savedJson = JSON.stringify(doc);
+    // Dirty comparison (fix/editor-dirty-save-crop-precision): a homepage text field
+    // that is missing shows its static default from index.html, so a missing field and
+    // a field holding that default look the same. Compare with those defaults filled in,
+    // so typing the original text back counts as reverted.
+    var staticText = options.staticText || {};
+    function stableStringify(v) {
+      if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
+      if (v && typeof v === "object") {
+        return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stableStringify(v[k]); }).join(",") + "}";
+      }
+      return JSON.stringify(v);
+    }
+    function comparable() {
+      var c = clone(doc);
+      var prefix = c.site + ".home.";
+      (TBCBlocks.HOME_TEXT_FIELDS || []).forEach(function (f) {
+        var full = prefix + f.key;
+        if (typeof c.fields[full] !== "string" && typeof staticText[f.key] === "string") {
+          var def = sanitizeHomeText(staticText[f.key]);
+          if (def) c.fields[full] = def;
+        }
+      });
+      // Stable key order: a field added back after being absent lands at the end
+      // of the object, so compare with sorted keys.
+      return stableStringify(c);
+    }
+    var savedJson = comparable();
 
     function snapshot() { return JSON.stringify(doc); }
-    function isDirty() { return snapshot() !== savedJson; }
+    function isDirty() { return comparable() !== savedJson; }
 
     function commit(mutator) {
       var before = snapshot();
@@ -476,7 +504,7 @@
       isDirty: isDirty,
       canUndo: function () { return undoStack.length > 0; },
       canRedo: function () { return redoStack.length > 0; },
-      markSaved: function () { savedJson = snapshot(); },
+      markSaved: function () { savedJson = comparable(); },
       undo: function () {
         if (!undoStack.length) return false;
         redoStack.push(snapshot());
