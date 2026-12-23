@@ -36,6 +36,8 @@ test.describe("Tap targets at touch widths (<=860px)", () => {
   test("contact.html social links stay on one line and are easy to tap at 320px", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto("/contact.html?pv=off");
+    await page.waitForFunction(() => { const l = document.querySelector("link[data-async-style]"); return !l || l.media === "all"; });
+    await page.evaluate(() => document.fonts.ready);
     const social = page.locator("main .content-block").filter({ has: page.locator("h2", { hasText: "Social" }) }).locator("a");
     expect(await social.count()).toBe(3);
     const boxes = await social.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ y: r.top, h: r.height })));
@@ -53,4 +55,33 @@ test.describe("Desktop (>=861px) keeps the compact footer", () => {
       for (const h of hs) expect(h).toBeLessThan(24);
     });
   }
+});
+
+test.describe("Footer Login link tap target (<=860px) and #openLogin preservation", () => {
+  for (const p of PAGES) {
+    test(`${p} at 390px: footer Login link is at least 44x44px`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/" + p + "?pv=off");
+      const box = await page.locator(".tiny-login").boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test("index.html keeps #openLogin element, href, and click handler", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/index.html?pv=off");
+    const login = page.locator("#openLogin");
+    await expect(login).toBeVisible();
+    await expect(login).toHaveAttribute("href", "#");
+    await login.click();
+    await expect(page.locator("#loginModal")).toBeVisible();
+  });
+
+  test("index.html at 1280px keeps compact Login link", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/index.html?pv=off");
+    const box = await page.locator(".tiny-login").boundingBox();
+    expect(box.height).toBeLessThan(24);
+  });
 });
