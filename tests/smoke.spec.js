@@ -19,7 +19,7 @@ test.describe("TBC-Website key elements", () => {
     await expect(page.locator("nav#mainNav"))
       .toBeAttached();
     await expect(page.locator("h1").first()).toBeVisible();
-    await expect(page.locator("video#heroVideo source")).toHaveAttribute("src", "welcome.mp4");
+    await expect(page.locator("video#heroVideo source")).toHaveAttribute("src", "welcome-v2.mp4");
     await expect(page.locator("footer.site-footer")).toBeVisible();
     await expect(page.locator("nav.ministry-bar"), "ministry bar injected by js/ministry-bar.js").toBeVisible();
   });
