@@ -10,7 +10,7 @@
     "test:smoke": "playwright test",
     "test:blocks": "node --test tests/blocks.test.mjs",
     "test:visual": "playwright test tests/visual.spec.js",
-    "test:worker": "node --test tests/worker.test.mjs",
+    "test:worker": "node --test tests/worker.test.mjs tests/range.test.mjs",
     "build:css": "node scripts/build-css.mjs",
     "check:css": "node scripts/build-css.mjs --check"
   },
