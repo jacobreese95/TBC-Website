@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 - theme-color on the Events and About pages (branch polish/theme-color-events-about)
+
+- events.html and about.html were the only public pages without a theme-color meta tag, so mobile browsers used their default toolbar colour there. Both now set theme-color #4cb8b9, the same value the Sermons, Give, Contact, Privacy and 404 pages already use. No page colours changed.
+- Tests: new tests/theme-color.spec.js.
+
 ## 2026-12-23 - Main nav marks the current page for screen readers (branch a11y/nav-current-page)
 
 - The main nav already highlighted the current page visually (class active), but only through an inline script after load, and it never told assistive tech which page was current.
