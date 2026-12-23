@@ -8,6 +8,7 @@ const steps = JSON.parse(process.env.QA_STEPS || "null") || [
   ["JS syntax (node --check)", "node scripts/check-syntax.mjs"],
   ["Block schema, renderer and migration (node --test)", "node --test tests/blocks.test.mjs tests/plan-visit.test.mjs"],
   ["HTML validation (html-validate)", "npm run --silent test:html"],
+  ["Minified CSS up to date with sources", "node scripts/build-css.mjs --check"],
   ["Local links and assets", "node scripts/check-links.mjs"],
   ["Playwright smoke tests", "npx playwright test"],
 ];

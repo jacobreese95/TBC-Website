@@ -9,7 +9,9 @@
     "test:links:external": "node scripts/check-links.mjs --external",
     "test:smoke": "playwright test",
     "test:blocks": "node --test tests/blocks.test.mjs",
-    "test:visual": "playwright test tests/visual.spec.js"
+    "test:visual": "playwright test tests/visual.spec.js",
+    "build:css": "node scripts/build-css.mjs",
+    "check:css": "node scripts/build-css.mjs --check"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "html-validate": "11.30.0"
+    "html-validate": "11.30.0",
+    "lightningcss": "1.33.0"
   }
 }
