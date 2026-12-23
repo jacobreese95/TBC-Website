@@ -741,6 +741,29 @@
       });
     });
 
+  // Plain-English sign-in errors instead of the raw "Firebase: Error (auth/...)" text.
+  var AUTH_ERROR_MESSAGES = {
+    "auth/invalid-credential": "That email or password isn't right. Please try again.",
+    "auth/wrong-password": "That email or password isn't right. Please try again.",
+    "auth/user-not-found": "That email or password isn't right. Please try again.",
+    "auth/invalid-email": "That email or password isn't right. Please try again.",
+    "auth/invalid-login-credentials": "That email or password isn't right. Please try again.",
+    "auth/missing-password": "That email or password isn't right. Please try again.",
+    "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.",
+    "auth/network-request-failed": "Can't reach the sign-in service. Check your connection and try again.",
+    "auth/user-disabled": "This account has been disabled. Please contact the church office."
+  };
+  function friendlyAuthError(e) {
+    var code = e && typeof e.code === "string" ? e.code : "";
+    if (!code && e && typeof e.message === "string") {
+      var m = e.message.match(/auth\/[a-z-]+/);
+      if (m) code = m[0];
+    }
+    return Object.prototype.hasOwnProperty.call(AUTH_ERROR_MESSAGES, code)
+      ? AUTH_ERROR_MESSAGES[code]
+      : "Sign-in failed. Please try again.";
+  }
+
   function showLogin() {
     var old = document.getElementById("loginModal");
     if (old) old.remove();
@@ -751,7 +774,7 @@
       h("label", { for: "loginEmail" }, ["Email"]), h("input", { id: "loginEmail", type: "email" }),
       h("label", { for: "loginPassword" }, ["Password"]), h("input", { id: "loginPassword", type: "password" }),
       h("div", { class: "login-actions" }, [h("button", { type: "button", id: "loginGo" }, ["Login"]), h("button", { type: "button", id: "loginClose" }, ["Cancel"])]),
-      h("p", { id: "loginError" })
+      h("p", { id: "loginError", role: "alert" })
     ]));
     document.body.appendChild(modal);
     document.getElementById("loginClose").onclick = function () { modal.remove(); };
@@ -759,7 +782,7 @@
       siteAuth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value).then(function () {
         modal.remove();
       }).catch(function (e) {
-        document.getElementById("loginError").textContent = e.message;
+        document.getElementById("loginError").textContent = friendlyAuthError(e);
       });
     };
   }
