@@ -26,6 +26,30 @@
   <meta name="twitter:description" content="Temple Baptist Church in Wichita, Kansas. Sunday services at 9:45 and 11:00 AM and 5:00 PM, Wednesday at 7:00 PM, at 11801 E Lincoln St. Serving Wichita since 1950.">
   <meta name="twitter:image" content="https://tbc-website.jacobreese95.workers.dev/img/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Church",
+    "name": "Temple Baptist Church",
+    "url": "https://tbc-website.jacobreese95.workers.dev/",
+    "telephone": "+1-316-348-0260",
+    "logo": "https://tbc-website.jacobreese95.workers.dev/tbc-logo.png",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "11801 E Lincoln St",
+      "addressLocality": "Wichita",
+      "addressRegion": "KS",
+      "postalCode": "67207",
+      "addressCountry": "US"
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Sunday", "opens": "09:45", "description": "Sunday School" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Sunday", "opens": "11:00", "description": "Sunday Morning worship" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Sunday", "opens": "17:00", "description": "Sunday Evening service" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Wednesday", "opens": "19:00", "description": "Wednesday Evening service" }
+    ]
+  }
+  </script>
 </head>
 <body data-page="home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -42,6 +66,7 @@
     <nav class="nav" id="mainNav" aria-label="Main">
       <a href="index.html" data-nav="home">Home</a>
       <a href="visit.html" data-nav="visit">Visit</a>
+      <a href="events.html" data-nav="events">Events</a>
       <a href="about.html" data-nav="about">About</a>
       <a href="sermons.html" data-nav="sermons">Sermons</a>
       <a href="give.html" data-nav="give">Give</a>
@@ -120,7 +145,8 @@
   <div class="container footer-grid">
     <div><h3>Temple Baptist Church</h3><p>11801 E Lincoln St<br>Wichita, KS 67207</p><p><a href="tel:+13163480260">(316) 348-0260</a><br><a href="mailto:tbcwichita@gmail.com">tbcwichita@gmail.com</a></p></div>
     <div><h3>Service Times</h3><p>Sunday School — 9:45 AM<br>Sunday Morning — 11:00 AM<br>Sunday Evening — 5:00 PM<br>Wednesday — 7:00 PM</p></div>
-    <div><h3>Quick Links</h3><p><a href="visit.html">Plan Your Visit</a><br><a href="about.html">What We Believe</a><br><a href="sermons.html">Sermons &amp; Live</a><br><a href="give.html">Give</a><br><a href="privacy.html">Privacy Policy</a></p></div>
+    <div><h3>Quick Links</h3><p><a href="visit.html">Plan Your Visit</a><br><a href="events.html">Events</a><br>
+        <a href="about.html">What We Believe</a><br><a href="sermons.html">Sermons &amp; Live</a><br><a href="give.html">Give</a><br><a href="privacy.html">Privacy Policy</a></p></div>
   </div>
   <div class="container footer-bottom"><p>© <span id="year"></span> Temple Baptist Church · Wichita, Kansas · Independent Baptist <a class="tiny-login" href="#" id="openLogin">Login</a></p></div>
 </footer>

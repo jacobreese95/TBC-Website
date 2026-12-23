@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22 - Events page (branch content/events-overview)
+
+- New `events.html`: "Events | Temple Baptist Church Wichita" (matching og/twitter meta and canonical). "Upcoming" list loads the church app's public events feed (`https://tbc-app.jacobreese95.workers.dev/api/public-events`, CORS allows any origin) in the browser, sorts it by date and time, and shows the next 5 with `textContent`. After 5 seconds, or on an error or empty list, it shows the weekly schedule instead. The "Full calendar" button goes to `https://tbc-app.jacobreese95.workers.dev/events`. The page also has the weekly schedule with the address and phone, and ministry cards for Generation One, Temple Baptist Academy and the church app.
+- New `js/events.js` for the Upcoming list. With JavaScript off, the weekly schedule shows.
+- Main nav on every public page: "Events" added between Visit and About. The footer Quick Links on every page get an "Events" link after Plan Your Visit. `sitemap.xml` lists events.html.
+- JSON-LD: `index.html` gets a schema.org Church entry (name, url, telephone, address, weekly service start times). `events.html` gets four recurring Event entries (eventSchedule, P1W) for Sunday School, Sunday Morning, Sunday Evening and Wednesday.
+- The events page has no editor markers and does not load the editor content scripts, so it is not editable in the visual editor.
+- Tests: new `tests/events.spec.js` stubs the feed (success in date order, markup shown as text, HTTP 500, network error, empty list, bad JSON, no answer within 5 seconds). Homepage visual baselines `home-desktop.png` and `home-mobile.png` regenerated for the new nav and footer links.
+
+
 ## 2026-12-22 - Plan Your Visit meta and form subject (branch polish/plan-visit-meta)
 
 - visit.html: og:title and twitter:title changed from "Plan a Visit | Temple Baptist Church Wichita" to "Plan Your Visit | Temple Baptist Church Wichita", matching the page title. The visit form's hidden email subject changed from "Plan a Visit — Temple Baptist Church" to "Plan Your Visit — Temple Baptist Church".
