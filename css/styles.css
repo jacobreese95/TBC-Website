@@ -519,3 +519,20 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
   .pv-card, .pv-bar { transition: none !important; }
   .pv-card { transform: none; }
 }
+
+/* Events page (content/events-overview) */
+.events-layout { display: grid; gap: 1.25rem; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 861px) { .events-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+.events-list { list-style: none; margin: 0; padding: 0; }
+.events-item { padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+.events-item:first-child { padding-top: 0.2rem; }
+.events-item:last-child { border-bottom: none; }
+.events-when { margin: 0 0 0.2rem; font-size: 0.9rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.events-title { margin: 0 0 0.25rem; font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; color: var(--charcoal); }
+.events-ministry { margin: 0 0 0.2rem; font-weight: 650; color: var(--link); }
+.events-desc { margin: 0; color: var(--charcoal); }
+.events-status { color: var(--muted); }
+.events-calendar-link { margin: 1.2rem 0 0; }
+.events-where { margin: 1rem 0; }
+.events-card-link { margin-top: 1rem !important; }
+@media (min-width: 761px) { .events-ministries { grid-template-columns: repeat(3, 1fr); } }
