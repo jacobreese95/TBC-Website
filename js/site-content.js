@@ -174,7 +174,8 @@
   var modularPromise = null;
   function isStub() { return !!(window.firebase && window.firebase.__stub); }
   function loadScripts(done) {
-    if (isStub() || modularPromise) return done();
+    if (isStub()) return done();
+    if (!modularPromise) {
     modularPromise = Promise.all([
       import(FIREBASE_MODULAR + "firebase-app.js"),
       import(FIREBASE_MODULAR + "firebase-auth.js"),
@@ -208,6 +209,7 @@
         }
       };
     });
+    }
     modularPromise.then(function () { done(); }, function (e) {
       if (window.console) console.error("Firebase failed to load", e);
     });
@@ -740,6 +742,7 @@
         loadEditorCss().then(function () { ensureCropper(enableEditing); });
       });
     });
+  });
 
   // Plain-English sign-in errors instead of the raw "Firebase: Error (auth/...)" text.
   var AUTH_ERROR_MESSAGES = {
@@ -802,11 +805,15 @@
     document.getElementById("loginEmail").focus();
     document.getElementById("loginClose").onclick = function () { closeLogin(); };
     document.getElementById("loginGo").onclick = function () {
-      siteAuth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value).then(function () {
-        modal.removeEventListener("keydown", onKey);
-        modal.remove();
-      }).catch(function (e) {
-        document.getElementById("loginError").textContent = friendlyAuthError(e);
+      var email = document.getElementById("loginEmail").value.trim();
+      var pw = document.getElementById("loginPassword").value;
+      loadScripts(function () {
+        siteAuth.signInWithEmailAndPassword(email, pw).then(function () {
+          modal.removeEventListener("keydown", onKey);
+          modal.remove();
+        }).catch(function (e) {
+          document.getElementById("loginError").textContent = friendlyAuthError(e);
+        });
       });
     };
   }
@@ -830,5 +837,4 @@
     var openLink = document.getElementById("openLogin");
     if (openLink) openLink.click();
   }
-  });
 })();

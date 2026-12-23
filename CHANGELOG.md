@@ -7,6 +7,7 @@
 - The homepage now plays welcome-v2.mp4 from the start. The inline hero script no longer seeks to 3.6 s, and it loops back to 0 at 16.9 s (the old 20.5 s loop point). Reduced-motion behaviour, muted autoplay, playsinline and the unmute button are unchanged.
 - The old welcome.mp4 stays in place so cached copies of the old homepage keep working. _headers gives welcome-v2.mp4 the same 1-day cache as welcome.mp4.
 - CSP: the homepage inline script changed, so its hash in script-src was replaced in _headers, src/worker.mjs and CHANGES-security-headers.md. No sources were added.
+- Login modal race fix: the #openLogin click handler in js/site-content.js was registered inside loadScripts(), so when the smaller hero video let window.load finish before the async Firebase modules arrived, an early click on Login did nothing. The handler is now registered synchronously and sign-in waits for loadScripts().
 - Tests: new tests/hero-video-perf.spec.js; smoke, older-readers and media-cache tests updated for the new file.
 
 ## 2026-12-23 - theme-color on the Events and About pages (branch polish/theme-color-events-about)
