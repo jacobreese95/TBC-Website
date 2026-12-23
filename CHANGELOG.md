@@ -8,6 +8,12 @@
 - The footer Login `#openLogin` handler, the Give link and the CSP are unchanged. No inline scripts.
 - Tests: new `tests/login-modal-keyboard.spec.js`. Stubbed Firebase only.
 
+## 2026-12-23 - Friendly sign-in error messages (branch fix/auth-friendly-errors)
+
+- A failed sign-in in the login modal showed the raw Firebase text, such as "Firebase: Error (auth/invalid-credential).", since the move to the modular SDK. The modal now shows plain-English messages: "That email or password isn't right. Please try again." for auth/invalid-credential, auth/wrong-password, auth/user-not-found and auth/invalid-email; "Too many attempts. Please wait a few minutes and try again." for auth/too-many-requests; "Can't reach the sign-in service. Check your connection and try again." for auth/network-request-failed; "This account has been disabled. Please contact the church office." for auth/user-disabled; and "Sign-in failed. Please try again." for any other error.
+- The error paragraph `#loginError` now has `role="alert"`, so screen readers announce the message. No inline scripts, and the CSP is unchanged.
+- Tests: new `tests/auth-friendly-errors.spec.js`. Stubbed Firebase only.
+
 ## 2026-12-23 - Firebase Auth on the modular SDK, no apis.google.com (branch fix/auth-modular-no-apijs)
 
 - On the homepage, the compat Firebase Auth SDK loaded `https://apis.google.com/js/api.js` for its popup/redirect helper. The CSP blocks that script, so WebKit logged a CSP error on every homepage visit. Security's ruling: keep the CSP strict and do not add apis.google.com.
