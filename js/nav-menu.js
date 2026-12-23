@@ -9,6 +9,14 @@
   if (!toggle || !nav) return;
 
   function isOpen() { return nav.classList.contains("open"); }
+
+  // Menu button toggle, moved here from the inline onclick on .menu-toggle so the
+  // Content-Security-Policy can allow scripts without 'unsafe-inline' or 'unsafe-hashes'.
+  // Same behaviour: toggles .open on the nav and keeps aria-expanded in sync.
+  toggle.addEventListener("click", function () {
+    var o = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", o ? "true" : "false");
+  });
   function close(returnFocus) {
     if (!isOpen()) return;
     nav.classList.remove("open");
