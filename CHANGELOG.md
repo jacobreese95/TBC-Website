@@ -1,6 +1,5 @@
 # Changelog
 
-<<<<<<< HEAD
 ## 2026-12-23 - Smaller hero video, no intro seek (branch perf/hero-video)
 
 - The homepage hero loaded welcome.mp4 (1,077,904 bytes), including a 3.6 s intro and a white outro that visitors never see. The inline script sought to 3.6 s before revealing the video, which costs extra range requests and delays playback on slow connections.
@@ -10,7 +9,7 @@
 - CSP: the homepage inline script changed, so its hash in script-src was replaced in _headers, src/worker.mjs and CHANGES-security-headers.md. No sources were added.
 - Login modal race fix: the #openLogin click handler in js/site-content.js was registered inside loadScripts(), so when the smaller hero video let window.load finish before the async Firebase modules arrived, an early click on Login did nothing. The handler is now registered synchronously and sign-in waits for loadScripts().
 - Tests: new tests/hero-video-perf.spec.js; smoke, older-readers and media-cache tests updated for the new file.
-=======
+
 ## 2026-12-23 - Smaller image delivery: WebP church photo and resized logos (branch perf/image-delivery)
 
 - Lighthouse flagged oversized images across every page: the 1889x508 header logo, the ministry bar PNGs, and people-of-tbc.jpg (202 KB).
@@ -19,7 +18,13 @@
 - Homepage feature photo: wrapped #cms-feature-photo in <picture class="feature-picture"> with a WebP source (people-of-tbc.webp, 138 KB vs 202 KB JPEG) and people-of-tbc.jpg fallback. A MutationObserver in js/site-content.js removes the WebP source whenever a custom saved photo or editor preview is set, so custom photos still render as expected.
 - _headers and tests/media-cache.spec.js give the new root images the same 1-day cache.
 - Tests: new tests/image-delivery.spec.js.
->>>>>>> origin/perf/image-delivery
+
+## 2026-12-23 — Lazy-load Firebase on the homepage (perf/lazy-firebase)
+
+- **Firestore REST for regular visitors (`js/site-content.js`):** Regular homepage visitors now fetch `website/home` via the Firestore REST API (`firestore.googleapis.com`, already permitted by CSP `connect-src`) instead of downloading the ~176 KB modular Firebase JS SDK (`firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`) on page load. `content.json` defaults settle before the REST response applies so live data always wins cleanly.
+- **On-demand Firebase for admins & login (`js/site-content.js`):** Returning signed-in sessions (detected via a `localStorage` auth hint or existing `firebase:authUser:*` / IndexedDB `firebaseLocalStorageDb` records), clicking `#openLogin`, or visiting `/#login` automatically load the modular Firebase SDK so admin session persistence, sign-in, and the homepage editor continue to work unchanged. The `#openLogin` click/hash listener is registered synchronously to avoid any startup race.
+- **Tests (`tests/lazy-firebase.spec.js`):** Verifies regular visitors load 0 Firebase SDK scripts while still receiving `website/home` via REST, and that clicking Login, returning with a stored session (`localStorage` or IndexedDB), or visiting `/#login` loads the modular SDK on demand.
+- **CSP:** Unchanged (no new origins or hashes).
 
 ## 2026-12-23 - theme-color on the Events and About pages (branch polish/theme-color-events-about)
 

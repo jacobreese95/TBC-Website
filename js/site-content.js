@@ -173,25 +173,32 @@
   var FIREBASE_MODULAR = "https://www.gstatic.com/firebasejs/10.14.1/";
   var modularPromise = null;
   function isStub() { return !!(window.firebase && window.firebase.__stub); }
-  function loadScripts(done) {
+  var AUTH_HINT_KEY = "tbc_auth_session";
+  function setAuthHint(on) {
+    try {
+      if (on) localStorage.setItem(AUTH_HINT_KEY, "1");
+      else localStorage.removeItem(AUTH_HINT_KEY);
+    } catch (e) {}
+  }
+  function loadScripts(done, onError) {
     if (isStub()) return done();
     if (!modularPromise) {
-    modularPromise = Promise.all([
-      import(FIREBASE_MODULAR + "firebase-app.js"),
-      import(FIREBASE_MODULAR + "firebase-auth.js"),
-      import(FIREBASE_MODULAR + "firebase-firestore.js")
-    ]).then(function (mods) {
-      var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
-      var app = appMod.initializeApp(config);
-      var auth = authMod.initializeAuth(app, {
-        persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence]
-      });
-      var db = fsMod.getFirestore(app);
-      siteAuth = {
-        onAuthStateChanged: function (cb) { authMod.onAuthStateChanged(auth, cb); },
-        signInWithEmailAndPassword: function (email, password) { return authMod.signInWithEmailAndPassword(auth, email, password); },
-        signOut: function () { return authMod.signOut(auth); }
-      };
+      modularPromise = Promise.all([
+        import(FIREBASE_MODULAR + "firebase-app.js"),
+        import(FIREBASE_MODULAR + "firebase-auth.js"),
+        import(FIREBASE_MODULAR + "firebase-firestore.js")
+      ]).then(function (mods) {
+        var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+        var app = appMod.initializeApp(config);
+        var auth = authMod.initializeAuth(app, {
+          persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence]
+        });
+        var db = fsMod.getFirestore(app);
+        siteAuth = {
+          onAuthStateChanged: function (cb) { authMod.onAuthStateChanged(auth, cb); },
+          signInWithEmailAndPassword: function (email, password) { return authMod.signInWithEmailAndPassword(auth, email, password); },
+          signOut: function () { setAuthHint(false); return authMod.signOut(auth); }
+        };
       function wrapDoc(snap) {
         return { id: snap.id, exists: snap.exists(), data: function () { return snap.data(); } };
       }
@@ -208,10 +215,12 @@
           return fsMod.getDocs(fsMod.query(fsMod.collection(db, col), fsMod.orderBy(field, "desc"), fsMod.limit(max))).then(wrapQuery);
         }
       };
-    });
+      });
     }
-    modularPromise.then(function () { done(); }, function (e) {
+    modularPromise.then(function () { if (done) done(); }, function (e) {
+      modularPromise = null;
       if (window.console) console.error("Firebase failed to load", e);
+      if (onError) onError(e);
     });
   }
   // Test stubs set window.firebase (compat shape); use it unchanged.
@@ -732,40 +741,121 @@
   // Defaults: content.json for now. loadContent can also try GET /api/content/main_home
   // (the cached Worker route) first, but that route is not built yet, so
   // the homepage loads the repo's content.json only (useApi: false). Swappable via TBCBlocks.loadContent.
+  var defaultsDone;
   if (B && B.loadContent) {
-    B.loadContent("main_home", { useApi: false, migrate: { staticCards: staticCards, staticPhoto: staticPhoto } }).then(function (res) {
+    defaultsDone = B.loadContent("main_home", { useApi: false, migrate: { staticCards: staticCards, staticPhoto: staticPhoto } }).then(function (res) {
       if (!res) return;
       apply(res.format === "v1" ? res.doc : res.legacy);
     }).catch(function () {});
   } else {
-    fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
+    defaultsDone = fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
   }
-  loadScripts(function () {
-    siteDb.get("website", "home").then(function (doc) {
-      if (doc.exists) apply(doc.data());
+  // perf/lazy-firebase: decode a Firestore REST document (flat or v1) without loading
+  // the 176 KB Firebase JS SDK for regular visitors.
+  function fromFirestoreValue(v) {
+    if (!v || typeof v !== "object") return null;
+    if ("stringValue" in v) return v.stringValue;
+    if ("booleanValue" in v) return v.booleanValue;
+    if ("integerValue" in v) return Number(v.integerValue);
+    if ("doubleValue" in v) return Number(v.doubleValue);
+    if ("nullValue" in v) return null;
+    if ("timestampValue" in v) return v.timestampValue;
+    if ("arrayValue" in v) return (v.arrayValue.values || []).map(fromFirestoreValue);
+    if ("mapValue" in v) return fromFirestoreFields(v.mapValue.fields);
+    return null;
+  }
+  function fromFirestoreFields(fields) {
+    var out = {};
+    if (!fields) return out;
+    Object.keys(fields).forEach(function (k) { out[k] = fromFirestoreValue(fields[k]); });
+    return out;
+  }
+  function fetchHomeViaRest() {
+    var url = "https://firestore.googleapis.com/v1/projects/" + config.projectId + "/databases/(default)/documents/website/home";
+    var restReq = fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    Promise.all([defaultsDone, restReq]).then(function (pair) {
+      var json = pair[1];
+      if (json && json.fields) apply(fromFirestoreFields(json.fields));
     }).catch(function () {});
-    // Edit mode is admin-only, matching isAdmin() in TBC-APP firestore.rules:
-    // the custom claim admin == true, or users/{uid}.role == 'admin' && approved == true.
-    // The personal override users/{uid}.websiteHome is no longer read.
-    function checkAdmin(user) {
-      return user.getIdTokenResult().catch(function () { return null; }).then(function (token) {
-        if (token && token.claims && token.claims.admin === true) return true;
-        return siteDb.get("users", user.uid).then(function (doc) {
-          var p = doc.exists ? (doc.data() || {}) : {};
-          return p.role === "admin" && p.approved === true;
+  }
+  function hasStoredAuthSession() {
+    try {
+      if (localStorage.getItem(AUTH_HINT_KEY) === "1") return Promise.resolve(true);
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("firebase:authUser:") === 0) return Promise.resolve(true);
+      }
+    } catch (e) {}
+    if (window.indexedDB && typeof window.indexedDB.databases === "function") {
+      return window.indexedDB.databases().then(function (dbs) {
+        var hasDb = dbs && dbs.some(function (d) { return d && d.name === "firebaseLocalStorageDb"; });
+        if (!hasDb) return false;
+        return new Promise(function (resolve) {
+          try {
+            var req = window.indexedDB.open("firebaseLocalStorageDb");
+            req.onerror = function () { resolve(false); };
+            req.onsuccess = function () {
+              var idb = req.result;
+              try {
+                if (!idb.objectStoreNames.contains("firebaseLocalStorage")) { idb.close(); return resolve(false); }
+                var tx = idb.transaction("firebaseLocalStorage", "readonly");
+                var cnt = tx.objectStore("firebaseLocalStorage").count();
+                cnt.onsuccess = function () { var n = cnt.result; idb.close(); resolve(n > 0); };
+                cnt.onerror = function () { idb.close(); resolve(false); };
+              } catch (e) { try { idb.close(); } catch (e2) {} resolve(false); }
+            };
+          } catch (e) { resolve(false); }
         });
       }).catch(function () { return false; });
     }
-    var editingStarted = false;
-    siteAuth.onAuthStateChanged(function (user) {
-      if (!user || editingStarted) return;
-      checkAdmin(user).then(function (isAdmin) {
-        if (!isAdmin || editingStarted) return;
-        editingStarted = true;
-        loadEditorCss().then(function () { ensureCropper(enableEditing); });
-      });
+    return Promise.resolve(false);
+  }
+
+  var authWired = false;
+  var editingStarted = false;
+  function bootFirebase(done, onError) {
+    loadScripts(function () {
+      if (!authWired) {
+        authWired = true;
+        if (isStub()) {
+          siteDb.get("website", "home").then(function (doc) {
+            if (doc.exists) apply(doc.data());
+          }).catch(function () {});
+        }
+        // Edit mode is admin-only, matching isAdmin() in TBC-APP firestore.rules:
+        // the custom claim admin == true, or users/{uid}.role == 'admin' && approved == true.
+        // The personal override users/{uid}.websiteHome is no longer read.
+        function checkAdmin(user) {
+          return user.getIdTokenResult().catch(function () { return null; }).then(function (token) {
+            if (token && token.claims && token.claims.admin === true) return true;
+            return siteDb.get("users", user.uid).then(function (doc) {
+              var p = doc.exists ? (doc.data() || {}) : {};
+              return p.role === "admin" && p.approved === true;
+            });
+          }).catch(function () { return false; });
+        }
+        siteAuth.onAuthStateChanged(function (user) {
+          setAuthHint(!!user);
+          if (!user || editingStarted) return;
+          checkAdmin(user).then(function (isAdmin) {
+            if (!isAdmin || editingStarted) return;
+            editingStarted = true;
+            loadEditorCss().then(function () { ensureCropper(enableEditing); });
+          });
+        });
+      }
+      if (done) done();
+    }, onError);
+  }
+
+  if (isStub()) {
+    bootFirebase();
+  } else {
+    fetchHomeViaRest();
+    hasStoredAuthSession().then(function (signedIn) {
+      if (signedIn) bootFirebase();
     });
-  });
+  }
 
   // Plain-English sign-in errors instead of the raw "Firebase: Error (auth/...)" text.
   var AUTH_ERROR_MESSAGES = {
@@ -830,13 +920,16 @@
     document.getElementById("loginGo").onclick = function () {
       var email = document.getElementById("loginEmail").value.trim();
       var pw = document.getElementById("loginPassword").value;
-      loadScripts(function () {
+      bootFirebase(function () {
         siteAuth.signInWithEmailAndPassword(email, pw).then(function () {
+          setAuthHint(true);
           modal.removeEventListener("keydown", onKey);
           modal.remove();
         }).catch(function (e) {
           document.getElementById("loginError").textContent = friendlyAuthError(e);
         });
+      }, function () {
+        document.getElementById("loginError").textContent = AUTH_ERROR_MESSAGES["auth/network-request-failed"];
       });
     };
   }
@@ -851,6 +944,7 @@
   document.addEventListener("click", function (e) {
     if (e.target && e.target.id === "openLogin") {
       e.preventDefault();
+      bootFirebase();
       loadEditorCss().then(showLogin);
     }
   });
