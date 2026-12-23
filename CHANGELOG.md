@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 - Plan Your Visit meta and form subject (branch polish/plan-visit-meta)
+
+- visit.html: og:title and twitter:title changed from "Plan a Visit | Temple Baptist Church Wichita" to "Plan Your Visit | Temple Baptist Church Wichita", matching the page title. The visit form's hidden email subject changed from "Plan a Visit — Temple Baptist Church" to "Plan Your Visit — Temple Baptist Church".
+
+
 ## 2026-12-22 - Plan Your Visit copy (branch polish/plan-visit-copy)
 
 - visit.html: the H1 and the page title now say "Plan Your Visit" (title: "Plan Your Visit | Temple Baptist Church Wichita") to match the renamed buttons and links. The nav item stays "Visit".
