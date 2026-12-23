@@ -566,3 +566,22 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
 @media (min-width: 761px) and (max-width: 860px) {
   body.pv-bar-shown .pv-card { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Larger tap targets (polish/tap-targets): on touch-width screens, footer links and card links
+   were 20px tall. Padding grows each link to 44px or more; negative margins keep the text
+   and the overall layout in the same place. Desktop (>=861px) is unchanged. */
+@media (max-width: 860px) {
+  .site-footer .footer-grid a {
+    display: inline-block;
+    padding-block: 0.62rem;
+    padding-inline: 0.25rem;
+    margin-inline: -0.25rem;
+  }
+  .card a:not(.btn),
+  .content-block a:not(.btn) {
+    display: inline-block;
+    padding-block: 0.62rem;
+    padding-inline: 0.25rem;
+    margin-inline: -0.25rem;
+  }
+}
