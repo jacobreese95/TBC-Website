@@ -494,8 +494,9 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
   .header-actions .header-visit { font-size: 1rem; }
   .menu-toggle { font-size: 1rem; }
 }
-/* Ministry bar labels are injected by js/ministry-bar.js (15.2px desktop, 14px mobile), so override. */
-.ministry-bar a, .ministry-bar a .label, .ministry-bar a span { font-size: 1rem !important; }
+/* Ministry bar labels: 16px at every breakpoint (refactor/ministry-bar-css moved the sizes here
+   from js/ministry-bar.js, so no !important is needed). Colour stays navy #0D1B40 (set by the bar). */
+.ministry-bar a, .ministry-bar a .label, .ministry-bar a span { font-size: 1rem; }
 
 /* Tap targets at least 44x44 */
 .sound-btn { min-height: 44px; min-width: 44px; }
