@@ -7,7 +7,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const EXPECTED = "public, max-age=86400, stale-while-revalidate=604800";
-const CACHED = ["/welcome.mp4", "/welcome-v2.mp4", "/tbc-logo-clear.png", "/tbc-logo.png", "/TBA.png", "/people-of-tbc.jpg", "/img/*", "/favicon.ico"];
+const CACHED = ["/welcome.mp4", "/welcome-v2.mp4", "/tbc-logo-clear.png", "/tbc-logo.png", "/TBA.png", "/people-of-tbc.jpg", "/people-of-tbc.webp", "/tbc-logo-clear-576.png", "/tbc-logo-clear-864.png", "/img/*", "/favicon.ico"];
 
 function rules() {
   const out = {};
