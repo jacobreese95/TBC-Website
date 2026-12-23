@@ -71,6 +71,7 @@ test.describe("_headers file", () => {
     expect(h["content-security-policy"]).toMatch(/upgrade-insecure-requests/);
     // No blanket inline scripts, no eval.
     expect(d["script-src"]).not.toContain("'unsafe-inline'");
+    expect(d["script-src"]).not.toContain("'unsafe-hashes'");
     expect(h["content-security-policy"]).not.toContain("'unsafe-eval'");
     expect(d["script-src"]).not.toContain("*");
     expect(d["script-src"]).not.toContain("https:");
@@ -138,7 +139,18 @@ test.describe("no CSP violations with the _headers policy applied", () => {
           if (await toggle.isVisible()) {
             await toggle.click();
             await expect(page.locator("#mainNav")).toHaveClass(/open/);
+            await expect(toggle).toHaveAttribute("aria-expanded", "true");
+            // Escape still closes the menu and returns focus to the button.
+            await page.keyboard.press("Escape");
+            await expect(page.locator("#mainNav")).not.toHaveClass(/open/);
+            await expect(toggle).toHaveAttribute("aria-expanded", "false");
+            await expect(toggle).toBeFocused();
+            // Second tap on the button closes it too.
             await toggle.click();
+            await expect(page.locator("#mainNav")).toHaveClass(/open/);
+            await toggle.click();
+            await expect(page.locator("#mainNav")).not.toHaveClass(/open/);
+            await expect(toggle).toHaveAttribute("aria-expanded", "false");
           }
         }
         if (p === "visit.html") {
