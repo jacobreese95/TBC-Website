@@ -40,14 +40,15 @@ test.describe("Menu button up to 860px", () => {
     });
 
     if (p !== "visit.html") {
-      test(`${p}: sticky Plan Your Visit bar still only at 760px and below`, async ({ page }) => {
+      test(`${p}: sticky Plan Your Visit bar shows up to 860px, like the Menu button`, async ({ page }) => {
         await page.setViewportSize({ width: 760, height: 800 });
         await page.goto("/" + p + "?pv=off");
-        await expect(page.locator(".pv-bar")).toHaveCSS("display", "flex");
-        for (const w of [761, 800, 860]) {
+        for (const w of [760, 761, 800, 860]) {
           await page.setViewportSize({ width: w, height: 800 });
-          await expect(page.locator(".pv-bar"), `bar hidden at ${w}px`).toHaveCSS("display", "none");
+          await expect(page.locator(".pv-bar"), `bar shown at ${w}px`).toHaveCSS("display", "flex");
         }
+        await page.setViewportSize({ width: 861, height: 800 });
+        await expect(page.locator(".pv-bar"), "bar hidden at 861px").toHaveCSS("display", "none");
       });
     }
   }

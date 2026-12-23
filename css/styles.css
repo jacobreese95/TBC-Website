@@ -471,7 +471,7 @@ body[data-page="visit"] .header-actions .header-visit { box-shadow: 0 0 0 2px #4
 body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f8; color: #3d5a75; }
 
 .pv-bar { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .pv-bar {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
     padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
@@ -551,4 +551,18 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
   /* Homepage logo is larger, so tighten a bit more there. */
   body[data-page="home"] .nav { gap: 0.2rem 0.45rem; }
   body[data-page="home"] .header-inner { gap: 0.75rem; }
+}
+
+/* Plan Your Visit at narrow widths (fix/visit320-menu-a11y): grid items default to min-width:auto, so the date/select fields pushed the column past the screen at 320px. */
+.visit-layout > * { min-width: 0; }
+.visit-form input, .visit-form select, .visit-form textarea { max-width: 100%; min-width: 0; }
+.count-box { min-width: 0; }
+
+/* Under 380px the two counter boxes side by side would squeeze the 44px +/- buttons, so stack them. */
+@media (max-width: 379px) { .count-row { grid-template-columns: 1fr; } }
+
+/* Sticky Plan Your Visit bar now shows up to 860px (fix/visit320-menu-a11y). From 761 to 860px the
+   slide-in card keeps its desktop corner layout, but sits above the bar while the bar is showing. */
+@media (min-width: 761px) and (max-width: 860px) {
+  body.pv-bar-shown .pv-card { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }

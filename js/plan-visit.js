@@ -1,5 +1,5 @@
 /* Plan Your Visit prompt (ux/plan-visit)
-   - Mobile (<=760px): sticky bottom "Plan Your Visit" bar on every public page except visit.html.
+   - Mobile (<=860px): sticky bottom "Plan Your Visit" bar on every public page except visit.html.
      It hides while the ministry bar or footer is on screen, so it never covers them, and on the
      homepage while the hero's own "Plan Your Visit" button is on screen.
    - Slide-in card (bottom-right on desktop, bottom sheet on phones): appears after 40% scroll or
