@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 - Main nav marks the current page for screen readers (branch a11y/nav-current-page)
+
+- The main nav already highlighted the current page visually (class active), but only through an inline script after load, and it never told assistive tech which page was current.
+- The matching nav link on the Home, Visit, Events, About, Sermons, Give and Contact pages now has aria-current="page" and class="active" in the HTML itself. Screen readers announce it as the current page, and the highlight is there even before scripts run or with JavaScript off. Privacy and the 404 page mark no nav link, as before.
+- No visual, CSP, script or link changes.
+- Tests: new tests/nav-current-page.spec.js.
+
 ## 2026-12-23 - Login modal keyboard and dialog accessibility (branch a11y/login-modal-keyboard)
 
 - The login modal was a plain overlay: focus stayed on the footer Login link, Escape did nothing, Enter in the fields did not submit, and screen readers were not told it was a dialog.
