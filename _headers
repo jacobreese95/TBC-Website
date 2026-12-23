@@ -21,6 +21,12 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /people-of-tbc.jpg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/people-of-tbc.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tbc-logo-clear-576.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tbc-logo-clear-864.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /img/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.ico
