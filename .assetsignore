@@ -29,3 +29,5 @@ wrangler.toml
 .wrangler/
 .dev.vars*
 .env*
+
+src/

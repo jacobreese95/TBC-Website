@@ -9,7 +9,8 @@
     "test:links:external": "node scripts/check-links.mjs --external",
     "test:smoke": "playwright test",
     "test:blocks": "node --test tests/blocks.test.mjs",
-    "test:visual": "playwright test tests/visual.spec.js"
+    "test:visual": "playwright test tests/visual.spec.js",
+    "test:worker": "node --test tests/worker.test.mjs"
   },
   "keywords": [],
   "author": "",
