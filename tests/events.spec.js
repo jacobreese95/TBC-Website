@@ -151,7 +151,7 @@ test.describe("Events page", () => {
 
   test("sitemap lists events.html", async ({ request }) => {
     const res = await request.get("/sitemap.xml");
-    expect(await res.text()).toContain("https://tbc-website.jacobreese95.workers.dev/events.html");
+    expect(await res.text()).toContain("<loc>https://tbc-website.jacobreese95.workers.dev/events</loc>");
   });
 
   test("JSON-LD parses: Church on the home page, weekly Events on the events page", async ({ page }) => {
