@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 - Plan Your Visit meta and form subject (branch polish/plan-visit-meta)
+
+- visit.html: og:title and twitter:title changed from "Plan a Visit | Temple Baptist Church Wichita" to "Plan Your Visit | Temple Baptist Church Wichita", matching the page title. The visit form's hidden email subject changed from "Plan a Visit — Temple Baptist Church" to "Plan Your Visit — Temple Baptist Church".
+
 ## 2026-12-22 - Visual editor P3: homepage text sections (branch `feature/editor-p3`)
 
 - Plan: `docs/editor-p3-plan.md` inventories every homepage section, proposes the schema approach, and covers shared header/footer text, including a proposed optional rules hardening. Nothing is deployed.
