@@ -66,3 +66,18 @@ test.describe("Branded 404 page", () => {
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Page Not Found");
   });
 });
+
+// The Plan Your Visit slide-in card and sticky bar are injected by js/plan-visit.js.
+// Their links must be root-relative so they work on nested missing URLs (fix/404-plan-visit-links).
+test("Plan Your Visit card and bar links are root-relative /visit", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/404.html");
+  await expect(page.locator(".pv-card-go")).toHaveAttribute("href", "/visit", { timeout: 30_000 });
+  await expect(page.locator(".pv-bar-link")).toHaveAttribute("href", "/visit");
+  for (const sel of [".pv-card-go", ".pv-bar-link"]) {
+    const resolved = await page.locator(sel).evaluate((a) => new URL(a.href).pathname);
+    expect(resolved, sel).toBe("/visit");
+  }
+  const res = await page.request.get("/visit");
+  expect(res.status()).toBe(200);
+});

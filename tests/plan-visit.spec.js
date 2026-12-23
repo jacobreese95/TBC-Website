@@ -34,7 +34,7 @@ test.describe("Plan Your Visit slide-in card", () => {
     await expect(card).toHaveAttribute("aria-live", "polite");
     await expect(card).toContainText("First time at Temple Baptist?");
     await expect(card).toContainText("Plan your visit: service times, what to expect, and more.");
-    await expect(card.getByRole("link", { name: "Plan My Visit" })).toHaveAttribute("href", "visit.html");
+    await expect(card.getByRole("link", { name: "Plan My Visit" })).toHaveAttribute("href", "/visit");
     await expect(card.getByRole("button", { name: "No thanks" })).toBeVisible();
     // Non-modal: focus is not moved into the card and the page is still usable.
     expect(await page.evaluate(() => !document.getElementById("pvCard").contains(document.activeElement))).toBe(true);
@@ -116,7 +116,7 @@ test.describe("Plan Your Visit slide-in card", () => {
     await page.goto("/index.html");
     await page.clock.fastForward(20500);
     await page.locator(CARD).getByRole("link", { name: "Plan My Visit" }).click();
-    await page.waitForURL(/visit\.html/);
+    await page.waitForURL(/\/visit(\.html)?$/);
     expect(Number(await stored(page))).toBeGreaterThan(0);
     await expect(page.locator(CARD)).toHaveCount(0);
   });
@@ -167,7 +167,7 @@ test.describe("Mobile sticky Plan Your Visit bar", () => {
     await page.goto("/about.html");
     const bar = page.locator(".pv-bar");
     await expect(bar).toBeVisible();
-    await expect(bar.getByRole("link", { name: "Plan Your Visit" })).toHaveAttribute("href", "visit.html");
+    await expect(bar.getByRole("link", { name: "Plan Your Visit" })).toHaveAttribute("href", "/visit");
     expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(bar).toBeHidden();
