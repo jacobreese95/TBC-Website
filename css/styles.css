@@ -584,4 +584,9 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
     padding-inline: 0.25rem;
     margin-inline: -0.25rem;
   }
+  .tiny-login {
+    display: inline-block;
+    padding: 0.95rem 0.6rem;
+    margin: -0.95rem -0.6rem -0.95rem -0.05rem;
+  }
 }
