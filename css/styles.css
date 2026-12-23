@@ -452,3 +452,19 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
     margin: -0.95rem -0.6rem -0.95rem -0.05rem;
   }
 }
+
+/* QA tap targets (fix/qa-tap-login): at <=380px the header logo link is 36px tall, and at
+   <=860px the footer Give link is about 41px wide. Padding plus matching negative margins
+   grow both tap areas to at least 44px with no visual change. */
+@media (max-width: 380px) {
+  .site-header a.brand {
+    padding-block: 5px;
+    margin-block: -5px;
+  }
+}
+@media (max-width: 860px) {
+  .site-footer .footer-grid a[href="give.html"] {
+    padding-inline: 0.4rem;
+    margin-inline: -0.4rem;
+  }
+}

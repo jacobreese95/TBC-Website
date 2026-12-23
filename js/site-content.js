@@ -1,4 +1,5 @@
 (function () {
+  var arrivedWithLoginHash = location.hash === "#login";
   var config = {
     apiKey: "AIzaSyChN8xvRz0R2Zo6NUEeHRBHib2XoxVb4nE",
     authDomain: "tbc-app-60125.firebaseapp.com",
@@ -714,11 +715,25 @@
       });
     };
   }
+  // Footer Login on the other pages links to index.html#login (fix/qa-tap-login).
+  // Open the same login modal by clicking the existing #openLogin link, so its handler is reused unchanged.
+  function openLoginFromHash() {
+    if (location.hash !== "#login") return;
+    var link = document.getElementById("openLogin");
+    if (link && !document.getElementById("loginModal")) link.click();
+  }
+  window.addEventListener("hashchange", openLoginFromHash);
   document.addEventListener("click", function (e) {
     if (e.target && e.target.id === "openLogin") {
       e.preventDefault();
       loadEditorCss().then(showLogin);
     }
   });
+  // Firebase Auth drops the URL fragment shortly after it loads, so remember whether the
+  // page was opened with #login before that happens.
+  if (arrivedWithLoginHash && !document.getElementById("loginModal")) {
+    var openLink = document.getElementById("openLogin");
+    if (openLink) openLink.click();
+  }
   });
 })();
