@@ -189,6 +189,23 @@
     s.onerror = done;
     document.head.appendChild(s);
   }
+  // Admin editor styles live in css/editor.css (perf/split-editor-css) so visitors do not
+  // download them. Loaded once, same-origin, when the login modal is requested or when an
+  // admin session is about to enter edit mode. Resolves even if the file fails to load.
+  var editorCssPromise = null;
+  function loadEditorCss() {
+    if (editorCssPromise) return editorCssPromise;
+    editorCssPromise = new Promise(function (resolve) {
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "css/editor.css";
+      link.setAttribute("data-editor-css", "");
+      link.onload = function () { resolve(); };
+      link.onerror = function () { resolve(); };
+      document.head.appendChild(link);
+    });
+    return editorCssPromise;
+  }
   function enableEditing() {
     document.body.classList.add("editing");
     var p2Editor = null;
@@ -671,7 +688,7 @@
       checkAdmin(user).then(function (isAdmin) {
         if (!isAdmin || editingStarted) return;
         editingStarted = true;
-        ensureCropper(enableEditing);
+        loadEditorCss().then(function () { ensureCropper(enableEditing); });
       });
     });
 
@@ -700,7 +717,7 @@
   document.addEventListener("click", function (e) {
     if (e.target && e.target.id === "openLogin") {
       e.preventDefault();
-      showLogin();
+      loadEditorCss().then(showLogin);
     }
   });
   });
