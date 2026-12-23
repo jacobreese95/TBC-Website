@@ -21,7 +21,17 @@
   // is applied. Used as defaults when migrating the flat keys to block schema v1.
   var staticCards = {};
   var staticPhoto = "";
+  // P3 homepage text fields: data-cms short key -> static default text from
+  // index.html, captured before saved data is applied.
+  var staticText = {};
+  function homeTextFields() {
+    return (B && B.HOME_TEXT_FIELDS) || [];
+  }
   function snapshotStatic() {
+    homeTextFields().forEach(function (f) {
+      var el = document.querySelector('[data-cms="' + f.key + '"]');
+      if (el) staticText[f.key] = el.textContent;
+    });
     ["features", "steps"].forEach(function (group) {
       var grid = document.querySelector('[data-block-group="' + group + '"]');
       if (!grid) return;
@@ -80,6 +90,7 @@
         if (editKey(el) === key) el.textContent = data[key];
       });
     });
+    applyHomeText(isV1 ? ((currentV1 && currentV1.fields) || {}) : data);
     var img = document.getElementById("cms-feature-photo");
     if (img && data.featureCrop && window.applyFeatureCrop && img.getAttribute("data-fallback-applied") !== "true") window.applyFeatureCrop(img, data.featureCrop);
     // Card groups are rendered through the block schema v1 renderer
@@ -101,6 +112,19 @@
           renderGroupFallback(grid, data[group]);
         }
       }
+    });
+  }
+  // P3: apply saved homepage text. Missing or empty values restore the static
+  // default. textContent only, so saved values can never inject markup.
+  function applyHomeText(src) {
+    src = src || {};
+    homeTextFields().forEach(function (f) {
+      var full = "main.home." + f.key;
+      var v = typeof src[full] === "string" ? src[full] : src[f.key];
+      var clean = B.sanitizeHomeText ? B.sanitizeHomeText(v) : "";
+      document.querySelectorAll('[data-cms="' + f.key + '"]').forEach(function (el) {
+        el.textContent = clean || staticText[f.key] || el.textContent;
+      });
     });
   }
   // Only used if js/blocks/ failed to load. Still avoids innerHTML with data.
@@ -183,14 +207,24 @@
         el.setAttribute("contenteditable", "true");
         el.focus();
       });
+      // P3: an editable label inside a link must not follow the link while editing.
+      var link = el.closest ? el.closest("a") : null;
+      if (link) link.addEventListener("click", function (e) { if (document.body.classList.contains("editing")) e.preventDefault(); });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+        if (e.key === "Escape") { e.preventDefault(); el.blur(); }
+      });
       el.addEventListener("blur", function () {
         el.removeAttribute("contenteditable");
         var k = editKey(el);
-        if (k) {
-          var val = el.textContent.trim();
-          data[k] = val;
-          if (p2Editor) p2Editor.setField(k, val);
+        if (!k) return;
+        var val = el.textContent.trim();
+        if (p2Editor && B.isHomeTextKey && B.isHomeTextKey(k)) {
+          p2Editor.setField(B.homeFieldKey(k), val);
+          return;
         }
+        data[k] = val;
+        if (p2Editor) p2Editor.setField(k, val);
       });
     });
     var addBtn = document.getElementById("addPhotoBtn");
@@ -420,6 +454,7 @@
       var initialDoc = currentV1 || B.migrateLegacyHome(data, { staticCards: staticCards, staticPhoto: staticPhoto });
       p2Editor = B.initEditor({
         initialDoc: initialDoc,
+        staticText: staticText,
         loadAppPhotos: loadAppPhotos,
         onSave: function (v1Doc, msg, onSuccess) {
           var clean = B.normalizeV1Doc ? B.normalizeV1Doc(v1Doc) : v1Doc;

@@ -58,6 +58,55 @@
     { src: "img/logo/gen-one-logo-320.png", alt: "Generation One", kind: "logo", label: "Generation One Logo" }
   ];
 
+  // P3: plain-text homepage fields (schema v1 "fields"). Markup marks each one
+  // with data-cms="<key>"; it is stored as fields["main.home.<key>"]. Line breaks
+  // stay in the HTML, so a value is always a single line of plain text.
+  var HOME_TEXT_MAX = 300;
+  var HOME_TEXT_FIELDS = [
+    { key: "heroEyebrow", group: "Hero", label: "Eyebrow" },
+    { key: "heroTitleLine1", group: "Hero", label: "Title, line 1" },
+    { key: "heroTitleLine2", group: "Hero", label: "Title, line 2" },
+    { key: "heroCtaVisit", group: "Hero", label: "Button: Plan Your Visit" },
+    { key: "heroCtaSermons", group: "Hero", label: "Button: Watch Sermons" },
+    { key: "heroCtaTimes", group: "Hero", label: "Button: Service Times" },
+    { key: "timesEyebrow", group: "Service times & location", label: "Eyebrow" },
+    { key: "timesSundayTitle", group: "Service times & location", label: "Sundays heading" },
+    { key: "timesSundayNote", group: "Service times & location", label: "Sundays note" },
+    { key: "timesSundayEvening", group: "Service times & location", label: "Sunday evening note" },
+    { key: "timesWednesdayTitle", group: "Service times & location", label: "Wednesdays heading" },
+    { key: "timesWednesdayNote", group: "Service times & location", label: "Wednesdays note" },
+    { key: "timesFindTitle", group: "Service times & location", label: "Find us heading" },
+    { key: "timesDirections", group: "Service times & location", label: "Directions link text" },
+    { key: "featuresEyebrow", group: "Features intro", label: "Eyebrow" },
+    { key: "featuresTitle", group: "Features intro", label: "Heading" },
+    { key: "featuresSub", group: "Features intro", label: "Intro paragraph", multiline: true },
+    { key: "appEyebrow", group: "Church app band", label: "Eyebrow" },
+    { key: "appTitle", group: "Church app band", label: "Heading" },
+    { key: "appText", group: "Church app band", label: "Paragraph", multiline: true },
+    { key: "appCta", group: "Church app band", label: "Button: Open Church App" },
+    { key: "stepsEyebrow", group: "First Sunday intro", label: "Eyebrow" },
+    { key: "stepsTitle", group: "First Sunday intro", label: "Heading" },
+    { key: "stepsCtaVisit", group: "First Sunday intro", label: "Button: Plan Your Visit" },
+    { key: "stepsCtaContact", group: "First Sunday intro", label: "Button: Contact Us" }
+  ];
+  var HOME_TEXT_KEYS = {};
+  HOME_TEXT_FIELDS.forEach(function (f) { HOME_TEXT_KEYS[f.key] = f; });
+
+  function isHomeTextKey(key) {
+    return typeof key === "string" && Object.prototype.hasOwnProperty.call(HOME_TEXT_KEYS, key);
+  }
+  function homeFieldKey(key) { return "main.home." + key; }
+
+  // Plain text only: drop control characters and bidi overrides, collapse
+  // whitespace (including line breaks) to single spaces, trim, cap length.
+  function sanitizeHomeText(v) {
+    if (typeof v !== "string") return "";
+    var t = v.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    if (t.length > HOME_TEXT_MAX) t = t.slice(0, HOME_TEXT_MAX).trim();
+    return t;
+  }
+
   var UPLOADS_DISABLED_MSG = "Photo uploads are turned off until image hosting is set up.";
 
   function str(v) { return v == null ? "" : String(v); }
@@ -315,6 +364,11 @@
     if (src.fields && typeof src.fields === "object") {
       Object.keys(src.fields).forEach(function (k) {
         if (/^[a-z0-9][a-zA-Z0-9.-]*$/.test(k) && typeof src.fields[k] === "string") {
+          if (k.indexOf("main.home.") === 0 && isHomeTextKey(k.slice(10))) {
+            var cleanText = sanitizeHomeText(src.fields[k]);
+            if (cleanText) out.fields[k] = cleanText;
+            return;
+          }
           out.fields[k] = src.fields[k];
         }
       });
@@ -523,6 +577,12 @@
       setField: function (key, value) {
         if (typeof key !== "string" || !/^[a-z0-9][a-zA-Z0-9.-]*$/.test(key)) return false;
         return !!commit(function (draft) {
+          if (key.indexOf("main.home.") === 0 && isHomeTextKey(key.slice(10))) {
+            var cleanText = sanitizeHomeText(value);
+            if (cleanText) draft.fields[key] = cleanText;
+            else delete draft.fields[key];
+            return;
+          }
           draft.fields[key] = str(value);
         });
       },
@@ -543,6 +603,11 @@
 
   var exported = {
     SLOT_RULES: SLOT_RULES,
+    HOME_TEXT_FIELDS: HOME_TEXT_FIELDS,
+    HOME_TEXT_MAX: HOME_TEXT_MAX,
+    isHomeTextKey: isHomeTextKey,
+    homeFieldKey: homeFieldKey,
+    sanitizeHomeText: sanitizeHomeText,
     LOCAL_SITE_IMAGES: LOCAL_SITE_IMAGES,
     UPLOADS_DISABLED_MSG: UPLOADS_DISABLED_MSG,
     ALLOWED_ALIGN: ALLOWED_ALIGN,

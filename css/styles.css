@@ -456,6 +456,13 @@ body.editing .editable-block:focus-visible,
   .menu-toggle { padding: 0.45rem 0.55rem; font-size: 0.85rem; min-width: 44px; min-height: 44px; }
 }
 
+/* Editor P3: homepage text fields in the panel, and editable text on the page */
+.tbc-page-text{margin-top:1rem;border-top:1px solid rgba(255,255,255,.18);padding-top:.8rem}
+.tbc-page-text-title{margin:0 0 .5rem;font-size:1rem}
+.tbc-text-group{margin:0 0 .4rem}
+.tbc-text-group summary{cursor:pointer;font-weight:700;padding:.35rem 0}
+.tbc-text-group .tbc-field{margin:.4rem 0 .6rem}
+body.editing [data-cms]:not([data-block-id] [data-cms]){outline:1px dashed rgba(123,175,221,.7);outline-offset:3px;border-radius:4px;cursor:text}
 /* Plan Your Visit prompt (ux/plan-visit) */
 .header-actions .header-visit { box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0, 0, 0, 0.22); }
 body[data-page="visit"] .header-actions .header-visit { box-shadow: 0 0 0 2px #4f7394; background: #fff; color: #3d5a75; }
