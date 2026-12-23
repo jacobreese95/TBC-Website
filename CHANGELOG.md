@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22 - Give page note and consistent navigation (branch fix/give-nav-consistency)
+
+- `give.html`: removed the visible developer note under the Give with Tithely button ("If your church has a specific Tithely link, we can replace this button with your exact giving page."). The button still links to `https://tithe.ly/give` until the church's own giving link is confirmed.
+- "Church App" nav link (`https://tbc-app.jacobreese95.workers.dev`, after Contact): it was on sermons, give, contact and privacy, but missing from index, visit, events and about. It is now on all 8 public pages, with the same markup.
+- `about.html` did not mark its current nav item. It now has the same small script as the other pages, so About is highlighted.
+- Footer Quick Links were already the same on every public page.
+- Tests: new `tests/nav-consistency.spec.js` loads each public page and checks that the main nav (desktop and open mobile menu) and the footer Quick Links match the shared list of link text and hrefs. It also checks that the Give note is gone and the Tithely href is unchanged, and that About is marked current.
+- Visual baseline `home-desktop.png` regenerated because the homepage header now shows Church App. `home-mobile.png` is unchanged, since the mobile nav is closed in that shot.
+
+
 ## 2026-12-22 - Events page: collapse duplicate upcoming events (branch fix/events-dedupe)
 
 - `js/events.js`: before sorting and taking the next 5, the Upcoming list now drops entries with the same title (trimmed), date and time, keeping the first one. A null, missing or empty time counts as the same time. This runs before the list is cut to 5, so it can still show 5 different events. Nothing is filtered by title.
