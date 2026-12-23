@@ -197,7 +197,7 @@ test.describe("Mobile sticky Plan Your Visit bar", () => {
   test("homepage: hidden while the full-viewport hero's own Plan Your Visit button is on screen, shown after it", async ({ page }) => {
     await page.goto("/index.html");
     const bar = page.locator(".pv-bar");
-    await expect(page.locator(".hero-actions a[href='visit.html']")).toBeInViewport();
+    await expect(page.locator(".hero-actions a[href='/visit']")).toBeInViewport();
     await expect(bar).toBeHidden();
     await page.evaluate(() => {
       const hero = document.querySelector(".hero-full").getBoundingClientRect();
@@ -239,7 +239,7 @@ test.describe("Header Plan Your Visit button", () => {
   test("every Plan Your Visit entry point uses the same label and links to visit.html", async ({ page }) => {
     for (const p of ["index.html", "visit.html", "about.html", "sermons.html", "give.html", "contact.html", "privacy.html"]) {
       await page.goto("/" + p);
-      const labels = await page.$$eval('a[href="visit.html"]', (as) => as.map((a) => a.textContent.trim()));
+      const labels = await page.$$eval('a[href="/visit"]', (as) => as.map((a) => a.textContent.trim()));
       expect(labels.filter((l) => /^plan a visit/i.test(l)), p).toEqual([]);
       expect(labels.some((l) => /^plan your visit/i.test(l)), p).toBe(true);
     }

@@ -11,9 +11,9 @@ test.describe("Footer Login is consistent", () => {
       await page.goto("/" + p + "?pv=off");
       const login = page.locator(".footer-bottom a.tiny-login");
       await expect(login).toHaveText("Login");
-      await expect(login).toHaveAttribute("href", "index.html#login");
+      await expect(login).toHaveAttribute("href", "/#login");
       await login.click();
-      await expect(page).toHaveURL(/index\.html#login$/);
+      await expect(page).toHaveURL(/\/#login$/);
       await expect(page.locator("#loginModal")).toBeVisible();
       await expect(page.locator("#loginEmail")).toBeVisible();
     });
@@ -39,7 +39,7 @@ test.describe("Footer Login is consistent", () => {
 
   test("admin.html still redirects to index.html without opening the modal", async ({ page }) => {
     await page.goto("/admin.html");
-    await expect(page).toHaveURL(/index\.html$/);
+    await expect(page).toHaveURL(/\/(index\.html)?$/);
     await page.waitForTimeout(1500);
     await expect(page.locator("#loginModal")).toHaveCount(0);
   });
@@ -63,11 +63,11 @@ test.describe("QA tap targets", () => {
         await page.setViewportSize({ width: w, height: 800 });
         await page.goto("/" + p + "?pv=off");
         await page.evaluate(() => document.fonts.ready);
-        const give = page.locator('.site-footer .footer-grid a[href="give.html"]');
+        const give = page.locator('.site-footer .footer-grid a[href="/give"]');
         const g = await give.boundingBox();
         expect(g.width).toBeGreaterThanOrEqual(44);
         const others = await page.locator(".site-footer .footer-grid a").evaluateAll((els) =>
-          els.filter((e) => e.getAttribute("href") !== "give.html").map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
+          els.filter((e) => e.getAttribute("href") !== "/give").map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
         for (const o of others) {
           const overlap = g.x < o.x + o.w && o.x < g.x + g.width && g.y < o.y + o.h - 0.5 && o.y < g.y + g.height - 0.5;
           expect(overlap).toBe(false);

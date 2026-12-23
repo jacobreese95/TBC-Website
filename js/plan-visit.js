@@ -54,7 +54,7 @@
 
     // The bar stays out of the way of: the homepage hero's own "Plan Your Visit" button
     // (on the full-viewport hero it sits near the bottom of the screen), the ministry bar and the footer.
-    var heroCta = document.querySelector(".hero-actions a[href='visit.html']");
+    var heroCta = document.querySelector(".hero-actions a[href='/visit'], .hero-actions a[href='visit.html']");
     var ministry = document.querySelector(".ministry-bar");
     var footer = document.querySelector("footer.site-footer");
     var watched = [heroCta, ministry, footer].filter(Boolean);

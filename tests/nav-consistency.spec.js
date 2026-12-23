@@ -4,22 +4,22 @@ const { test, expect } = require("@playwright/test");
 const PAGES = ["index.html", "visit.html", "events.html", "about.html", "sermons.html", "give.html", "contact.html", "privacy.html"];
 
 const EXPECTED_NAV = [
-  ["Home", "index.html"],
-  ["Visit", "visit.html"],
-  ["Events", "events.html"],
-  ["About", "about.html"],
-  ["Sermons", "sermons.html"],
-  ["Give", "give.html"],
-  ["Contact", "contact.html"],
+  ["Home", "/"],
+  ["Visit", "/visit"],
+  ["Events", "/events"],
+  ["About", "/about"],
+  ["Sermons", "/sermons"],
+  ["Give", "/give"],
+  ["Contact", "/contact"],
   ["Church App", "https://tbc-app.jacobreese95.workers.dev"],
 ];
 const EXPECTED_FOOTER = [
-  ["Plan Your Visit", "visit.html"],
-  ["Events", "events.html"],
-  ["What We Believe", "about.html"],
-  ["Sermons & Live", "sermons.html"],
-  ["Give", "give.html"],
-  ["Privacy Policy", "privacy.html"],
+  ["Plan Your Visit", "/visit"],
+  ["Events", "/events"],
+  ["What We Believe", "/about"],
+  ["Sermons & Live", "/sermons"],
+  ["Give", "/give"],
+  ["Privacy Policy", "/privacy"],
 ];
 
 async function links(page, selector) {

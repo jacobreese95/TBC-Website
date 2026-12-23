@@ -26,8 +26,8 @@ test.describe("Events page", () => {
       const i = items.indexOf("Visit");
       expect(items[i + 1], p).toBe("Events");
       expect(items[i + 2], p).toBe("About");
-      await expect(page.locator('nav#mainNav a[href="events.html"]')).toHaveAttribute("href", "events.html");
-      await expect(page.locator('footer.site-footer a[href="events.html"]')).toHaveText("Events");
+      await expect(page.locator('nav#mainNav a[href="/events"]')).toHaveAttribute("href", "/events");
+      await expect(page.locator('footer.site-footer a[href="/events"]')).toHaveText("Events");
     }
   });
 
@@ -35,10 +35,10 @@ test.describe("Events page", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/index.html");
     await page.locator(".menu-toggle").click();
-    const link = page.locator('nav#mainNav a[href="events.html"]');
+    const link = page.locator('nav#mainNav a[href="/events"]');
     await expect(link).toBeVisible();
     await link.click();
-    await page.waitForURL(/events\.html/);
+    await page.waitForURL(/\/events(\.html)?$/);
     await expect(page.locator("h1")).toHaveText("Events");
     await expect(page.locator('nav#mainNav a[data-nav="events"]')).toHaveClass(/active/);
   });
