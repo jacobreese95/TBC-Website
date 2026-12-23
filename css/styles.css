@@ -536,3 +536,17 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
 .events-where { margin: 1rem 0; }
 .events-card-link { margin-top: 1rem !important; }
 @media (min-width: 761px) { .events-ministries { grid-template-columns: repeat(3, 1fr); } }
+
+/* Header nav on one line at tablet widths (fix/nav-nowrap) */
+/* Only from 861px: at 761-860px the single-row nav does not fit, so it keeps wrapping as before. */
+@media (min-width: 861px) {
+  .nav { flex-wrap: nowrap; }
+  .nav a { white-space: nowrap; }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .nav { gap: 0.2rem 0.6rem; }
+  .header-inner { gap: 0.9rem; }
+  /* Homepage logo is larger, so tighten a bit more there. */
+  body[data-page="home"] .nav { gap: 0.2rem 0.45rem; }
+  body[data-page="home"] .header-inner { gap: 0.75rem; }
+}
