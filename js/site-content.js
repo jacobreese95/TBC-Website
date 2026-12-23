@@ -392,8 +392,8 @@
         var sy = Math.max(0, (boxRect.top - imgRect.top) * scaleY);
         var sw = Math.min(image.naturalWidth - sx, boxRect.width * scaleX);
         var sh = Math.min(image.naturalHeight - sy, boxRect.height * scaleY);
-        // Normalized to 0-1 of the original image, rounded to 4 decimals.
-        var norm = function (v) { v = isFinite(v) ? v : 0; return Math.round(Math.max(0, Math.min(1, v)) * 10000) / 10000; };
+        // Normalized to 0-1 of the original image, at full precision (no rounding).
+        var norm = function (v) { v = isFinite(v) ? v : 0; return Math.max(0, Math.min(1, v)); };
         var crop = {
           x: norm(sx / image.naturalWidth),
           y: norm(sy / image.naturalHeight),

@@ -8,6 +8,13 @@
 - Removed `https://tbc-app-60125.firebaseapp.com` from `frame-src` in `_headers`, `src/worker.mjs` and `CHANGES-security-headers.md`. Nothing else in the CSP changed.
 - Tests: new `tests/auth-modular.spec.js`.
 
+## 2026-12-23 - Editor: Save disabled until a change, full-precision crop (branch fix/editor-dirty-save-crop-precision)
+
+- Save & Publish (`#cmsSave`) was enabled even when nothing had changed. A save with no edits still rewrote the flat `website/home` doc as a v1 doc. It is now disabled while the editor matches the loaded (or last saved) state, enabled after a real change, and disabled again when edits are reverted or undone. Clicking it while disabled does nothing.
+- Dirty check: a homepage text field that is missing from the doc shows its static default from `index.html`. The comparison now fills in those defaults and ignores key order, so typing the original text back counts as reverted. The saved document itself is unchanged by this.
+- Crop precision: `sanitizeCrop` in `js/blocks/editor-state.js` rounded x/y/w/h to 4 decimals, both in the flat-to-v1 conversion and on save. It now only clamps to 0..1, so a stored crop such as x 0.2845657703488372 round-trips exactly. The cropper in `js/site-content.js` also stopped rounding new crops to 4 decimals.
+- Tests: new `tests/editor-dirty-save.spec.js` with fixture `tests/fixtures/website-home-flat.json` (the current flat `website/home` doc). Stubbed Firebase only.
+
 ## 2026-12-23 - Large social share image (branch seo/share-image)
 
 - Every page (the 8 public pages and 404) set og:image and twitter:image to the 180x180 apple-touch icon, and twitter:card to `summary`, so a link shared on Facebook, iMessage, X, Slack or similar showed only a small square logo.

@@ -185,7 +185,7 @@
   // Initialize the admin-only editor UI for the homepage.
   function initEditor(options) {
     options = options || {};
-    var session = TBCBlocks.createEditorSession(options.initialDoc);
+    var session = TBCBlocks.createEditorSession(options.initialDoc, { staticText: options.staticText || {} });
     var site = session.getDoc().site || "main";
     var staticText = options.staticText || {};
     var homeTextFields = TBCBlocks.HOME_TEXT_FIELDS || [];
@@ -299,6 +299,10 @@
       undoBtn.disabled = !session.canUndo();
       redoBtn.disabled = !session.canRedo();
       var dirty = session.isDirty();
+      // Save & Publish stays disabled until the page differs from the loaded
+      // (or last saved) state, and is disabled again if edits are reverted.
+      saveBtn.disabled = !dirty;
+      saveBtn.setAttribute("aria-disabled", dirty ? "false" : "true");
       dirtyBadge.textContent = dirty ? "Unsaved changes" : "Saved";
       dirtyBadge.classList.toggle("is-dirty", dirty);
     }
@@ -737,6 +741,7 @@
     redoBtn.onclick = function () { if (session.redo()) refreshAll(); };
 
     saveBtn.onclick = function () {
+      if (!session.isDirty()) return;
       if (typeof options.onSave === "function") {
         options.onSave(session.getDoc(), msgEl, function () {
           session.markSaved();
