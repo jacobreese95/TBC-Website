@@ -1,6 +1,6 @@
 # Security headers: branch `fix/security-headers`
 
-Branched from `origin/main` at `45a5713`, fast-forwarded to `094b580` (PR #39) before the final push. Branch only: nothing pushed to `main`.
+Branched from `origin/main` at `45a5713`, fast-forwarded to `094b580` (PR #39), then merged `origin/main` at `62a92f3` (PR #40, async Google Fonts). Branch only: nothing pushed to `main`.
 
 ## Problem
 Security finding D-3: the live site (https://tbc-website.jacobreese95.workers.dev/) sent no security headers.
@@ -10,7 +10,7 @@ New `_headers` file in the repo root, modelled on TBC-Academy's. The deploy root
 
 ```
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net 'unsafe-hashes' 'sha256-8FTf/J8KTPYJZN8U663Va20YRb5SBxlLfaNXT/WHTNc=' 'sha256-aNh1gGBieGT84KOu4ic49aIaaslODSfPsGPEcfScc3Y=' 'sha256-rnSilqx70ysJSINaYijSOVvGOzG2uzSgg0sneaLAnns=' 'sha256-BXNjHdkWYetO0CK0bZNpwk2SfEsd/Tqo5tjDh/5NPv4=' 'sha256-H3LtDOzWEO2TrW2NrFAJZbLGlCEDlSsAAjavGJMdc2o=' 'sha256-ynVdxSK3bNodwtkSMK5wc11bl2xhOw1dD4t6d0FjlQU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://firebasestorage.googleapis.com; font-src 'self' https://fonts.gstatic.com; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://tbc-app.jacobreese95.workers.dev; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://tbc-app-60125.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net 'sha256-8FTf/J8KTPYJZN8U663Va20YRb5SBxlLfaNXT/WHTNc=' 'sha256-aNh1gGBieGT84KOu4ic49aIaaslODSfPsGPEcfScc3Y=' 'sha256-rnSilqx70ysJSINaYijSOVvGOzG2uzSgg0sneaLAnns=' 'sha256-BXNjHdkWYetO0CK0bZNpwk2SfEsd/Tqo5tjDh/5NPv4=' 'sha256-H3LtDOzWEO2TrW2NrFAJZbLGlCEDlSsAAjavGJMdc2o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://firebasestorage.googleapis.com; font-src 'self' https://fonts.gstatic.com; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://tbc-app.jacobreese95.workers.dev; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://tbc-app-60125.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
@@ -22,7 +22,9 @@ New `_headers` file in the repo root, modelled on TBC-Academy's. The deploy root
 - `fonts.googleapis.com` (style) and `fonts.gstatic.com` (font): Google Fonts on all 8 public pages.
 - `www.gstatic.com` (script): Firebase JS SDK 10.14.1 (app, auth, firestore compat), loaded by `js/site-content.js` on the homepage for every visitor.
 - `cdn.jsdelivr.net` (script and style): Cropper.js 1.6.2, loaded only when an admin enters edit mode.
-- Inline scripts and the Menu button's `onclick`: allowed by SHA-256 hashes, not `'unsafe-inline'`. `'unsafe-hashes'` lets the hash cover the `onclick` attribute. `tests/security-headers.spec.js` recomputes the hashes, so editing an inline script without updating `_headers` fails CI.
+- Inline scripts: allowed by SHA-256 hashes, not `'unsafe-inline'`. `tests/security-headers.spec.js` recomputes the hashes, so editing an inline script without updating `_headers` fails CI.
+- The Menu button's inline `onclick` on all 8 public pages was moved into `js/nav-menu.js` (same toggle of `.open` and `aria-expanded`), so the CSP needs neither `'unsafe-inline'` nor `'unsafe-hashes'`. Escape, focus return and outside-click close are unchanged.
+- `js/async-fonts.js` (PR #40) is same-origin and has no inline JS. The font origins are unchanged.
 - `style-src 'unsafe-inline'`: `js/ministry-bar.js` injects a `<style>` element, `events.html` has a `<style>` block, four pages use `style=""` attributes, and the renderer and editor set element styles.
 - `img-src` `firebasestorage.googleapis.com`: images saved by the visual editor. `blob:` is for the cropper preview, `data:` for CSS images.
 - `media-src 'self'`: the hero video `welcome.mp4` (poster `img/hero-poster.webp`) is self-hosted.
