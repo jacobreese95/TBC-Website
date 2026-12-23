@@ -700,8 +700,8 @@
     modal.id = "loginModal";
     modal.appendChild(h("div", { class: "login-card" }, [
       h("h2", {}, ["Login"]), h("p", {}, ["Same email and password as the church app."]),
-      h("label", {}, ["Email"]), h("input", { id: "loginEmail", type: "email" }),
-      h("label", {}, ["Password"]), h("input", { id: "loginPassword", type: "password" }),
+      h("label", { for: "loginEmail" }, ["Email"]), h("input", { id: "loginEmail", type: "email" }),
+      h("label", { for: "loginPassword" }, ["Password"]), h("input", { id: "loginPassword", type: "password" }),
       h("div", { class: "login-actions" }, [h("button", { type: "button", id: "loginGo" }, ["Login"]), h("button", { type: "button", id: "loginClose" }, ["Cancel"])]),
       h("p", { id: "loginError" })
     ]));

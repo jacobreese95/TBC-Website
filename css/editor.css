@@ -143,3 +143,14 @@ body.editing .editable-block:focus-visible,
 .tbc-text-group summary{cursor:pointer;font-weight:700;padding:.35rem 0}
 .tbc-text-group .tbc-field{margin:.4rem 0 .6rem}
 body.editing [data-cms]:not([data-block-id] [data-cms]){outline:1px dashed rgba(123,175,221,.7);outline-offset:3px;border-radius:4px;cursor:text}
+
+/* Older-reader accessibility (a11y/older-readers): login modal text >= 16px, buttons >= 44px tall,
+   note text uses the approved muted colour #516077 (6.4:1 on white; was #7a8fac, 3.3:1). */
+.login-card p{color:#516077;font-size:1rem}
+.login-card label,.login-card button{font-size:1rem}
+.login-actions button{min-height:44px;min-width:44px}
+#loginError{font-size:1rem}
+/* 200% zoom on a phone (~195px): let the login card shrink to the modal instead of its min-content width. */
+#loginModal{grid-template-columns:minmax(0,1fr)}
+.login-card{max-width:100%;min-width:0}
+.login-card input{min-width:0}
