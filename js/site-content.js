@@ -161,23 +161,72 @@
     img.style.objectFit = "cover";
     img.style.objectPosition = pos;
   };
+  // Firebase (fix/auth-modular-no-apijs): the compat auth SDK registers a popup/redirect
+  // helper that loads https://apis.google.com/js/api.js, which the CSP blocks (a console
+  // error on every homepage visit in WebKit). The site only signs in with email and
+  // password, so Firebase now loads the modular SDK from the same gstatic folder:
+  // initializeAuth(app, { persistence }) with no popupRedirectResolver, so api.js and the
+  // auth helper iframe are never requested. The modular and compat builds keep separate
+  // app registries, so Firestore moves to the modular SDK on the same app as Auth and
+  // signed-in reads and writes still carry the user's credentials.
+  // The helpers below keep the small compat-shaped surface the page already used.
+  var FIREBASE_MODULAR = "https://www.gstatic.com/firebasejs/10.14.1/";
+  var modularPromise = null;
+  function isStub() { return !!(window.firebase && window.firebase.__stub); }
   function loadScripts(done) {
-    if (window.firebase && window.firebase.auth && window.firebase.firestore) return done();
-    var s = document.createElement("script");
-    s.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js";
-    s.onload = function () {
-      var s2 = document.createElement("script");
-      s2.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js";
-      s2.onload = function () {
-        var s3 = document.createElement("script");
-        s3.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js";
-        s3.onload = done;
-        document.head.appendChild(s3);
+    if (isStub() || modularPromise) return done();
+    modularPromise = Promise.all([
+      import(FIREBASE_MODULAR + "firebase-app.js"),
+      import(FIREBASE_MODULAR + "firebase-auth.js"),
+      import(FIREBASE_MODULAR + "firebase-firestore.js")
+    ]).then(function (mods) {
+      var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+      var app = appMod.initializeApp(config);
+      var auth = authMod.initializeAuth(app, {
+        persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence]
+      });
+      var db = fsMod.getFirestore(app);
+      siteAuth = {
+        onAuthStateChanged: function (cb) { authMod.onAuthStateChanged(auth, cb); },
+        signInWithEmailAndPassword: function (email, password) { return authMod.signInWithEmailAndPassword(auth, email, password); },
+        signOut: function () { return authMod.signOut(auth); }
       };
-      document.head.appendChild(s2);
-    };
-    document.head.appendChild(s);
+      function wrapDoc(snap) {
+        return { id: snap.id, exists: snap.exists(), data: function () { return snap.data(); } };
+      }
+      function wrapQuery(snap) {
+        return {
+          empty: snap.empty,
+          forEach: function (cb) { snap.forEach(function (d) { cb(wrapDoc(d)); }); }
+        };
+      }
+      siteDb = {
+        get: function (col, id) { return fsMod.getDoc(fsMod.doc(db, col, id)).then(wrapDoc); },
+        set: function (col, id, data) { return fsMod.setDoc(fsMod.doc(db, col, id), data); },
+        listRecent: function (col, field, max) {
+          return fsMod.getDocs(fsMod.query(fsMod.collection(db, col), fsMod.orderBy(field, "desc"), fsMod.limit(max))).then(wrapQuery);
+        }
+      };
+    });
+    modularPromise.then(function () { done(); }, function (e) {
+      if (window.console) console.error("Firebase failed to load", e);
+    });
   }
+  // Test stubs set window.firebase (compat shape); use it unchanged.
+  var siteAuth = {
+    onAuthStateChanged: function (cb) { firebase.auth().onAuthStateChanged(cb); },
+    signInWithEmailAndPassword: function (email, password) { return firebase.auth().signInWithEmailAndPassword(email, password); },
+    signOut: function () { return firebase.auth().signOut(); }
+  };
+  var siteDb = {
+    get: function (col, id) {
+      return firebase.firestore().collection(col).doc(id).get().then(function (d) {
+        return { id: d.id, exists: d.exists, data: function () { return d.data(); } };
+      });
+    },
+    set: function (col, id, data) { return firebase.firestore().collection(col).doc(id).set(data); },
+    listRecent: function (col, field, max) { return firebase.firestore().collection(col).orderBy(field, "desc").limit(max).get(); }
+  };
   function ensureCropper(done) {
     if (window.Cropper || (window.firebase && window.firebase.__stub)) return done();
     var link = document.createElement("link");
@@ -392,7 +441,7 @@
       document.body.appendChild(modal);
       document.getElementById("pickerClose").onclick = function () { modal.remove(); };
       var grid = document.getElementById("pickerGrid");
-      firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
+      siteDb.listRecent("photos", "createdAt", 60).then(function (snap) {
         while (grid.firstChild) grid.removeChild(grid.firstChild);
         if (snap.empty) { grid.textContent = "No photos in the app yet."; return; }
         snap.forEach(function (doc) {
@@ -420,7 +469,7 @@
       });
     }
     function loadAppPhotos() {
-      return firebase.firestore().collection("photos").orderBy("createdAt", "desc").limit(60).get().then(function (snap) {
+      return siteDb.listRecent("photos", "createdAt", 60).then(function (snap) {
         var outList = [];
         snap.forEach(function (doc) {
           var d = doc.data() || {};
@@ -443,7 +492,7 @@
       var timeout = new Promise(function (resolve, reject) {
         saveTimer = setTimeout(function () { reject({ code: "timeout" }); }, SAVE_TIMEOUT_MS);
       });
-      var writes = [Promise.race([firebase.firestore().collection("website").doc("home").set(payload), timeout])];
+      var writes = [Promise.race([siteDb.set("website", "home", payload), timeout])];
       var labels = ["shared homepage"];
       msg.textContent = "Saving...";
       Promise.allSettled(writes).then(function (results) {
@@ -485,7 +534,7 @@
           writeHomeDoc(clean, msg, onSuccess);
         },
         onLogout: function () {
-          firebase.auth().signOut().then(function () { location.reload(); });
+          siteAuth.signOut().then(function () { location.reload(); });
         }
       });
       var openFeaturePicker = function () {
@@ -611,7 +660,7 @@
       var timeout = new Promise(function (resolve, reject) {
         saveTimer = setTimeout(function () { reject({ code: "timeout" }); }, SAVE_TIMEOUT_MS);
       });
-      var writes = [Promise.race([firebase.firestore().collection("website").doc("home").set(data), timeout])];
+      var writes = [Promise.race([siteDb.set("website", "home", data), timeout])];
       var labels = ["shared homepage"];
       msg.textContent = "Saving...";
       Promise.allSettled(writes).then(function (results) {
@@ -635,7 +684,7 @@
       });
     };
     document.getElementById("cmsLogout").onclick = function () {
-      firebase.auth().signOut().then(function () { location.reload(); });
+      siteAuth.signOut().then(function () { location.reload(); });
     };
   }
   // Feature photo: if the saved photo URL fails to load (e.g. the Firebase
@@ -667,8 +716,7 @@
     fetch("content.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(apply).catch(function () {});
   }
   loadScripts(function () {
-    if (!firebase.apps.length) firebase.initializeApp(config);
-    firebase.firestore().collection("website").doc("home").get().then(function (doc) {
+    siteDb.get("website", "home").then(function (doc) {
       if (doc.exists) apply(doc.data());
     }).catch(function () {});
     // Edit mode is admin-only, matching isAdmin() in TBC-APP firestore.rules:
@@ -677,14 +725,14 @@
     function checkAdmin(user) {
       return user.getIdTokenResult().catch(function () { return null; }).then(function (token) {
         if (token && token.claims && token.claims.admin === true) return true;
-        return firebase.firestore().collection("users").doc(user.uid).get().then(function (doc) {
+        return siteDb.get("users", user.uid).then(function (doc) {
           var p = doc.exists ? (doc.data() || {}) : {};
           return p.role === "admin" && p.approved === true;
         });
       }).catch(function () { return false; });
     }
     var editingStarted = false;
-    firebase.auth().onAuthStateChanged(function (user) {
+    siteAuth.onAuthStateChanged(function (user) {
       if (!user || editingStarted) return;
       checkAdmin(user).then(function (isAdmin) {
         if (!isAdmin || editingStarted) return;
@@ -708,7 +756,7 @@
     document.body.appendChild(modal);
     document.getElementById("loginClose").onclick = function () { modal.remove(); };
     document.getElementById("loginGo").onclick = function () {
-      firebase.auth().signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value).then(function () {
+      siteAuth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value).then(function () {
         modal.remove();
       }).catch(function (e) {
         document.getElementById("loginError").textContent = e.message;
