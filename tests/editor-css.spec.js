@@ -72,11 +72,11 @@ const PAGES = ["index.html", "visit.html", "events.html", "about.html", "sermons
 
 function trackCss(page) {
   const hits = [];
-  page.on("request", (r) => { if (/\/css\/editor\.css/.test(r.url())) hits.push(r.url()); });
+  page.on("request", (r) => { if (/\/css\/editor(\.min)?\.css/.test(r.url())) hits.push(r.url()); });
   return hits;
 }
 const editorCssLoaded = (page) => page.evaluate(() =>
-  [...document.styleSheets].some((s) => s.href && s.href.endsWith("/css/editor.css") && s.cssRules.length > 0));
+  [...document.styleSheets].some((s) => s.href && /\/css\/editor(\.min)?\.css$/.test(s.href) && s.cssRules.length > 0));
 
 test.describe("editor.css is not loaded for visitors", () => {
   for (const p of PAGES) {
