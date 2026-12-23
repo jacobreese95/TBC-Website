@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 - Login modal keyboard and dialog accessibility (branch a11y/login-modal-keyboard)
+
+- The login modal was a plain overlay: focus stayed on the footer Login link, Escape did nothing, Enter in the fields did not submit, and screen readers were not told it was a dialog.
+- The modal card is now `role="dialog"` with `aria-modal="true"`, labelled by its "Login" heading. Opening it moves focus to the Email field. Escape or Cancel closes it and returns focus to the element that opened it (the footer Login link). Enter in the Email or Password field submits the sign-in, and Tab / Shift+Tab stay inside the dialog.
+- The Email and Password fields now have `autocomplete="username"` and `autocomplete="current-password"`, so password managers can fill them.
+- The footer Login `#openLogin` handler, the Give link and the CSP are unchanged. No inline scripts.
+- Tests: new `tests/login-modal-keyboard.spec.js`. Stubbed Firebase only.
+
 ## 2026-12-23 - Friendly sign-in error messages (branch fix/auth-friendly-errors)
 
 - A failed sign-in in the login modal showed the raw Firebase text, such as "Firebase: Error (auth/invalid-credential).", since the move to the modular SDK. The modal now shows plain-English messages: "That email or password isn't right. Please try again." for auth/invalid-credential, auth/wrong-password, auth/user-not-found and auth/invalid-email; "Too many attempts. Please wait a few minutes and try again." for auth/too-many-requests; "Can't reach the sign-in service. Check your connection and try again." for auth/network-request-failed; "This account has been disabled. Please contact the church office." for auth/user-disabled; and "Sign-in failed. Please try again." for any other error.

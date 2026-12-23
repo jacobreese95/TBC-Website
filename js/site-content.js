@@ -767,19 +767,43 @@
   function showLogin() {
     var old = document.getElementById("loginModal");
     if (old) old.remove();
+    var opener = document.activeElement;
     var modal = document.createElement("div");
     modal.id = "loginModal";
-    modal.appendChild(h("div", { class: "login-card" }, [
-      h("h2", {}, ["Login"]), h("p", {}, ["Same email and password as the church app."]),
-      h("label", { for: "loginEmail" }, ["Email"]), h("input", { id: "loginEmail", type: "email" }),
-      h("label", { for: "loginPassword" }, ["Password"]), h("input", { id: "loginPassword", type: "password" }),
+    modal.appendChild(h("div", { class: "login-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "loginTitle" }, [
+      h("h2", { id: "loginTitle" }, ["Login"]), h("p", {}, ["Same email and password as the church app."]),
+      h("label", { for: "loginEmail" }, ["Email"]), h("input", { id: "loginEmail", type: "email", autocomplete: "username" }),
+      h("label", { for: "loginPassword" }, ["Password"]), h("input", { id: "loginPassword", type: "password", autocomplete: "current-password" }),
       h("div", { class: "login-actions" }, [h("button", { type: "button", id: "loginGo" }, ["Login"]), h("button", { type: "button", id: "loginClose" }, ["Cancel"])]),
       h("p", { id: "loginError", role: "alert" })
     ]));
     document.body.appendChild(modal);
-    document.getElementById("loginClose").onclick = function () { modal.remove(); };
+    function closeLogin() {
+      modal.removeEventListener("keydown", onKey);
+      modal.remove();
+      if (opener && opener.focus && document.contains(opener)) opener.focus();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLogin();
+      } else if (e.key === "Enter" && e.target && (e.target.id === "loginEmail" || e.target.id === "loginPassword")) {
+        e.preventDefault();
+        document.getElementById("loginGo").click();
+      } else if (e.key === "Tab") {
+        // Keep Tab focus inside the dialog while it is open.
+        var items = Array.prototype.slice.call(modal.querySelectorAll("input, button"));
+        var first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    modal.addEventListener("keydown", onKey);
+    document.getElementById("loginEmail").focus();
+    document.getElementById("loginClose").onclick = function () { closeLogin(); };
     document.getElementById("loginGo").onclick = function () {
       siteAuth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value).then(function () {
+        modal.removeEventListener("keydown", onKey);
         modal.remove();
       }).catch(function (e) {
         document.getElementById("loginError").textContent = friendlyAuthError(e);
