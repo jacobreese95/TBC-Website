@@ -23,8 +23,8 @@
   bar.className = 'ministry-bar';
   bar.setAttribute('aria-label', 'Church ministries');
   bar.innerHTML =
-    '<a href="index.html"><span class="ministry-logo ministry-logo-church"><img src="img/logo/tbc-wordmark-160.png" srcset="img/logo/tbc-wordmark-160.png 1x, img/logo/tbc-wordmark-320.png 2x" alt="" width="274" height="80" loading="lazy" decoding="async"></span><span>Church</span></a>' +
-    '<a href="https://generationoneict.com"><span class="ministry-logo ministry-logo-genone"><img src="img/logo/gen-one-logo-160.png" srcset="img/logo/gen-one-logo-160.png 1x, img/logo/gen-one-logo-320.png 2x" alt="" width="252" height="80" loading="lazy" decoding="async"></span><span>Generation One</span></a>' +
-    '<a href="https://tbc-academy.jacobreese95.workers.dev"><span class="ministry-logo ministry-logo-academy"><img src="img/logo/tba-eagle-256.png" alt="" width="80" height="80" loading="lazy" decoding="async"></span><span>Academy</span></a>';
+    '<a href="/index.html"><span class="ministry-logo ministry-logo-church"><img src="/img/logo/tbc-wordmark-160.png" srcset="/img/logo/tbc-wordmark-160.png 1x, /img/logo/tbc-wordmark-320.png 2x" alt="" width="274" height="80" loading="lazy" decoding="async"></span><span>Church</span></a>' +
+    '<a href="https://generationoneict.com"><span class="ministry-logo ministry-logo-genone"><img src="/img/logo/gen-one-logo-160.png" srcset="/img/logo/gen-one-logo-160.png 1x, /img/logo/gen-one-logo-320.png 2x" alt="" width="252" height="80" loading="lazy" decoding="async"></span><span>Generation One</span></a>' +
+    '<a href="https://tbc-academy.jacobreese95.workers.dev"><span class="ministry-logo ministry-logo-academy"><img src="/img/logo/tba-eagle-256.png" alt="" width="80" height="80" loading="lazy" decoding="async"></span><span>Academy</span></a>';
   document.body.appendChild(bar);
 })();

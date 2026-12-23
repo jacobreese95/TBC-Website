@@ -463,7 +463,9 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
   }
 }
 @media (max-width: 860px) {
-  .site-footer .footer-grid a[href="give.html"] {
+  /* "/give.html" too: the 404 page uses root-relative links. */
+  .site-footer .footer-grid a[href="give.html"],
+  .site-footer .footer-grid a[href="/give.html"] {
     padding-inline: 0.4rem;
     margin-inline: -0.4rem;
   }
@@ -547,3 +549,7 @@ main a, .site-footer a, main p, .site-footer p { overflow-wrap: anywhere; }
   .header-actions { gap: 0.3rem; }
   .header-actions .header-visit { padding-left: 0.55rem; padding-right: 0.55rem; }
 }
+
+/* Branded 404 page (fix/404-page) */
+.not-found-actions { justify-content: flex-start; margin: 0 0 1.2rem; }
+.not-found-links p { margin: 0; }
