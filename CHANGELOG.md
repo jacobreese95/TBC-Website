@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 - Menu button up to 860px (branch fix/menu-860)
+
+- `css/styles.css`: the header now switches to the Menu button at 860px and below, instead of 760px. The header media queries that show the Menu button, hide the nav until it is opened, and set the mobile header layout and spacing moved from `max-width: 760px` to `max-width: 860px`. The desktop header gap now starts at 861px instead of 761px.
+- Before, from 761 to 860px the full nav showed and wrapped onto two lines. Now that range uses the same Menu button and drop-down menu as phones. From 861px the full nav stays on one row.
+- Left at 760px: the sticky Plan Your Visit bar and the slide-in card's phone layout (both still `max-width: 760px`), and the smaller `.ministry-link img` rule, which shared a media query with the Menu button and was split out. No JavaScript reads the nav breakpoint.
+- Tests: new `tests/menu-860.spec.js` checks all 8 public pages at 761, 800, 840 and 860px (Menu button shown, menu opens with all 8 links and closes, no overflow), at 861px (full nav on one row, no Menu button), and that the sticky bar still shows only at 760px and below.
+- Visual baselines unchanged.
+
+
 ## 2026-12-22 - Header nav on one line at tablet widths (branch fix/nav-nowrap)
 
 - `css/styles.css`: from 861px wide, the header nav no longer wraps, and its links stay on one line (`white-space: nowrap`; the Plan Your Visit button already had it). Between 861 and 960px the nav gap is 0.6rem instead of 1rem, and the header gap is 0.9rem instead of 1.25rem. The homepage logo is larger, so there the nav gap is 0.45rem and the header gap 0.75rem.
