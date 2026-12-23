@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 - Visit page overflow, menu keyboard support, sticky bar up to 860px (branch fix/visit320-menu-a11y)
+
+- `visit.html` at 320px scrolled sideways (page 346px wide). The form and side column could not shrink below their content width, and the date and select fields set that width. `css/styles.css` now sets `min-width: 0` on the visit layout columns and the counter boxes, and `max-width: 100%` on the form fields. Under 380px the Adults and Kids counters stack, so their +/- buttons stay 44px. All 8 public pages now have no horizontal overflow at 320, 360 and 390px.
+- New `js/nav-menu.js`, loaded on all 8 public pages: Escape closes the open menu and returns focus to the Menu button, and clicking or tapping outside the header closes it. Focus is not trapped, and `aria-expanded` stays in sync. Clicking a menu link works as before.
+- The sticky Plan Your Visit bar now shows up to 860px instead of 760px, matching the Menu button. It keeps its other rules: it hides over the ministry bar and footer and while the homepage hero's Plan Your Visit button is on screen, and never appears on visit.html. From 761 to 860px the slide-in card keeps its desktop corner layout but sits above the bar while the bar is showing.
+- Tests: new `tests/visit320-menu-a11y.spec.js`. `tests/menu-860.spec.js` now expects the sticky bar up to 860px.
+- Visual baselines unchanged.
+
+
 ## 2026-12-22 - Menu button up to 860px (branch fix/menu-860)
 
 - `css/styles.css`: the header now switches to the Menu button at 860px and below, instead of 760px. The header media queries that show the Menu button, hide the nav until it is opened, and set the mobile header layout and spacing moved from `max-width: 760px` to `max-width: 860px`. The desktop header gap now starts at 861px instead of 761px.
