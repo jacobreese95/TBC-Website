@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 - Login modal keyboard and dialog accessibility (branch a11y/login-modal-keyboard)
+
+- The login modal was a plain overlay: focus stayed on the footer Login link, Escape did nothing, Enter in the fields did not submit, and screen readers were not told it was a dialog.
+- The modal card is now `role="dialog"` with `aria-modal="true"`, labelled by its "Login" heading. Opening it moves focus to the Email field. Escape or Cancel closes it and returns focus to the element that opened it (the footer Login link). Enter in the Email or Password field submits the sign-in, and Tab / Shift+Tab stay inside the dialog.
+- The Email and Password fields now have `autocomplete="username"` and `autocomplete="current-password"`, so password managers can fill them.
+- The footer Login `#openLogin` handler, the Give link and the CSP are unchanged. No inline scripts.
+- Tests: new `tests/login-modal-keyboard.spec.js`. Stubbed Firebase only.
+
 ## 2026-12-23 - Firebase Auth on the modular SDK, no apis.google.com (branch fix/auth-modular-no-apijs)
 
 - On the homepage, the compat Firebase Auth SDK loaded `https://apis.google.com/js/api.js` for its popup/redirect helper. The CSP blocks that script, so WebKit logged a CSP error on every homepage visit. Security's ruling: keep the CSP strict and do not add apis.google.com.
