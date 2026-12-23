@@ -143,11 +143,13 @@ section { padding: 3.25rem 0; width: 100%; }
 .site-footer a:hover { color: #fff; }
 .site-footer p, .site-footer li { color: var(--silver); }
 .footer-bottom { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid rgba(220,220,220,0.18); font-size: 0.9rem; color: var(--muted-on-dark); }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .menu-toggle { display: inline-flex; }
   .nav { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.75rem; }
   .nav.open { display: flex; }
   body[data-page="home"] .nav.open { background: rgba(64,64,64,.92); margin-top: .5rem; padding: .75rem; border-radius: 14px; }
+}
+@media (max-width: 760px) {
   .ministry-link img { width: 180px; height: 60px; }
 }
 
@@ -385,10 +387,10 @@ section { padding-top: var(--section-y); padding-bottom: var(--section-y); }
 .nav a.nav-app { font-weight: 650; }
 .menu-toggle { align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-family: var(--font); }
 #service-times { scroll-margin-top: 90px; }
-@media (min-width: 761px) {
+@media (min-width: 861px) {
   .header-inner { gap: 1.25rem; }
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .header-inner { flex-wrap: wrap; }
   .nav { order: 4; margin-left: 0; gap: 0; }
   .nav a { min-height: 48px; padding: 0.6rem 0.9rem; font-size: 1.05rem; border-radius: 10px; }
@@ -403,13 +405,13 @@ section { padding-top: var(--section-y); padding-bottom: var(--section-y); }
   .brand-logo { max-width: 150px; }
   .header-actions .header-visit { padding: 0.55rem 0.75rem; font-size: 0.85rem; }
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .header-inner { flex-wrap: nowrap; gap: 0.6rem; }
   .brand { min-width: 0; flex: 0 1 auto; }
   .brand-logo, body[data-page="home"] .site-header.overlay .brand-logo { max-width: min(170px, 40vw); height: 46px; }
   .header-actions { flex: 0 0 auto; }
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .header-inner { flex-wrap: wrap; }
   .nav { flex: 0 0 100%; width: 100%; }
 }
@@ -537,8 +539,8 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
 .events-card-link { margin-top: 1rem !important; }
 @media (min-width: 761px) { .events-ministries { grid-template-columns: repeat(3, 1fr); } }
 
-/* Header nav on one line at tablet widths (fix/nav-nowrap) */
-/* Only from 861px: at 761-860px the single-row nav does not fit, so it keeps wrapping as before. */
+/* Header nav on one line at tablet widths (fix/nav-nowrap); Menu button up to 860px (fix/menu-860) */
+/* Only from 861px: at 761-860px the single-row nav does not fit, so it wraps. From 860px down the Menu button is used instead (fix/menu-860). */
 @media (min-width: 861px) {
   .nav { flex-wrap: nowrap; }
   .nav a { white-space: nowrap; }
