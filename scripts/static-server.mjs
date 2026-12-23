@@ -23,6 +23,8 @@ http.createServer((req, res) => {
   let file = path.join(root, path.normalize(pathname));
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
+  // Clean URLs, like Cloudflare static assets: /visit serves visit.html.
+  if (!fs.existsSync(file) && !path.extname(file) && fs.existsSync(file.replace(/\/$/, "") + ".html")) file = file.replace(/\/$/, "") + ".html";
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { "content-type": "text/plain" }).end("Not found"); return; }
     res.writeHead(200, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" });

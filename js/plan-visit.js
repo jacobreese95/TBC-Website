@@ -14,7 +14,10 @@
   var SUPPRESS_MS = 14 * 24 * 60 * 60 * 1000;
   var DELAY_MS = 20000;
   var SCROLL_FRACTION = 0.4;
-  var VISIT_URL = "visit.html";
+  // Root-relative and extensionless: resolves correctly on nested 404 URLs such as
+  // /a/b/c (a relative "visit.html" became /a/b/visit.html), and /visit returns 200
+  // without the /visit.html -> /visit redirect (fix/404-plan-visit-links).
+  var VISIT_URL = "/visit";
 
   var body = document.body;
   if (!body || document.querySelector(".pv-card, .pv-bar")) return;
