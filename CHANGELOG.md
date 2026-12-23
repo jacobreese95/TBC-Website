@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Lazy-load Firebase on the homepage (perf/lazy-firebase)
+
+- **Firestore REST for regular visitors (`js/site-content.js`):** Regular homepage visitors now fetch `website/home` via the Firestore REST API (`firestore.googleapis.com`, already permitted by CSP `connect-src`) instead of downloading the ~176 KB modular Firebase JS SDK (`firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`) on page load. `content.json` defaults settle before the REST response applies so live data always wins cleanly.
+- **On-demand Firebase for admins & login (`js/site-content.js`):** Returning signed-in sessions (detected via a `localStorage` auth hint or existing `firebase:authUser:*` / IndexedDB `firebaseLocalStorageDb` records), clicking `#openLogin`, or visiting `/#login` automatically load the modular Firebase SDK so admin session persistence, sign-in, and the homepage editor continue to work unchanged. The `#openLogin` click/hash listener is registered synchronously to avoid any startup race.
+- **Tests (`tests/lazy-firebase.spec.js`):** Verifies regular visitors load 0 Firebase SDK scripts while still receiving `website/home` via REST, and that clicking Login, returning with a stored session (`localStorage` or IndexedDB), or visiting `/#login` loads the modular SDK on demand.
+- **CSP:** Unchanged (no new origins or hashes).
+
 ## 2026-12-23 - theme-color on the Events and About pages (branch polish/theme-color-events-about)
 
 - events.html and about.html were the only public pages without a theme-color meta tag, so mobile browsers used their default toolbar colour there. Both now set theme-color #4cb8b9, the same value the Sermons, Give, Contact, Privacy and 404 pages already use. No page colours changed.
