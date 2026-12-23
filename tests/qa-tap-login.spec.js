@@ -5,6 +5,20 @@ const { test, expect } = require("@playwright/test");
 const NON_HOME = ["visit.html", "events.html", "about.html", "sermons.html", "give.html", "contact.html", "privacy.html"];
 const PAGES = ["index.html", ...NON_HOME];
 
+async function waitForLayout(page) {
+  await page.waitForFunction(() => {
+    const l = document.querySelector("link[data-async-style]");
+    return !l || l.media === "all";
+  });
+  await page.evaluate(() => document.fonts.ready);
+  // On events.html, js/events.js populates the Upcoming section asynchronously above the footer.
+  await page.waitForFunction(() => {
+    const s = document.getElementById("upcomingStatus");
+    return !s || s.hidden;
+  });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
 test.describe("Footer Login is consistent", () => {
   for (const p of NON_HOME) {
     test(p + ": footer Login links to index.html#login and opens the login modal", async ({ page }) => {
@@ -50,7 +64,7 @@ test.describe("QA tap targets", () => {
     test(p + " at 320px: header logo link is at least 44px tall", async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       await page.goto("/" + p + "?pv=off");
-      await page.evaluate(() => document.fonts.ready);
+      await waitForLayout(page);
       const box = await page.locator("a.brand").boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44);
       const img = await page.locator("a.brand img.brand-logo").boundingBox();
@@ -62,12 +76,20 @@ test.describe("QA tap targets", () => {
       test(p + " at " + w + "px: footer Give link is at least 44px wide and does not overlap neighbours", async ({ page }) => {
         await page.setViewportSize({ width: w, height: 800 });
         await page.goto("/" + p + "?pv=off");
-        await page.evaluate(() => document.fonts.ready);
-        const give = page.locator('.site-footer .footer-grid a[href="give.html"]');
-        const g = await give.boundingBox();
+        await waitForLayout(page);
+        // Measure Give and its neighbours in one frame so an async layout shift above the footer
+        // cannot move elements between two separate IPC calls.
+        const { g, others } = await page.locator(".site-footer .footer-grid a").evaluateAll((els) => {
+          const giveEl = els.find((e) => e.getAttribute("href") === "give.html");
+          const gr = giveEl.getBoundingClientRect();
+          return {
+            g: { x: gr.left, y: gr.top, width: gr.width, height: gr.height },
+            others: els
+              .filter((e) => e !== giveEl)
+              .map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }),
+          };
+        });
         expect(g.width).toBeGreaterThanOrEqual(44);
-        const others = await page.locator(".site-footer .footer-grid a").evaluateAll((els) =>
-          els.filter((e) => e.getAttribute("href") !== "give.html").map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
         for (const o of others) {
           const overlap = g.x < o.x + o.w && o.x < g.x + g.width && g.y < o.y + o.h - 0.5 && o.y < g.y + g.height - 0.5;
           expect(overlap).toBe(false);
