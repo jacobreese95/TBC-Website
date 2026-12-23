@@ -5,3 +5,23 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), autoplay=(self), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()
+
+# Media and image caching (perf/media-cache). Cloudflare's default is
+# "public, max-age=0, must-revalidate", so repeat visits re-check every file.
+# These files are not fingerprinted: keep the time modest, and rename a file
+# (e.g. welcome-v2.mp4) if it must change for everyone immediately.
+# HTML, CSS, JS and content.json keep the default so edits show up at once.
+/welcome.mp4
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tbc-logo-clear.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tbc-logo.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/TBA.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/people-of-tbc.jpg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
