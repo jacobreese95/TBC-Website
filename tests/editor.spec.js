@@ -264,7 +264,7 @@ test.describe("Phase P3 homepage text sections", () => {
     await expect(page.locator('[data-cms="featuresSub"]')).toHaveText("<img src=x onerror=alert(1)> Plain sub");
     await expect(page.locator('[data-cms="featuresSub"] img')).toHaveCount(0);
     await expect(page.locator('[data-cms="stepsCtaContact"]')).toHaveText("Reach Us");
-    await expect(page.locator('[data-cms="stepsCtaContact"]').locator("xpath=..")).toHaveAttribute("href", "contact.html");
+    await expect(page.locator('[data-cms="stepsCtaContact"]').locator("xpath=..")).toHaveAttribute("href", "/contact");
     await expect(page.locator("#tbcEditBar")).toHaveCount(0);
   });
 
@@ -287,7 +287,7 @@ test.describe("Phase P3 homepage text sections", () => {
     await page.keyboard.press("Control+A");
     await page.keyboard.type("Watch Messages");
     await page.keyboard.press("Enter");
-    await expect(cta.locator("xpath=..")).toHaveAttribute("href", "sermons.html");
+    await expect(cta.locator("xpath=..")).toHaveAttribute("href", "/sermons");
 
     // panel edit
     const group = page.locator('#tbcPageText details[data-group="Church app band"]');

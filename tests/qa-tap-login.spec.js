@@ -25,9 +25,9 @@ test.describe("Footer Login is consistent", () => {
       await page.goto("/" + p + "?pv=off");
       const login = page.locator(".footer-bottom a.tiny-login");
       await expect(login).toHaveText("Login");
-      await expect(login).toHaveAttribute("href", "index.html#login");
+      await expect(login).toHaveAttribute("href", "/#login");
       await login.click();
-      await expect(page).toHaveURL(/index\.html#login$/);
+      await expect(page).toHaveURL(/\/#login$/);
       await expect(page.locator("#loginModal")).toBeVisible();
       await expect(page.locator("#loginEmail")).toBeVisible();
     });
@@ -53,7 +53,7 @@ test.describe("Footer Login is consistent", () => {
 
   test("admin.html still redirects to index.html without opening the modal", async ({ page }) => {
     await page.goto("/admin.html");
-    await expect(page).toHaveURL(/index\.html$/);
+    await expect(page).toHaveURL(/\/(index\.html)?$/);
     await page.waitForTimeout(1500);
     await expect(page.locator("#loginModal")).toHaveCount(0);
   });
@@ -80,7 +80,7 @@ test.describe("QA tap targets", () => {
         // Measure Give and its neighbours in one frame so an async layout shift above the footer
         // cannot move elements between two separate IPC calls.
         const { g, others } = await page.locator(".site-footer .footer-grid a").evaluateAll((els) => {
-          const giveEl = els.find((e) => e.getAttribute("href") === "give.html");
+          const giveEl = els.find((e) => e.getAttribute("href") === "/give");
           const gr = giveEl.getBoundingClientRect();
           return {
             g: { x: gr.left, y: gr.top, width: gr.width, height: gr.height },

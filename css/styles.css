@@ -463,9 +463,7 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
   }
 }
 @media (max-width: 860px) {
-  /* "/give.html" too: the 404 page uses root-relative links. */
-  .site-footer .footer-grid a[href="give.html"],
-  .site-footer .footer-grid a[href="/give.html"] {
+  .site-footer .footer-grid a[href="/give"] {
     padding-inline: 0.4rem;
     margin-inline: -0.4rem;
   }

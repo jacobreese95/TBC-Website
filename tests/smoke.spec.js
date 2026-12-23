@@ -3,12 +3,12 @@ const { test, expect } = require("@playwright/test");
 require("./smoke-pages");
 
 const NAV = [
-  ["index.html", /Home \| Temple Baptist Church Wichita/],
-  ["visit.html", /Plan Your Visit/],
-  ["about.html", /About/],
-  ["sermons.html", /Sermons/],
-  ["give.html", /Give/],
-  ["contact.html", /Contact/],
+  ["/", /Home \| Temple Baptist Church Wichita/],
+  ["/visit", /Plan Your Visit/],
+  ["/about", /About/],
+  ["/sermons", /Sermons/],
+  ["/give", /Give/],
+  ["/contact", /Contact/],
 ];
 
 test.describe("TBC-Website key elements", () => {

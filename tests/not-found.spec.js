@@ -27,7 +27,7 @@ test.describe("Branded 404 page", () => {
 
   test("ministry bar links and logos are root-relative (nested missing URLs)", () => {
     const js = read("js/ministry-bar.js");
-    expect(js).toContain('href="/index.html"');
+    expect(js).toContain('href="/"');
     expect(js).not.toMatch(/[" ]img\/logo\//);
   });
 
@@ -48,10 +48,10 @@ test.describe("Branded 404 page", () => {
       await expect(page.locator(".site-header")).toBeVisible();
       await expect(page.locator(".site-footer")).toBeVisible();
       await expect(page.locator(".ministry-bar")).toHaveCount(1);
-      for (const href of ["/", "/visit.html", "/events.html", "/sermons.html", "/contact.html"]) {
+      for (const href of ["/", "/visit", "/events", "/sermons", "/contact"]) {
         await expect(page.locator('.not-found-actions a[href="' + href + '"]')).toHaveCount(1);
       }
-      await expect(page.locator('.site-footer a.tiny-login')).toHaveAttribute("href", "/index.html#login");
+      await expect(page.locator('.site-footer a.tiny-login')).toHaveAttribute("href", "/#login");
       expect(await page.locator("#year").textContent()).toBe(String(new Date().getFullYear()));
       const ovf = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(ovf).toBeLessThanOrEqual(0);
@@ -61,7 +61,7 @@ test.describe("Branded 404 page", () => {
 
   test("a helpful link navigates to the right page", async ({ page }) => {
     await page.goto("/404.html?pv=off");
-    await page.locator('.not-found-actions a[href="/visit.html"]').click();
+    await page.locator('.not-found-actions a[href="/visit"]').click();
     await expect(page).toHaveURL(/\/visit(\.html)?/);
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Page Not Found");
   });
