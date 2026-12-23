@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 - Large social share image (branch seo/share-image)
+
+- Every page (the 8 public pages and 404) set og:image and twitter:image to the 180x180 apple-touch icon, and twitter:card to `summary`, so a link shared on Facebook, iMessage, X, Slack or similar showed only a small square logo.
+- New `img/og-share.jpg` (1200x630, about 83 KB): a still from the homepage welcome video (`img/hero-poster.webp`) with the existing white `tbc-logo-clear.png`, the hero headline "Welcome Home." in Cormorant Garamond and "Temple Baptist Church · Wichita, Kansas" in Outfit. No new colours.
+- og:image and twitter:image now point to `/img/og-share.jpg`, with og:image:width 1200, og:image:height 630 and a descriptive og:image:alt. twitter:card is now `summary_large_image`. The apple-touch icon is still the home-screen icon.
+- `/img/*` already gets the 1-day media cache from _headers, so the new image is cached the same way.
+- Tests: new `tests/share-image.spec.js`.
+
 ## 2026-12-22 - Visit page overflow, menu keyboard support, sticky bar up to 860px (branch fix/visit320-menu-a11y)
 
 - `visit.html` at 320px scrolled sideways (page 346px wide). The form and side column could not shrink below their content width, and the date and select fields set that width. `css/styles.css` now sets `min-width: 0` on the visit layout columns and the counter boxes, and `max-width: 100%` on the form fields. Under 380px the Adults and Kids counters stack, so their +/- buttons stay 44px. All 8 public pages now have no horizontal overflow at 320, 360 and 390px.
