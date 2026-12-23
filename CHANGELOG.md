@@ -1,5 +1,6 @@
 # Changelog
 
+<<<<<<< HEAD
 ## 2026-12-23 - Smaller hero video, no intro seek (branch perf/hero-video)
 
 - The homepage hero loaded welcome.mp4 (1,077,904 bytes), including a 3.6 s intro and a white outro that visitors never see. The inline script sought to 3.6 s before revealing the video, which costs extra range requests and delays playback on slow connections.
@@ -9,6 +10,16 @@
 - CSP: the homepage inline script changed, so its hash in script-src was replaced in _headers, src/worker.mjs and CHANGES-security-headers.md. No sources were added.
 - Login modal race fix: the #openLogin click handler in js/site-content.js was registered inside loadScripts(), so when the smaller hero video let window.load finish before the async Firebase modules arrived, an early click on Login did nothing. The handler is now registered synchronously and sign-in waits for loadScripts().
 - Tests: new tests/hero-video-perf.spec.js; smoke, older-readers and media-cache tests updated for the new file.
+=======
+## 2026-12-23 - Smaller image delivery: WebP church photo and resized logos (branch perf/image-delivery)
+
+- Lighthouse flagged oversized images across every page: the 1889x508 header logo, the ministry bar PNGs, and people-of-tbc.jpg (202 KB).
+- Header logo: added 576w (5.7 KB) and 864w (8.2 KB) palette-optimised PNGs via srcset/sizes on all 9 pages. The original tbc-logo-clear.png stays in place.
+- Ministry bar: js/ministry-bar.js now serves right-sized palette-optimised PNGs (5.4-13.5 KB vs 10.4-40.0 KB), cutting About mobile image bytes by 60%.
+- Homepage feature photo: wrapped #cms-feature-photo in <picture class="feature-picture"> with a WebP source (people-of-tbc.webp, 138 KB vs 202 KB JPEG) and people-of-tbc.jpg fallback. A MutationObserver in js/site-content.js removes the WebP source whenever a custom saved photo or editor preview is set, so custom photos still render as expected.
+- _headers and tests/media-cache.spec.js give the new root images the same 1-day cache.
+- Tests: new tests/image-delivery.spec.js.
+>>>>>>> origin/perf/image-delivery
 
 ## 2026-12-23 - theme-color on the Events and About pages (branch polish/theme-color-events-about)
 

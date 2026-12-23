@@ -706,6 +706,29 @@
     });
   })();
   snapshotStatic();
+  // perf/image-delivery: the default church photo is also available as WebP
+  // (people-of-tbc.webp) through <picture><source>. Whenever the photo shown is not
+  // the default people-of-tbc.jpg (saved photo, editor preview, fallback), the WebP
+  // source is switched off so the chosen photo is the one displayed.
+  (function () {
+    var img = document.getElementById("cms-feature-photo");
+    var pic = img && img.parentNode;
+    if (!pic || pic.tagName !== "PICTURE") return;
+    var source = pic.querySelector('source[type="image/webp"]');
+    if (!source) return;
+    var webp = source.getAttribute("srcset");
+    function sync() {
+      var src = img.getAttribute("src") || "";
+      var isDefault = /(^|\/)people-of-tbc\.jpg$/.test(src);
+      if (isDefault) {
+        if (source.getAttribute("srcset") !== webp) source.setAttribute("srcset", webp);
+      } else if (source.hasAttribute("srcset")) {
+        source.removeAttribute("srcset");
+      }
+    }
+    sync();
+    if (window.MutationObserver) new MutationObserver(sync).observe(img, { attributes: true, attributeFilter: ["src"] });
+  })();
   // Defaults: content.json for now. loadContent can also try GET /api/content/main_home
   // (the cached Worker route) first, but that route is not built yet, so
   // the homepage loads the repo's content.json only (useApi: false). Swappable via TBCBlocks.loadContent.
