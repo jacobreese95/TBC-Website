@@ -99,6 +99,16 @@
     .then(function (data) {
       clearTimeout(timer);
       var events = data && Array.isArray(data.events) ? data.events.filter(function (e) { return e && typeof e === "object"; }) : [];
+      // Safety net: collapse entries with the same title (trimmed), date and time; keep the first.
+      // null, undefined and "" times count as the same. Nothing is filtered by title.
+      var seen = {};
+      events = events.filter(function (e) {
+        var t = e.time === null || e.time === undefined ? "" : String(e.time).trim();
+        var key = JSON.stringify([String(e.title || "").trim(), String(e.date || "").trim(), t]);
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
       if (!events.length) { showFallback(); return; }
       // Keep the API's order if it is already sorted by start; otherwise sort ascending.
       var sorted = events.slice().sort(function (a, b) { var ka = sortKey(a), kb = sortKey(b); return ka < kb ? -1 : ka > kb ? 1 : 0; });
