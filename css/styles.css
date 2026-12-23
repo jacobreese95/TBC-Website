@@ -468,3 +468,82 @@ body[data-page="visit"] .header-actions .header-visit:hover { background: #eef3f
     margin-inline: -0.4rem;
   }
 }
+
+/* Older-reader accessibility (a11y/older-readers), same standard as church app PR #71
+   (fix/older-user-usability): visible text at least 16px, tap targets at least 44x44,
+   no sideways scroll at 200% zoom. No brand colours change here. */
+:root { --text-xs: 1rem; } /* eyebrows were 0.78rem (12.5px) */
+
+.btn,
+.header-actions .header-visit,
+.nav a { font-size: 1rem; }
+.menu-toggle { font-size: 1rem; }
+.times-grid h2 { font-size: 1rem; }
+.count-box span { font-size: 1rem; }
+.form-note { font-size: 1rem; }
+.doctrine .verses { font-size: 1rem; }
+.footer-bottom { font-size: 1rem; }
+.events-when { font-size: 1rem; }
+.sound-btn { font-size: 1rem; }
+.tb-size-h6 { font-size: 1rem; }
+/* Footer Login: 0.68rem (10.9px). Same look otherwise; #openLogin behaviour unchanged. */
+.tiny-login { font-size: 1rem; }
+@media (max-width: 767px) { .hero-actions .btn { font-size: 1rem; } }
+@media (max-width: 860px) { .header-actions .header-visit { font-size: 1rem; } }
+@media (max-width: 380px) {
+  .header-actions .header-visit { font-size: 1rem; }
+  .menu-toggle { font-size: 1rem; }
+}
+/* Ministry bar labels are injected by js/ministry-bar.js (15.2px desktop, 14px mobile), so override. */
+.ministry-bar a, .ministry-bar a .label, .ministry-bar a span { font-size: 1rem !important; }
+
+/* Tap targets at least 44x44 */
+.sound-btn { min-height: 44px; min-width: 44px; }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.doctrine summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 44px; }
+.doctrine summary::after { float: none; }
+/* Touch widths only, so the desktop footer Login stays compact (tap-targets spec). */
+@media (max-width: 860px) {
+  .site-footer .footer-bottom a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+}
+
+/* 200% zoom on a phone (about 195px CSS width): grids and long words must shrink below
+   their desktop minimums instead of pushing the page sideways. */
+.footer-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+#ageFields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+.visit-form, .visit-form label, .form-row, .form-row > * { min-width: 0; }
+.visit-form input, .visit-form select, .visit-form textarea { max-width: 100%; min-width: 0; }
+main a, .site-footer a, main p, .site-footer p { overflow-wrap: anywhere; }
+.events-layout { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 861px) { .events-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+/* Larger nav text (16px) needs a little less gap between 861 and 960px so the row still fits. */
+@media (min-width: 861px) and (max-width: 960px) {
+  .nav { gap: 0.2rem 0.4rem; }
+  body[data-page="home"] .nav { gap: 0.2rem 0.3rem; }
+}
+/* 200% zoom on a phone (~195px): the header "Plan Your Visit" + Menu row must fit. */
+@media (max-width: 240px) {
+  .header-inner { padding-left: 6px; padding-right: 6px; gap: 0.3rem; }
+  .header-actions { gap: 0.3rem; }
+  .header-actions .header-visit { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .menu-toggle { padding-left: 0.4rem; padding-right: 0.4rem; }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .header-actions .header-visit { padding-left: 0.8rem; padding-right: 0.8rem; }
+  .header-inner { gap: 0.6rem; }
+  body[data-page="home"] .header-inner { gap: 0.5rem; }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  body[data-page="home"] .nav { gap: 0.2rem 0.2rem; }
+}
+@media (min-width: 961px) and (max-width: 1000px) {
+  body[data-page="home"] .nav { gap: 0.2rem 0.6rem; }
+}
+/* 320px header: 16px "Plan Your Visit" is wider, so trim header side padding and gaps
+   (the logo keeps its size) to keep the button clear of the logo. */
+@media (max-width: 340px) {
+  .header-inner { padding-left: 6px; padding-right: 6px; gap: 0.3rem; }
+  .header-actions { gap: 0.3rem; }
+  .header-actions .header-visit { padding-left: 0.55rem; padding-right: 0.55rem; }
+}
