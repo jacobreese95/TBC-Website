@@ -553,3 +553,38 @@ main a, .site-footer a, main p, .site-footer p { overflow-wrap: anywhere; }
 /* Branded 404 page (fix/404-page) */
 .not-found-actions { justify-content: flex-start; margin: 0 0 1.2rem; }
 .not-found-links p { margin: 0; }
+
+/* Plan Your Visit band on inner pages (feat/plan-visit-prominence).
+   In normal page flow right under the page title on Events, About, Sermons, Give, Contact and
+   Privacy, so it is seen straight away but never covers content, pops up or traps focus.
+   Not on the homepage (its hero already leads with Plan Your Visit) or on /visit itself. */
+.visit-band { background: #0D1B40; color: #fff; border-top: 4px solid #4cb8b9; border-bottom: 4px solid #4cb8b9; }
+.visit-band-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 1.1rem; padding-bottom: 1.1rem; }
+.visit-band-copy { min-width: 0; }
+.visit-band .visit-band-title { margin: 0 0 0.2rem; font-family: var(--serif); font-weight: 700; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.1; color: #fff; }
+/* Service times in a fixed two-column grid (one column on very narrow screens). The columns
+   do not depend on text width, so the list keeps the same lines before and after Outfit loads
+   and the separators never start a line. */
+.visit-band .visit-band-times { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content; justify-content: start; gap: 0 0.6rem; font-family: "Outfit", Arial, "Liberation Sans", system-ui, sans-serif; font-size: 1rem; font-weight: 500; color: #fff; }
+.visit-band .visit-band-times li { white-space: nowrap; }
+.visit-band .visit-band-times li:nth-child(odd)::after { content: "\00b7"; margin-left: 0.6rem; }
+@media (max-width: 359px) {
+  .visit-band .visit-band-times { grid-template-columns: max-content; }
+  .visit-band .visit-band-times li:nth-child(odd)::after { content: none; }
+}
+.visit-band .visit-band-place { font-family: "Outfit", Arial, "Liberation Sans", system-ui, sans-serif; }
+.visit-band .visit-band-place { margin: 0.1rem 0 0; font-family: var(--font); font-size: 1rem; color: #dcdcdc; }
+.visit-band .visit-band-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 48px; padding: 0.7rem 1.5rem; border-radius: 999px; background: #4cb8b9; color: #0D1B40; font-weight: 700; font-size: 1.05rem; white-space: nowrap; box-shadow: 0 0 0 2px #4cb8b9; }
+.visit-band .visit-band-btn:hover { background: #fff; color: #0D1B40; box-shadow: 0 0 0 2px #fff; }
+.visit-band :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .visit-band-inner { flex-direction: column; align-items: stretch; text-align: left; padding-top: 1rem; padding-bottom: 1rem; }
+  .visit-band .visit-band-btn { width: 100%; }
+}
+/* Metric-compatible fallback while Outfit loads (feat/plan-visit-prominence): on Lighthouse's
+   412px mobile viewport the About intro line fits on one line in Outfit but wrapped onto two in
+   the system fallback font, so the title block grew and shrank again when the font arrived.
+   With the new Plan Your Visit band under it, that pre-existing shift pushed more of the page
+   and raised mobile CLS. Arial / Liberation Sans are within ~1% of Outfit's width, and the
+   web font still replaces them, so nothing changes once fonts have loaded. */
+.page-hero p { font-family: "Outfit", Arial, "Liberation Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
