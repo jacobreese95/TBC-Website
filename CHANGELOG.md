@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 - Plan Your Visit band on the inner pages (branch feat/plan-visit-prominence)
+
+- Audit: on desktop the inner pages (Events, About, Sermons, Give, Contact, Privacy) showed Plan Your Visit only as the small header pill and the footer link, and the slide-in card waits for 40% scroll or 20 s. On phones the header pill and the sticky bottom bar were already there, but nothing in the page itself pointed a first-time visitor to /visit.
+- New compact band right under the page title on those six pages: navy #0D1B40 with teal #4cb8b9 edges, "First time at Temple Baptist?" in Cormorant Garamond, the approved service times (Sunday School 9:45 AM, Sunday 11:00 AM, Sunday Evening 5:00 PM, Wednesday 7:00 PM), 11801 E Lincoln St, Wichita, KS 67207, and a teal "Plan Your Visit" button with navy text (7.1:1). It sits in normal page flow, above the fold at 390 px and 1280 px, and never covers content, pops up or traps focus.
+- Not added to the homepage, whose hero already leads with Plan Your Visit, or to /visit itself. The /visit content, nav label "Visit", Give link and footer Login are unchanged. No parking or door details.
+- No script changes, so the CSP is unchanged.
+- Layout stability: the service times are a two-column grid of nowrap items (one column under 360 px), and the page-title intro, the times and the address list Arial / Liberation Sans before system-ui as fallback. Both stop the fallback font from wrapping differently than Outfit while fonts load, so the band does not move the page. About mobile CLS went from 0.099 to 0.009 and Lighthouse performance from 98 to 100.
+- Tests: new tests/plan-visit-prominence.spec.js (placement, above the fold, approved facts, 44 px target, AA contrast, keyboard focus, 640 px and 195 px zoom widths, no layout shift, no inline script).
+
 ## 2026-12-23 - Smaller hero video, no intro seek (branch perf/hero-video)
 
 - The homepage hero loaded welcome.mp4 (1,077,904 bytes), including a 3.6 s intro and a white outro that visitors never see. The inline script sought to 3.6 s before revealing the video, which costs extra range requests and delays playback on slow connections.
